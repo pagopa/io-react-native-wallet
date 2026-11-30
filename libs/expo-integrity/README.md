@@ -13,8 +13,11 @@ The API retains `isPlayServicesAvailable`, `prepareIntegrityToken`,
 On Android, enable Play Integrity for the application in Google Play, obtain
 the Google Cloud project number and call `prepareIntegrityToken` before
 requesting a token. `getAttestation` creates a hardware-backed key using the
-provided alias, which must not already exist. Its result is a base64-encoded
-comma-separated list of base64 certificates.
+provided alias, which must not already exist. The key is generated in
+StrongBox when available and in the TEE otherwise. It is also generated in the
+TEE if StrongBox generation fails or returns an invalid certificate chain,
+which can happen on some StrongBox implementations. Its result is a
+base64-encoded comma-separated list of base64 certificates.
 
 On iOS, enable the App Attest capability and use the appropriate
 `com.apple.developer.devicecheck.appattest-environment` entitlement and

@@ -6,6 +6,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import android.util.Log
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.play.core.integrity.IntegrityManagerFactory
@@ -18,6 +19,7 @@ import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.PrivateKey
+import java.security.cert.Certificate
 import java.security.spec.ECGenParameterSpec
 
 class ExpoIntegrityModule : Module() {
@@ -99,12 +101,12 @@ class ExpoIntegrityModule : Module() {
             }
             val strongBox = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
               context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
-            val keyPair = try {
-              generateKey(keyAlias, challenge.toByteArray(), strongBox)
-            } catch (e: Exception) {
-              if (!strongBox) throw e
-              generateKey(keyAlias, challenge.toByteArray(), false)
-            }
+            val keyPair = generateKeyWithFallback(
+              keyAlias,
+              challenge.toByteArray(),
+              strongBox,
+              keyStore
+            )
             if (!isHardwareBacked(keyPair.private)) {
               promise.reject("KEY_IS_NOT_HARDWARE_BACKED", "KEY_IS_NOT_HARDWARE_BACKED", null)
               return@Thread
@@ -119,6 +121,53 @@ class ExpoIntegrityModule : Module() {
           }
         }.start()
       }
+    }
+  }
+
+  private fun generateKeyWithFallback(
+    alias: String,
+    challenge: ByteArray,
+    strongBox: Boolean,
+    keyStore: KeyStore
+  ): KeyPair {
+    if (!strongBox) {
+      return generateKey(alias, challenge, false)
+    }
+
+    try {
+      val keyPair = generateKey(alias, challenge, true)
+      if (isCertificateChainValid(keyStore.getCertificateChain(alias))) {
+        return keyPair
+      }
+      Log.w("ExpoIntegrity", "StrongBox key attestation certificate chain is invalid, retrying with TEE")
+    } catch (e: Exception) {
+      Log.w("ExpoIntegrity", "StrongBox key generation failed, retrying with TEE", e)
+    }
+
+    deleteKeyQuietly(keyStore, alias)
+    return generateKey(alias, challenge, false)
+  }
+
+  private fun isCertificateChainValid(chain: Array<Certificate>?): Boolean {
+    if (chain == null || chain.size < 2) {
+      return false
+    }
+    return try {
+      for (i in 0 until chain.lastIndex) {
+        chain[i].verify(chain[i + 1].publicKey)
+      }
+      true
+    } catch (e: Exception) {
+      Log.w("ExpoIntegrity", "Invalid key attestation certificate chain", e)
+      false
+    }
+  }
+
+  private fun deleteKeyQuietly(keyStore: KeyStore, alias: String) {
+    try {
+      keyStore.deleteEntry(alias)
+    } catch (e: Exception) {
+      Log.w("ExpoIntegrity", "Unable to delete the key pair $alias", e)
     }
   }
 
