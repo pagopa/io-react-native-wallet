@@ -1,12 +1,14 @@
 /// <reference types="jest" />
 
-jest.mock("expo/src/winter/ImportMetaRegistry", () => ({
-  ImportMetaRegistry: {
+Object.defineProperty(global, "__ExpoImportMetaRegistry", {
+  configurable: true,
+  value: {
     get url() {
       return null;
     },
   },
-}));
+  writable: true,
+});
 
 const defineGlobal = (name: PropertyKey, value: unknown) => {
   try {
