@@ -5,5 +5,6 @@ module.exports = {
   displayName: "@io-app-it-wallet/expo-integrity",
   moduleFileExtensions: ["ts", "js", "mjs", "html", "tsx", "jsx"],
   preset: "jest-expo",
+  setupFilesAfterEnv: ["<rootDir>/test-setup.ts"],
   testPathIgnorePatterns: ["<rootDir>/out-tsc/", "<rootDir>/dist/"],
 };
