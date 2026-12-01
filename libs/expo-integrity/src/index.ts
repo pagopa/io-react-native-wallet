@@ -88,7 +88,7 @@ async function call<T>(
   operation: (module: NativeIntegrity) => Promise<T>,
 ): Promise<T> {
   if (!platforms.includes(Platform.OS)) {
-    throw { message: "PLATFORM_NOT_SUPPORTED", userInfo: {} };
+    throw integrityError("PLATFORM_NOT_SUPPORTED");
   }
   const module = requireNativeModule<NativeIntegrity>("ExpoIntegrity");
   try {
@@ -104,11 +104,18 @@ async function call<T>(
         "message" in error && typeof error.message === "string"
           ? error.message
           : "";
-      throw {
-        message: error.code,
-        userInfo: detail && detail !== error.code ? { error: detail } : {},
-      };
+      throw integrityError(
+        error.code as IntegrityErrorCodes,
+        detail && detail !== error.code ? { error: detail } : {},
+      );
     }
     throw error;
   }
+}
+
+function integrityError(
+  message: IntegrityErrorCodes,
+  userInfo: Record<string, string> = {},
+): Error & IntegrityError {
+  return Object.assign(new Error(message), { message, userInfo });
 }
