@@ -109,6 +109,7 @@ describe("Expo integrity module", () => {
 
     expect(error).toBeInstanceOf(Error);
     expect(error).toMatchObject({
+      code: "GENERATION_KEY_FAILED",
       message: "GENERATION_KEY_FAILED",
       userInfo: { error: "Key generation failed" },
     });
@@ -123,6 +124,7 @@ describe("Expo integrity module", () => {
 
     expect(error).toBeInstanceOf(Error);
     expect(error).toMatchObject({
+      code: "PLATFORM_NOT_SUPPORTED",
       message: "PLATFORM_NOT_SUPPORTED",
       userInfo: {},
     });

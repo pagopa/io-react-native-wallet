@@ -2,15 +2,13 @@ import { requireNativeModule } from "expo";
 import { Platform } from "react-native";
 
 export type IntegrityError = {
+  code: IntegrityErrorCodes;
   message: IntegrityErrorCodes;
   userInfo: Record<string, string>;
 };
 
 export type IntegrityErrorCodes =
   | "ATTESTATION_ERROR"
-  | "CHALLANGE_ERROR"
-  | "CLIENT_DATA_ENCODING_ERROR"
-  | "DECODING_ASSERTION_FAILED"
   | "GENERATION_ASSERTION_FAILED"
   | "GENERATION_KEY_FAILED"
   | "KEY_ALREADY_EXISTS"
@@ -39,10 +37,12 @@ type NativeIntegrity = {
   requestIntegrityToken(requestHash: null | string): Promise<string>;
 };
 
+/** Generates a hardware-backed App Attest key on iOS. */
 export function generateHardwareKey(): Promise<string> {
   return call(["ios"], (module) => module.generateHardwareKey());
 }
 
+/** Generates an App Attest assertion for the supplied client data on iOS. */
 export function generateHardwareSignatureWithAssertion(
   clientData: string,
   hardwareKeyTag: string,
@@ -52,6 +52,7 @@ export function generateHardwareSignatureWithAssertion(
   );
 }
 
+/** Generates key attestation for Android or iOS. */
 export function getAttestation(
   challenge: string,
   hardwareKeyTag: string,
@@ -61,14 +62,17 @@ export function getAttestation(
   );
 }
 
+/** Checks whether the Apple App Attest service is available on iOS. */
 export function isAttestationServiceAvailable(): Promise<boolean> {
   return call(["ios"], (module) => module.isAttestationServiceAvailable());
 }
 
+/** Checks whether Google Play Services is available on Android. */
 export function isPlayServicesAvailable(): Promise<boolean> {
   return call(["android"], (module) => module.isPlayServicesAvailable());
 }
 
+/** Prepares Play Integrity token requests for an Android Google Cloud project. */
 export function prepareIntegrityToken(
   cloudProjectNumber: string,
 ): Promise<void> {
@@ -77,6 +81,7 @@ export function prepareIntegrityToken(
   );
 }
 
+/** Requests a Play Integrity token on Android. */
 export function requestIntegrityToken(requestHash?: string): Promise<string> {
   return call(["android"], (module) =>
     module.requestIntegrityToken(requestHash ?? null),
@@ -117,5 +122,5 @@ function integrityError(
   message: IntegrityErrorCodes,
   userInfo: Record<string, string> = {},
 ): Error & IntegrityError {
-  return Object.assign(new Error(message), { message, userInfo });
+  return Object.assign(new Error(message), { code: message, message, userInfo });
 }
