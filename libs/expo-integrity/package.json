@@ -37,8 +37,8 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "expo": "*",
-    "react-native": "*"
+    "expo": ">=55.0.0",
+    "react-native": ">=0.83.0"
   },
   "devDependencies": {
     "react-native-builder-bob": "^0.43.0"
