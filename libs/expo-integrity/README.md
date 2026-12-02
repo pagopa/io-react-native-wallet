@@ -8,7 +8,8 @@ The API retains `isPlayServicesAvailable`, `prepareIntegrityToken`,
 `requestIntegrityToken`, `isAttestationServiceAvailable`,
 `generateHardwareKey`, `getAttestation` and
 `generateHardwareSignatureWithAssertion`. Native errors are rejected with
-`{ message, userInfo }`, where `message` is an integrity error code.
+`Error` instances whose `code` and `message` are integrity error codes and
+whose `userInfo` contains native details when available.
 
 On Android, enable Play Integrity for the application in Google Play, obtain
 the Google Cloud project number and call `prepareIntegrityToken` before
