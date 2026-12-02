@@ -2,10 +2,12 @@ import CryptoKit
 import DeviceCheck
 import ExpoModulesCore
 
+/// Expo module exposing iOS App Attest key, attestation and assertion operations.
 public class ExpoIntegrityModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ExpoIntegrity")
 
+    /// Reports whether the App Attest service is supported by the device.
     AsyncFunction("isAttestationServiceAvailable") { (promise: Promise) in
       guard DCAppAttestService.shared.isSupported else {
         promise.reject("UNSUPPORTED_SERVICE", "UNSUPPORTED_SERVICE")
@@ -14,6 +16,7 @@ public class ExpoIntegrityModule: Module {
       promise.resolve(true)
     }
 
+    /// Generates a hardware-backed App Attest key.
     AsyncFunction("generateHardwareKey") { (promise: Promise) in
       guard DCAppAttestService.shared.isSupported else {
         promise.reject("UNSUPPORTED_SERVICE", "UNSUPPORTED_SERVICE")
@@ -28,6 +31,7 @@ public class ExpoIntegrityModule: Module {
       }
     }
 
+    /// Attests an App Attest key using a server-provided challenge.
     AsyncFunction("getAttestation") { (challenge: String, key: String, promise: Promise) in
       guard DCAppAttestService.shared.isSupported else {
         promise.reject("UNSUPPORTED_SERVICE", "UNSUPPORTED_SERVICE")
@@ -43,6 +47,7 @@ public class ExpoIntegrityModule: Module {
       }
     }
 
+    /// Generates an App Attest assertion for client data.
     AsyncFunction("generateHardwareSignatureWithAssertion") { (clientData: String, key: String, promise: Promise) in
       guard DCAppAttestService.shared.isSupported else {
         promise.reject("UNSUPPORTED_SERVICE", "UNSUPPORTED_SERVICE")

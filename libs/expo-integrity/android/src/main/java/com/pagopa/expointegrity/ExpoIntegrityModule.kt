@@ -22,12 +22,16 @@ import java.security.PrivateKey
 import java.security.cert.Certificate
 import java.security.spec.ECGenParameterSpec
 
+/**
+ * Expo module exposing Android Play Integrity and hardware-backed key attestation.
+ */
 class ExpoIntegrityModule : Module() {
   private var tokenProvider: StandardIntegrityManager.StandardIntegrityTokenProvider? = null
 
   override fun definition() = ModuleDefinition {
     Name("ExpoIntegrity")
 
+    /** Reports whether Google Play Services is available for Play Integrity. */
     AsyncFunction("isPlayServicesAvailable") { promise: Promise ->
       val context = appContext.reactContext
       if (context == null) {
@@ -42,6 +46,7 @@ class ExpoIntegrityModule : Module() {
       }
     }
 
+    /** Prepares a Standard Play Integrity token provider for a Google Cloud project. */
     AsyncFunction("prepareIntegrityToken") { projectNumber: String, promise: Promise ->
       val number = projectNumber.toLongOrNull()
       val context = appContext.reactContext
@@ -61,6 +66,7 @@ class ExpoIntegrityModule : Module() {
       }
     }
 
+    /** Requests an integrity token after prepareIntegrityToken succeeds. */
     AsyncFunction("requestIntegrityToken") { requestHash: String?, promise: Promise ->
       val provider = tokenProvider
       if (provider == null) {
@@ -78,6 +84,7 @@ class ExpoIntegrityModule : Module() {
       }
     }
 
+    /** Generates or validates a hardware-backed Android key and returns its certificate chain. */
     AsyncFunction("getAttestation") { challenge: String, keyAlias: String, promise: Promise ->
       val context = appContext.reactContext
       if (context == null) {
