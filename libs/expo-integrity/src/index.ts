@@ -122,5 +122,9 @@ function integrityError(
   message: IntegrityErrorCodes,
   userInfo: Record<string, string> = {},
 ): Error & IntegrityError {
-  return Object.assign(new Error(message), { code: message, message, userInfo });
+  return Object.assign(new Error(message), {
+    code: message,
+    message,
+    userInfo,
+  });
 }
