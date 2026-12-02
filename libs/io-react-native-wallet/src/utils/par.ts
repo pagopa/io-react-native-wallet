@@ -105,7 +105,7 @@ export const makeParRequest =
         }),
         ...(scope && { scope }),
       })
-      .setIssuedAt() // iat is set to now
+      .setIssuedAt()
       .setExpirationTime("5min")
       .sign();
 
