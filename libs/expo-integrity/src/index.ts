@@ -7,8 +7,7 @@ import { Platform } from "react-native";
  */
 export type IntegrityError = {
   code: IntegrityErrorCodes;
-  message: IntegrityErrorCodes;
-  userInfo: Record<string, string>;
+  message: string;
 };
 
 /**
@@ -201,35 +200,15 @@ async function call<T>(
     throw integrityError("PLATFORM_NOT_SUPPORTED");
   }
   const module = requireNativeModule<NativeIntegrity>("ExpoIntegrity");
-  try {
-    return await operation(module);
-  } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      typeof error.code === "string"
-    ) {
-      const detail =
-        "message" in error && typeof error.message === "string"
-          ? error.message
-          : "";
-      throw integrityError(
-        error.code as IntegrityErrorCodes,
-        detail && detail !== error.code ? { error: detail } : {},
-      );
-    }
-    throw error;
-  }
+  return await operation(module);
 }
 
 function integrityError(
-  message: IntegrityErrorCodes,
-  userInfo: Record<string, string> = {},
+  code: IntegrityErrorCodes,
+  message: string = code,
 ): Error & IntegrityError {
-  return Object.assign(new Error(message), {
-    code: message,
-    message,
-    userInfo,
+  return Object.assign(new Error(message || code), {
+    code,
+    message: message || code,
   });
 }
