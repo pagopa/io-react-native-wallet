@@ -1,14 +1,12 @@
-import {
-  type CryptoContext,
-  SignJWT,
-  thumbprint,
-} from "@pagopa/io-react-native-jwt";
+import { thumbprint } from "@pagopa/io-react-native-jwt";
+import { SignJWT } from "@pagopa/io-react-native-jwt";
 import { Platform } from "react-native";
 
 import type { WalletInstanceAttestationApi } from "../api";
 import type { WalletAttestationRequestParams } from "../api/types";
 
 import { getWalletProviderClient } from "../../client";
+import { type Signer, toCryptoContext } from "../../utils/crypto";
 import {
   type IntegrityContext,
   toIntegrityClaims,
@@ -24,10 +22,10 @@ async function getAttestationRequest(
     walletSolutionId,
     walletSolutionVersion,
   }: WalletAttestationRequestParams & { challenge: string },
-  wiaCryptoContext: CryptoContext,
+  wiaSigner: Signer,
   integrityContext: IntegrityContext,
 ): Promise<string> {
-  const jwk = await wiaCryptoContext.getPublicKey();
+  const jwk = await wiaSigner.getPublicKey();
   const parsedJwk = JWK.parse(jwk);
   const keyThumbprint = await thumbprint(parsedJwk);
   const publicKey = { ...parsedJwk, kid: keyThumbprint };
@@ -43,7 +41,11 @@ async function getAttestationRequest(
       JSON.stringify(clientData),
     );
 
-  return new SignJWT(wiaCryptoContext)
+  return new SignJWT(toCryptoContext(wiaSigner))
+    .setProtectedHeader({
+      kid: publicKey.kid,
+      typ: "wia-request+jwt",
+    })
     .setPayload({
       cnf: {
         jwk: fixBase64EncodingOnKey(publicKey),
@@ -57,20 +59,13 @@ async function getAttestationRequest(
       wallet_solution_id: walletSolutionId,
       wallet_solution_version: walletSolutionVersion,
     })
-    .setProtectedHeader({
-      kid: publicKey.kid,
-      typ: "wia-request+jwt",
-    })
     .setIssuedAt()
     .setExpirationTime("1h")
     .sign();
 }
 
 export const getAttestation: WalletInstanceAttestationApi["getAttestation"] =
-  async (
-    requestParams,
-    { appFetch = fetch, integrityContext, wiaCryptoContext },
-  ) => {
+  async (requestParams, { appFetch = fetch, integrityContext, wiaSigner }) => {
     const api = getWalletProviderClient({
       appFetch,
       walletProviderBaseUrl: requestParams.walletProviderBaseUrl,
@@ -86,7 +81,7 @@ export const getAttestation: WalletInstanceAttestationApi["getAttestation"] =
 
     const signedAttestationRequest = await getAttestationRequest(
       { challenge, ...requestParams },
-      wiaCryptoContext,
+      wiaSigner,
       integrityContext,
     );
     Logger.log(
