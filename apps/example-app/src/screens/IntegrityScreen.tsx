@@ -3,6 +3,7 @@ import {
   generateHardwareSignatureWithAssertion,
   getAttestation,
   isAttestationServiceAvailable,
+  isIntegrityError,
   isPlayServicesAvailable,
   prepareIntegrityToken,
   requestIntegrityToken,
@@ -33,11 +34,13 @@ export function IntegrityScreen() {
       setOutput(
         result === undefined ? "Success" : JSON.stringify(result, null, 2),
       );
-    } catch (error) {
+    } catch (error: unknown) {
       setOutput(
-        error instanceof Error
-          ? `${error.name}: ${error.message}`
-          : JSON.stringify(error, null, 2),
+        isIntegrityError(error)
+          ? `${error.code}: ${error.message}`
+          : error instanceof Error
+            ? `${error.name}: ${error.message}`
+            : JSON.stringify(error, null, 2),
       );
     } finally {
       setBusy(false);
