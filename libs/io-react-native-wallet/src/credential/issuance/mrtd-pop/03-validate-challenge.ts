@@ -12,6 +12,7 @@ import {
   createSignJwtFromSigner,
   partialCallbacks,
 } from "../../../utils/callbacks";
+import { toCryptoContext } from "../../../utils/crypto";
 import { sdkUnexpectedStatusCodeToIssuerError } from "../../../utils/errors";
 
 interface Config {
