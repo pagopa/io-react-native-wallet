@@ -6,6 +6,7 @@ import {
   generateHardwareSignatureWithAssertion,
   getAttestation,
   isAttestationServiceAvailable,
+  isIntegrityError,
   isPlayServicesAvailable,
   prepareIntegrityToken,
   requestIntegrityToken,
@@ -45,6 +46,26 @@ beforeEach(() => {
 });
 
 describe("Expo integrity module", () => {
+  it("recognizes errors rejected by the module", () => {
+    expect(
+      isIntegrityError(
+        Object.assign(new Error("Key generation failed"), {
+          code: "GENERATION_KEY_FAILED",
+        }),
+      ),
+    ).toBe(true);
+    expect(isIntegrityError(new Error("unexpected failure"))).toBe(false);
+    expect(
+      isIntegrityError({ code: "NOT_AN_INTEGRITY_ERROR", message: "failure" }),
+    ).toBe(false);
+    expect(
+      isIntegrityError({
+        code: "GENERATION_KEY_FAILED",
+        message: "Key generation failed",
+      }),
+    ).toBe(false);
+  });
+
   it("calls the iOS native functions", async () => {
     await expect(isAttestationServiceAvailable()).resolves.toBe(true);
     await expect(generateHardwareKey()).resolves.toBe("hardware-key");
@@ -118,6 +139,7 @@ describe("Expo integrity module", () => {
       code: "PLATFORM_NOT_SUPPORTED",
       message: "PLATFORM_NOT_SUPPORTED",
     });
+    expect(isIntegrityError(error)).toBe(true);
     expect(requireNativeModule).not.toHaveBeenCalled();
   });
 

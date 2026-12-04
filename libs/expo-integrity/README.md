@@ -11,6 +11,25 @@ The API retains `isPlayServicesAvailable`, `prepareIntegrityToken`,
 `Error` instances whose `code` identifies the integrity error and whose
 `message` contains the native error message.
 
+Catch the rejection and use `isIntegrityError` to narrow its type before
+reading `code` and `message`:
+
+```ts
+import {
+  generateHardwareKey,
+  isIntegrityError,
+} from "@io-app-it-wallet/expo-integrity";
+
+try {
+  await generateHardwareKey();
+} catch (error: unknown) {
+  if (!isIntegrityError(error)) throw error;
+
+  const { code, message } = error;
+  // Handle the integrity error
+}
+```
+
 On Android, enable Play Integrity for the application in Google Play, obtain
 the Google Cloud project number and call `prepareIntegrityToken` before
 requesting a token. `getAttestation` creates a hardware-backed key using the

@@ -2,15 +2,6 @@ import { requireNativeModule } from "expo";
 import { Platform } from "react-native";
 
 /**
- * Error which rejects the promises of the module functions. Its `code` is one
- * of the {@link IntegrityErrorCodes}.
- */
-export type IntegrityError = {
-  code: IntegrityErrorCodes;
-  message: string;
-};
-
-/**
  * Error codes returned by the module. `PLATFORM_NOT_SUPPORTED` is returned on
  * both platforms when a function is not available on the current one.
  *
@@ -21,22 +12,34 @@ export type IntegrityError = {
  *   `REQUEST_ATTESTATION_FAILED`, `REQUEST_TOKEN_FAILED`, `UNSUPPORTED_DEVICE`
  *   and `WRONG_GOOGLE_CLOUD_PROJECT_NUMBER_FORMAT`.
  */
-export type IntegrityErrorCodes =
-  | "ATTESTATION_ERROR"
-  | "GENERATION_ASSERTION_FAILED"
-  | "GENERATION_KEY_FAILED"
-  | "KEY_ALREADY_EXISTS"
-  | "KEY_IS_NOT_HARDWARE_BACKED"
-  | "KEYSTORE_NOT_INITIALIZED"
-  | "PLATFORM_NOT_SUPPORTED"
-  | "PREPARE_FAILED"
-  | "PREPARE_NOT_CALLED"
-  | "REQUEST_ATTESTATION_FAILED"
-  | "REQUEST_TOKEN_FAILED"
-  | "UNSUPPORTED_DEVICE"
-  | "UNSUPPORTED_IOS_VERSION"
-  | "UNSUPPORTED_SERVICE"
-  | "WRONG_GOOGLE_CLOUD_PROJECT_NUMBER_FORMAT";
+const integrityErrorCodes = [
+  "ATTESTATION_ERROR",
+  "GENERATION_ASSERTION_FAILED",
+  "GENERATION_KEY_FAILED",
+  "KEY_ALREADY_EXISTS",
+  "KEY_IS_NOT_HARDWARE_BACKED",
+  "KEYSTORE_NOT_INITIALIZED",
+  "PLATFORM_NOT_SUPPORTED",
+  "PREPARE_FAILED",
+  "PREPARE_NOT_CALLED",
+  "REQUEST_ATTESTATION_FAILED",
+  "REQUEST_TOKEN_FAILED",
+  "UNSUPPORTED_DEVICE",
+  "UNSUPPORTED_IOS_VERSION",
+  "UNSUPPORTED_SERVICE",
+  "WRONG_GOOGLE_CLOUD_PROJECT_NUMBER_FORMAT",
+] as const;
+const integrityErrorCodeSet: ReadonlySet<string> = new Set(integrityErrorCodes);
+
+/**
+ * Error which rejects the promises of the module functions. Its `code` is one
+ * of the {@link IntegrityErrorCodes}.
+ */
+export interface IntegrityError extends Error {
+  code: IntegrityErrorCodes;
+}
+
+export type IntegrityErrorCodes = (typeof integrityErrorCodes)[number];
 
 type NativeIntegrity = {
   generateHardwareKey(): Promise<string>;
@@ -128,6 +131,21 @@ export function isAttestationServiceAvailable(): Promise<boolean> {
 }
 
 /**
+ * Checks whether a caught value is an error rejected by this module.
+ */
+export function isIntegrityError(error: unknown): error is IntegrityError {
+  if (!(error instanceof Error) || !("code" in error)) {
+    return false;
+  }
+
+  return (
+    typeof error.code === "string" &&
+    integrityErrorCodeSet.has(error.code) &&
+    typeof error.message === "string"
+  );
+}
+
+/**
  * ANDROID ONLY. Checks whether Google Play Services is available on the device.
  *
  * @returns A promise that resolves to true if Google Play Services is
@@ -206,7 +224,7 @@ async function call<T>(
 function integrityError(
   code: IntegrityErrorCodes,
   message: string = code,
-): Error & IntegrityError {
+): IntegrityError {
   return Object.assign(new Error(message || code), {
     code,
     message: message || code,
