@@ -1,7 +1,6 @@
-import { generate } from "@pagopa/io-react-native-crypto";
 import { JWT } from "@pagopa/io-react-native-jwt";
 
-import { createSignerFor } from "../../../utils/crypto";
+import { createMockSigner } from "../../../utils/__fixtures__/signer";
 
 type JwtHeader = Parameters<JWT["setProtectedHeader"]>[0];
 type JwtPayload = Parameters<JWT["setPayload"]>[0];
@@ -185,14 +184,8 @@ export const leafEntityConfiguration = {
 };
 
 // Encodes a jwt object and append a stub signature
-export const signed = async (jwt: {
-  header: JwtHeader;
-  payload: JwtPayload;
-}) => {
-  const keytag = `${Math.random()}`;
-  await generate(keytag);
-  return new JWT(createSignerFor(keytag))
+export const signed = async (jwt: { header: JwtHeader; payload: JwtPayload }) =>
+  new JWT(createMockSigner())
     .setPayload(jwt.payload)
     .setProtectedHeader(jwt.header)
     .sign();
-};
