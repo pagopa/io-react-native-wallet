@@ -113,6 +113,7 @@ export const CiePinAuthentication = ({
           <CieWebView
             onShouldStartLoadWithRequest={handleConsentNavigation}
             onWebViewError={onError}
+            originWhitelist={["https://*", "http://*", "iologin://*"]}
             source={{ uri: consentUrl }}
           />
         </View>

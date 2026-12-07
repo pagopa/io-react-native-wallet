@@ -11,7 +11,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "it.pagopa.app.io.poc.itwallet",
       "infoPlist": {
-        "LSApplicationQueriesSchemes": ["http", "https", "CIEID"],
+        "LSApplicationQueriesSchemes": ["http", "https", "CIEID", "iologin"],
         "NFCReaderUsageDescription": "Read CIE",
         "com.apple.developer.nfc.readersession.iso7816.select-identifiers": [
           "A0000002471001",
