@@ -139,9 +139,7 @@ export function isIntegrityError(error: unknown): error is IntegrityError {
   }
 
   return (
-    typeof error.code === "string" &&
-    integrityErrorCodeSet.has(error.code) &&
-    typeof error.message === "string"
+    typeof error.code === "string" && integrityErrorCodeSet.has(error.code)
   );
 }
 
@@ -221,12 +219,6 @@ async function call<T>(
   return await operation(module);
 }
 
-function integrityError(
-  code: IntegrityErrorCodes,
-  message: string = code,
-): IntegrityError {
-  return Object.assign(new Error(message || code), {
-    code,
-    message: message || code,
-  });
+function integrityError(code: IntegrityErrorCodes): IntegrityError {
+  return Object.assign(new Error(code), { code });
 }
