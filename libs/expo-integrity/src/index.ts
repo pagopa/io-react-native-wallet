@@ -1,17 +1,6 @@
 import { requireNativeModule } from "expo";
 import { Platform } from "react-native";
 
-/**
- * Error codes returned by the module. `PLATFORM_NOT_SUPPORTED` is returned on
- * both platforms when a function is not available on the current one.
- *
- * - iOS: `ATTESTATION_ERROR`, `GENERATION_ASSERTION_FAILED`,
- *   `GENERATION_KEY_FAILED` and `UNSUPPORTED_SERVICE`;
- * - Android: `KEY_ALREADY_EXISTS`, `KEY_IS_NOT_HARDWARE_BACKED`,
- *   `KEYSTORE_NOT_INITIALIZED`, `PREPARE_FAILED`, `PREPARE_NOT_CALLED`,
- *   `REQUEST_ATTESTATION_FAILED`, `REQUEST_TOKEN_FAILED`, `UNSUPPORTED_DEVICE`
- *   and `WRONG_GOOGLE_CLOUD_PROJECT_NUMBER_FORMAT`.
- */
 const integrityErrorCodes = [
   "ATTESTATION_ERROR",
   "GENERATION_ASSERTION_FAILED",
@@ -38,7 +27,17 @@ const integrityErrorCodeSet: ReadonlySet<string> = new Set(integrityErrorCodes);
 export interface IntegrityError extends Error {
   code: IntegrityErrorCodes;
 }
-
+/**
+ * Error codes returned by the module. `PLATFORM_NOT_SUPPORTED` is returned on
+ * both platforms when a function is not available on the current one.
+ *
+ * - iOS: `ATTESTATION_ERROR`, `GENERATION_ASSERTION_FAILED`,
+ *   `GENERATION_KEY_FAILED` and `UNSUPPORTED_SERVICE`;
+ * - Android: `KEY_ALREADY_EXISTS`, `KEY_IS_NOT_HARDWARE_BACKED`,
+ *   `KEYSTORE_NOT_INITIALIZED`, `PREPARE_FAILED`, `PREPARE_NOT_CALLED`,
+ *   `REQUEST_ATTESTATION_FAILED`, `REQUEST_TOKEN_FAILED`, `UNSUPPORTED_DEVICE`
+ *   and `WRONG_GOOGLE_CLOUD_PROJECT_NUMBER_FORMAT`.
+ */
 export type IntegrityErrorCodes = (typeof integrityErrorCodes)[number];
 
 type NativeIntegrity = {
@@ -131,7 +130,14 @@ export function isAttestationServiceAvailable(): Promise<boolean> {
 }
 
 /**
- * Checks whether a caught value is an error rejected by this module.
+ * Checks whether a caught value is an error rejected by this module, i.e. an
+ * {@link IntegrityError}: an `Error` whose `code` is one of the
+ * {@link IntegrityErrorCodes}. It recognizes both the errors returned by the
+ * native module and the `PLATFORM_NOT_SUPPORTED` error, so that their `code`
+ * and `message` can be read without casting.
+ *
+ * @param error The caught value.
+ * @returns true if the value is an {@link IntegrityError}, false otherwise.
  */
 export function isIntegrityError(error: unknown): error is IntegrityError {
   if (!(error instanceof Error) || !("code" in error)) {
