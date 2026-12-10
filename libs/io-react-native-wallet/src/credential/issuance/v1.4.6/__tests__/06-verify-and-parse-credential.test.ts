@@ -8,7 +8,7 @@ import {
   pid1_3,
 } from "../../../../sd-jwt/__fixtures__/sd-jwt";
 
-jest.mock("@pagopa/io-react-native-jwt", () => ({
+jest.mock("@io-app-it-wallet/expo-jwt", () => ({
   decode: jest.fn().mockReturnValue({}),
   getJwkFromHeader: jest.fn().mockImplementation(
     (_, jwks) => jwks[0], // In the following tests there is always one JWK

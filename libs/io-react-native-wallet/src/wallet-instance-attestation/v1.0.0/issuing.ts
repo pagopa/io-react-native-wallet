@@ -1,5 +1,5 @@
-import { thumbprint } from "@pagopa/io-react-native-jwt";
-import { JWT } from "@pagopa/io-react-native-jwt";
+import { thumbprint } from "@io-app-it-wallet/expo-jwt";
+import { JWT } from "@io-app-it-wallet/expo-jwt";
 
 import type { IntegrityContext } from "../../utils/integrity";
 import type { WalletInstanceAttestationApi } from "../api";

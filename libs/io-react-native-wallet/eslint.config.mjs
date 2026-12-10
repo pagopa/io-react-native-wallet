@@ -14,7 +14,7 @@ export default [
               importNames: ["verify"],
               message:
                 "Use `verifyJwt` from `src/utils/jwt.ts`, which applies the default clock tolerance.",
-              name: "@pagopa/io-react-native-jwt",
+              name: "@io-app-it-wallet/expo-jwt",
             },
           ],
         },

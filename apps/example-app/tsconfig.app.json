@@ -40,6 +40,9 @@
   "references": [
     {
       "path": "../../libs/io-react-native-wallet/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/expo-jwt/tsconfig.lib.json"
     }
   ]
 }
