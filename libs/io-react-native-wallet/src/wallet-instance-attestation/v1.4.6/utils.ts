@@ -1,8 +1,6 @@
-import {
-  decode as decodeJwt,
-  verify as verifyJwt,
-} from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
 
+import { verifyJwt } from "../../utils/jwt";
 import { WalletInstanceAttestationJwt } from "./types";
 
 /**

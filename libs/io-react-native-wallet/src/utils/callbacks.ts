@@ -4,7 +4,6 @@ import {
   getJwkFromHeader,
   SignJWT,
 } from "@pagopa/io-react-native-jwt";
-import { verify } from "@pagopa/io-react-native-jwt";
 import { type CallbackContext, type JwtSigner } from "@pagopa/io-wallet-oauth2";
 import { X509 } from "jsrsasign";
 
@@ -17,6 +16,7 @@ import {
   toCryptoContext,
 } from "./crypto";
 import { IoWalletError } from "./errors";
+import { verifyJwt as verify } from "./jwt";
 import { assert, generateRandomBytes } from "./misc";
 
 // Fix incompatibility between ArrayBuffer types: the hasher accepts Uint8Array
