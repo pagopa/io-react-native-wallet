@@ -56,4 +56,35 @@ describe("WalletInstanceAttestation v1.4.6 | getAttestation", () => {
       WalletProviderResponseErrorCodes.WalletInstanceIntegrityFailed,
     );
   });
+
+  it("should send the signed JWT as a JSON assertion body", async () => {
+    const appFetch = jest
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ nonce: "mock-nonce" }, 200))
+      .mockResolvedValueOnce(
+        jsonResponse({ wallet_instance_attestation: "wia-jwt" }, 200),
+      );
+
+    await getAttestation(
+      {
+        walletProviderBaseUrl: "https://example.wp",
+        walletSolutionId: "walletSol",
+        walletSolutionVersion: "1.0.0",
+      },
+      { appFetch, integrityContext: integrityContextMock, wiaSigner },
+    );
+
+    const [url, init] = appFetch.mock.lastCall;
+    expect(url).toBe("https://example.wp/wallet-instance-attestations");
+    expect(init.headers["Content-Type"]).toBe("application/json");
+
+    const { assertion } = JSON.parse(init.body);
+    const [header, payload] = assertion
+      .split(".")
+      .slice(0, 2)
+      .map((p: string) => JSON.parse(Buffer.from(p, "base64url").toString()));
+    expect(header.typ).toBe("wia-request+jwt");
+    expect(payload.nonce).toBe("mock-nonce");
+    expect(assertion.endsWith(".mock-signature")).toBe(true);
+  });
 });
