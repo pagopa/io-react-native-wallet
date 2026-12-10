@@ -50,6 +50,12 @@ const HomeScreen = () => {
         onPress: () => navigation.navigate("WalletInstance"),
       },
       {
+        description: "Test JWT signing, verification and encryption",
+        icon: "chevronRight",
+        label: "Expo JWT",
+        onPress: () => navigation.navigate("Jwt"),
+      },
+      {
         description: "Obtain a PID with SPID or CIE",
         icon: "chevronRight",
         label: "PID",
