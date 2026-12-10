@@ -15,6 +15,7 @@ import { CredentialScreen } from "../screens/CredentialScreen";
 import { CredentialStatusScreen } from "../screens/CredentialStatusScreen";
 import HomeScreen from "../screens/HomeScreen";
 import { IntegrityScreen } from "../screens/libraries/IntegrityScreen";
+import { JwtScreen } from "../screens/libraries/JwtScreen";
 import { LibrariesScreen } from "../screens/libraries/LibrariesScreen";
 import { CieLoginScreen } from "../screens/login/CieLoginScreen";
 import IdpLoginScreen from "../screens/login/IdpLoginScreen";
@@ -64,6 +65,7 @@ export type MainStackNavParamList = {
   IdpLogin: { idp: string };
   IdpSelection: undefined;
   Integrity: undefined;
+  Jwt: undefined;
   Libraries: undefined;
   Login: undefined;
   Pid: undefined;
@@ -145,6 +147,11 @@ export const MainStackNavigator = () => {
             component={IntegrityScreen}
             name="Integrity"
             options={{ title: "Expo Integrity" }}
+          />
+          <Stack.Screen
+            component={JwtScreen}
+            name="Jwt"
+            options={{ title: "Expo JWT" }}
           />
           <Stack.Screen
             component={WalletInstanceScreen}
