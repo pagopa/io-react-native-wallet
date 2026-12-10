@@ -1,0 +1,114 @@
+# Expo JWT
+
+Expo module to decode, sign, verify and encrypt JSON Web Tokens. Import the
+functions from `@io-app-it-wallet/expo-jwt`. A custom development build is
+required; Expo Go does not include this module.
+
+It is the monorepo successor of
+[`@pagopa/io-react-native-jwt`](https://github.com/pagopa/io-react-native-jwt)
+`3.0.0` and keeps its public API. To migrate, replace the import specifier
+`@pagopa/io-react-native-jwt` with `@io-app-it-wallet/expo-jwt`.
+
+Signature verification, JWK thumbprints, JWE encryption and the ECDSA signature
+transcoding rely on native libraries:
+
+- 🤖 [nimbus-jose-jwt](https://bitbucket.org/connect2id/nimbus-jose-jwt) on Android
+- 📱 [JOSESwift](https://github.com/airsidemobile/JOSESwift/) on iOS
+
+Native errors are rejected with `Error` instances whose `code` is `ERROR` and
+whose `message` contains the native error message. When the native module is
+not available (e.g. in Jest), only the ECDSA signature transcoding falls back
+to a pass-through JS implementation.
+
+## Usage
+
+### Decode a JWT
+
+```ts
+import { decode } from "@io-app-it-wallet/expo-jwt";
+
+const { protectedHeader, payload } = decode("eyJ0eXAiOiJlbnRpdHktc3.....");
+```
+
+### Verify a JWT
+
+Verifies the signature and validates the JWT Claims Set.
+
+```ts
+import { verify } from "@io-app-it-wallet/expo-jwt";
+
+const pubJwk = {
+  crv: "P-256",
+  kty: "EC",
+  x: "qrJrj.....",
+  y: "1H0cW.....",
+};
+const { protectedHeader, payload } = await verify(jwt, pubJwk, {
+  requiredClaims: ["iss", "sub"],
+  typ: "jwt",
+});
+```
+
+`verify` also accepts a JWK set: the key is selected by the `kid` of the JWT
+header. Use `getRemoteJWKSet(url)` to fetch the JWK set from a remote endpoint.
+
+### Verify a JWT signature (JWS)
+
+```ts
+import { isSignatureValid } from "@io-app-it-wallet/expo-jwt";
+
+const isValid = await isSignatureValid(jwt, pubJwk);
+```
+
+### Create and sign a JWT
+
+The signer exposes the public key, which determines the `alg` header, and signs
+with the paired private key. For EC keys the signature MUST be ASN.1/DER
+encoded, the same format returned by the Secure Enclave or the TEE: it is
+transcoded to the JOSE format automatically
+([RFC7515](https://datatracker.ietf.org/doc/html/rfc7515#appendix-A.3.1)). For
+RSA keys the signature MUST be base64 encoded.
+
+```ts
+import { JWT, type JWTSigner } from "@io-app-it-wallet/expo-jwt";
+
+const signer: JWTSigner = {
+  getPublicKey: async () => userDefinedPublicKey(),
+  sign: (value) => userDefinedSign(value),
+};
+
+const signedJwt = await new JWT(signer).setPayload({ metadata: "demo" }).setProtectedHeader({ typ: "JWT" }).setAudience("demo").setExpirationTime("1h").setIssuedAt().sign();
+```
+
+Use `UnsecuredJWT` to encode and decode unsecured (`alg: none`) JWTs.
+
+### Encrypt a payload (JWE)
+
+```ts
+import { EncryptJwe } from "@io-app-it-wallet/expo-jwt";
+
+const jwe = await new EncryptJwe(plaintext, {
+  alg: "ECDH-ES",
+  enc: "A256GCM",
+}).encrypt(pubJwk);
+```
+
+Supported `alg` values are `ECDH-ES`, `RSA-OAEP` and `RSA-OAEP-256`; supported
+`enc` values are `A128CBC-HS256`, `A256CBC-HS512`, `A128GCM` and `A256GCM`.
+
+### JWK thumbprint
+
+```ts
+import { thumbprint } from "@io-app-it-wallet/expo-jwt";
+
+const kid = await thumbprint(pubJwk);
+```
+
+## Example
+
+Select **Expo JWT** from the home screen of the [example app](../../apps/example-app)
+to exercise the native operations on a device.
+
+## License
+
+See [LICENSE](LICENSE) and [NOTICE](NOTICE).
