@@ -33,7 +33,7 @@ paths:
             schema:
               $ref: "#/components/schemas/CreateWalletInstanceBody"
             example:
-              challenge: string
+              nonce: string
               key_attestation: string
               hardware_key_tag: string
               is_renewal: true
@@ -364,12 +364,12 @@ components:
         wallet_unit_attestation: string
     CreateWalletInstanceBody:
       required:
-        - challenge
+        - nonce
         - key_attestation
         - hardware_key_tag
       type: object
       properties:
-        challenge:
+        nonce:
           minLength: 1
           type: string
           format: binary
@@ -384,7 +384,7 @@ components:
           type: boolean
           default: false
       example:
-        challenge: string
+        nonce: string
         key_attestation: string
         hardware_key_tag: string
     CreateWalletAttestationBody:
