@@ -33,6 +33,11 @@ if (typeof global.structuredClone === "undefined") {
   global.structuredClone = (object) => JSON.parse(JSON.stringify(object));
 }
 
+// `@io-app-it-wallet/expo-jwt` falls back to its JS implementation when the native module is missing.
+jest.mock("expo", () => ({
+  requireOptionalNativeModule: jest.fn(() => null),
+}));
+
 jest.mock("uuid", () => ({
   v4: jest.fn(() => "mocked-uuid"),
 }));

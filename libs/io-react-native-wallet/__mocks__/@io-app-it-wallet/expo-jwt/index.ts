@@ -4,7 +4,7 @@ import { Base64 as mockBase64 } from "js-base64";
 
 import { sha256ToBase64Url } from "../../../src/utils/hash";
 
-export { JWT } from "@pagopa/io-react-native-jwt";
+export { JWT } from "@io-app-it-wallet/expo-jwt";
 
 export const thumbprint = (jwk: JWK) => {
   const canonical = {

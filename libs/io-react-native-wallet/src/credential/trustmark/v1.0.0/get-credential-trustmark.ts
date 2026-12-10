@@ -1,5 +1,5 @@
-import { decode as decodeJwt, thumbprint } from "@pagopa/io-react-native-jwt";
-import { JWT } from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt, thumbprint } from "@io-app-it-wallet/expo-jwt";
+import { JWT } from "@io-app-it-wallet/expo-jwt";
 
 import { assertLocalSigners } from "../../../utils/crypto";
 import { IoWalletError } from "../../../utils/errors";

@@ -1,4 +1,4 @@
-import * as jwtModule from "@pagopa/io-react-native-jwt";
+import * as jwtModule from "@io-app-it-wallet/expo-jwt";
 
 import type { RelyingPartyConfig } from "../../api/RelyingPartyConfig";
 import type { RequestObject } from "../../api/types";

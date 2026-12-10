@@ -1,9 +1,9 @@
-import { verify } from "@pagopa/io-react-native-jwt";
+import { verify } from "@io-app-it-wallet/expo-jwt";
 
 import { verifyAndParseStatusList } from "../02-verify-and-parse-status-list";
 
-jest.mock("@pagopa/io-react-native-jwt", () => ({
-  ...jest.requireActual("@pagopa/io-react-native-jwt"),
+jest.mock("@io-app-it-wallet/expo-jwt", () => ({
+  ...jest.requireActual("@io-app-it-wallet/expo-jwt"),
   verify: jest.fn(),
 }));
 

@@ -1,4 +1,4 @@
-import { thumbprint } from "@pagopa/io-react-native-jwt";
+import { thumbprint } from "@io-app-it-wallet/expo-jwt";
 import {
   extractEncryptionJwkFromJwks,
   createAuthorizationResponse as sdkCreateAuthorizationResponse,

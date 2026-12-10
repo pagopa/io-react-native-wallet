@@ -1,4 +1,4 @@
-import { JWT } from "@pagopa/io-react-native-jwt";
+import { JWT } from "@io-app-it-wallet/expo-jwt";
 
 import { createMockSigner } from "../../../utils/__fixtures__/signer";
 

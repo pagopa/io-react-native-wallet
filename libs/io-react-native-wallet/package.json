@@ -53,9 +53,9 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
+    "@io-app-it-wallet/expo-jwt": "*",
     "@pagopa/io-react-native-crypto": "^1.2.5",
     "@pagopa/io-react-native-iso18013": "^0.9.0",
-    "@pagopa/io-react-native-jwt": "^3.0.0",
     "react": "19.2.3",
     "react-native": "0.86.3",
     "react-native-quick-crypto": "*"
@@ -80,8 +80,8 @@
     "zod": "4.3.6"
   },
   "devDependencies": {
+    "@io-app-it-wallet/expo-jwt": "workspace:*",
     "@pagopa/io-react-native-iso18013": "^0.9.0",
-    "@pagopa/io-react-native-jwt": "^3.0.0",
     "@types/jsrsasign": "^10.5.15",
     "auto-changelog": "^2.6.0",
     "react-native-builder-bob": "^0.43.0",

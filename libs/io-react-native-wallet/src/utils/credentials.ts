@@ -1,5 +1,5 @@
+import { thumbprint } from "@io-app-it-wallet/expo-jwt";
 import { hasher } from "@owf/crypto";
-import { thumbprint } from "@pagopa/io-react-native-jwt";
 import { decodeSdJwtSync } from "@sd-jwt/core";
 
 import type { CredentialFormat } from "../credential/issuance";

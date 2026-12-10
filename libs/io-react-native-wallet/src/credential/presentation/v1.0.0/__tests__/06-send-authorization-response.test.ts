@@ -13,8 +13,8 @@ import {
 } from "../../../../utils/errors";
 import { buildDirectPostBody } from "../../common/utils/http";
 
-jest.mock("@pagopa/io-react-native-jwt", () => {
-  const actualModule = jest.requireActual("@pagopa/io-react-native-jwt");
+jest.mock("@io-app-it-wallet/expo-jwt", () => {
+  const actualModule = jest.requireActual("@io-app-it-wallet/expo-jwt");
   return {
     ...actualModule,
     EncryptJwe: jest.fn().mockImplementation(() => ({
