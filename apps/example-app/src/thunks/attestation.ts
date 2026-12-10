@@ -1,4 +1,4 @@
-import { getAttestation } from "@io-app-it-wallet/expo-integrity";
+import { getAttestation } from "@io-app/expo-integrity";
 import {
   IoWallet,
   type KeyAttestation as Ka,

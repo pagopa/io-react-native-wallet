@@ -8,7 +8,7 @@ import {
   isPlayServicesAvailable,
   prepareIntegrityToken,
   requestIntegrityToken,
-} from "@io-app-it-wallet/expo-integrity";
+} from "@io-app/expo-integrity";
 import { sign } from "@pagopa/io-react-native-crypto";
 import { CBOR } from "@pagopa/io-react-native-iso18013";
 import { addPadding, removePadding } from "@pagopa/io-react-native-jwt";

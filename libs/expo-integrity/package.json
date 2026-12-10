@@ -1,5 +1,5 @@
 {
-  "name": "@io-app-it-wallet/expo-integrity",
+  "name": "@io-app/expo-integrity",
   "version": "1.0.0",
   "description": "Expo module for Android Play Integrity and iOS App Attest",
   "license": "MIT",

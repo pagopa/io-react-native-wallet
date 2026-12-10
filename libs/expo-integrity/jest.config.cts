@@ -2,7 +2,7 @@
 /// <reference types="node" />
 module.exports = {
   coverageDirectory: "../../coverage/libs/expo-integrity",
-  displayName: "@io-app-it-wallet/expo-integrity",
+  displayName: "@io-app/expo-integrity",
   moduleFileExtensions: ["ts", "js", "mjs", "html", "tsx", "jsx"],
   preset: "jest-expo",
   setupFilesAfterEnv: ["<rootDir>/test-setup.ts"],
