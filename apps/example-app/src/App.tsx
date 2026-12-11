@@ -2,6 +2,7 @@ import {
   IODSExperimentalContextProvider,
   ToastProvider,
 } from "@pagopa/io-app-design-system";
+import { NavigationContainer } from "@react-navigation/native";
 import "react-native-url-polyfill/auto";
 import React from "react";
 import { StyleSheet } from "react-native";
@@ -11,7 +12,7 @@ import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 
 import { DebugDataOverlay } from "./components/debug/DebugDataOverlay";
-import { MainStackNavigator } from "./navigator/MainStackNavigator";
+import { lightTheme, MainStackNavigator } from "./navigator/MainStackNavigator";
 import { persistor, store } from "./store/store";
 
 export default function App() {
@@ -23,7 +24,9 @@ export default function App() {
             <SafeAreaProvider>
               <ToastProvider>
                 <DebugDataOverlay />
-                <MainStackNavigator />
+                <NavigationContainer theme={lightTheme}>
+                  <MainStackNavigator />
+                </NavigationContainer>
               </ToastProvider>
             </SafeAreaProvider>
           </IODSExperimentalContextProvider>
