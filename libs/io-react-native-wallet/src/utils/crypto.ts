@@ -1,4 +1,4 @@
-import { type CryptoContext, decode } from "@pagopa/io-react-native-jwt";
+import { decode } from "@pagopa/io-react-native-jwt";
 import { KEYUTIL, KJUR, RSAKey, X509 } from "jsrsasign";
 
 import type { BaseEntityConfiguration } from "../trust/common/types";
@@ -79,16 +79,6 @@ export type SignerKind = "LOCAL" | "REMOTE";
 
 export const isLocalKeySigner = (s: Signer): s is LocalKeySigner =>
   s.kind === "LOCAL" && "keyTag" in s;
-
-/**
- * Adapt a {@link Signer} to the {@link CryptoContext} expected by `SignJWT`.
- * @param signer The signer to adapt
- * @returns The crypto context
- */
-export const toCryptoContext = (signer: Signer): CryptoContext => ({
-  getPublicKey: () => signer.getPublicKey(),
-  getSignature: (value: string) => signer.sign(value),
-});
 
 /**
  * Ensure that none of the given signers is bound to a remote key.
