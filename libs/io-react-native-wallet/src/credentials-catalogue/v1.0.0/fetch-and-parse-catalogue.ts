@@ -1,7 +1,8 @@
-import { decode as decodeJwt, verify } from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
 
 import { getTrustAnchorEntityConfiguration } from "../../trust/v1.0.0/entities";
 import { IoWalletError } from "../../utils/errors";
+import { verifyJwt as verify } from "../../utils/jwt";
 import { hasStatusOrThrow } from "../../utils/misc";
 import { type CredentialsCatalogueApi as Api } from "../api";
 import { mapToCredentialsCatalogue } from "./mappers";
