@@ -36,10 +36,10 @@ export const createWalletInstance: WalletInstanceApi["createWalletInstance"] =
     await api
       .post("/wallet-instances", {
         body: {
-          challenge,
           hardware_key_tag: hardwareKeyTag,
           is_renewal: isRenewal,
           key_attestation: keyAttestation,
+          nonce: challenge,
         },
       })
       .catch(handleCreateWalletInstanceError);
