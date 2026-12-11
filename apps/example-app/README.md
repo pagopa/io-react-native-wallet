@@ -3,6 +3,12 @@
 The example app is an Expo React Native application used to develop and test
 the libraries contained in this monorepo.
 
+Select **Expo JWT** from the wallet home screen to exercise the
+`@io-app-it-wallet/expo-jwt` native operations: sign a JWT with a new keystore
+key, then decode it, verify its signature, compute the JWK thumbprint and encrypt
+a payload with the public key. You can log in or use **Skip login** to reach the
+home screen.
+
 ## Prerequisites
 Follow the [React Native environment setup guide for your OS](https://reactnative.dev/docs/environment-setup?guide=native) before proceeding. Run the following commands from the monorepo root through Nx.
 

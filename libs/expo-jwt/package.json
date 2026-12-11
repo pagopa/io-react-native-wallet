@@ -1,0 +1,76 @@
+{
+  "name": "@io-app-it-wallet/expo-jwt",
+  "version": "3.0.0",
+  "description": "Expo module for JWT decoding, signing, verification and encryption",
+  "license": "MIT",
+  "main": "./lib/commonjs/index.js",
+  "module": "./lib/module/index.js",
+  "types": "./lib/typescript/commonjs/index.d.ts",
+  "react-native": "./src/index.ts",
+  "source": "./src/index.ts",
+  "files": [
+    "src",
+    "lib",
+    "android",
+    "ios",
+    "expo-module.config.json",
+    "NOTICE",
+    "!android/build",
+    "!ios/build",
+    "!**/__tests__"
+  ],
+  "scripts": {
+    "prepack": "bob build"
+  },
+  "exports": {
+    ".": {
+      "@io-app-it-wallet/source": "./src/index.ts",
+      "source": "./src/index.ts",
+      "react-native": "./src/index.ts",
+      "import": {
+        "types": "./lib/typescript/module/index.d.ts",
+        "default": "./lib/module/index.js"
+      },
+      "require": {
+        "types": "./lib/typescript/commonjs/index.d.ts",
+        "default": "./lib/commonjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "expo": ">=55.0.0",
+    "react-native": ">=0.83.0"
+  },
+  "dependencies": {
+    "js-base64": "^3.9.4",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "react-native-builder-bob": "^0.43.0"
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      [
+        "commonjs",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "module",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
+  }
+}

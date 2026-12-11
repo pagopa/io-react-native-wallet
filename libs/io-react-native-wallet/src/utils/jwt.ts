@@ -1,4 +1,4 @@
-import { verify as verifyJwtLib } from "@pagopa/io-react-native-jwt";
+import { verify as verifyJwtLib } from "@io-app-it-wallet/expo-jwt";
 
 /**
  * Default clock skew tolerance (in seconds) applied to time-based JWT claims (`exp`, `nbf`, `iat`).

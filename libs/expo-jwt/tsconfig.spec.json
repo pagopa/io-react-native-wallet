@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/jest",
+    "types": ["jest", "node"]
+  },
+  "files": ["test-setup.ts"],
+  "include": [
+    "jest.config.cts",
+    "src/**/*.test.ts",
+    "src/**/__tests__/**/*.ts"
+  ],
+  "references": [{ "path": "./tsconfig.lib.json" }]
+}

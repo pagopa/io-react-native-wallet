@@ -1,4 +1,4 @@
-import { JWT } from "@pagopa/io-react-native-jwt";
+import { JWT } from "@io-app-it-wallet/expo-jwt";
 import { v4 as uuidv4 } from "uuid";
 
 import type { IssuanceApi } from "../api";
