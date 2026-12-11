@@ -88,10 +88,7 @@ export const getAttestation: WalletInstanceAttestationApi["getAttestation"] =
 
     const response = await api
       .post("/wallet-instance-attestations", {
-        body: signedAttestationRequest,
-        header: {
-          "Content-Type": "text/plain",
-        },
+        body: { assertion: signedAttestationRequest },
       })
       .then(WalletInstanceAttestationResponse.parse)
       .catch(handleAttestationCreationError);
