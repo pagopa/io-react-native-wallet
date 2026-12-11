@@ -1,12 +1,9 @@
-import { SignJWT } from "@pagopa/io-react-native-jwt";
+import { JWT } from "@pagopa/io-react-native-jwt";
 
 import { createMockSigner } from "../../../utils/__fixtures__/signer";
-import { toCryptoContext } from "../../../utils/crypto";
 
-type JwtHeader = Parameters<
-  InstanceType<typeof SignJWT>["setProtectedHeader"]
->[0];
-type JwtPayload = Parameters<InstanceType<typeof SignJWT>["setPayload"]>[0];
+type JwtHeader = Parameters<JWT["setProtectedHeader"]>[0];
+type JwtPayload = Parameters<JWT["setPayload"]>[0];
 
 const timestamp = (future = 0) =>
   Math.round((Date.now() + future * 1000) / 1000);
@@ -188,7 +185,7 @@ export const leafEntityConfiguration = {
 
 // Encodes a jwt object and append a stub signature
 export const signed = async (jwt: { header: JwtHeader; payload: JwtPayload }) =>
-  new SignJWT(toCryptoContext(createMockSigner()))
+  new JWT(createMockSigner())
     .setPayload(jwt.payload)
     .setProtectedHeader(jwt.header)
     .sign();
