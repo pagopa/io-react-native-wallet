@@ -1,8 +1,9 @@
-import { decode as decodeJwt, verify } from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
 
 import type { StatusListApi } from "../api/status-list";
 
-import { StatusList } from "../api/types";
+import { verifyJwt as verify } from "../../../utils/jwt";
+import { StatusList } from "../api";
 
 export const verifyAndParseStatusList: StatusListApi["verifyAndParse"] = async (
   keys,

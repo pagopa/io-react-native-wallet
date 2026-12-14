@@ -1,7 +1,6 @@
 import type { Verifier } from "@sd-jwt/core";
 
 import { hasher } from "@owf/crypto";
-import { verify as verifyJwt } from "@pagopa/io-react-native-jwt";
 import { type SDJwt, SDJwtInstance, type VerifierOptions } from "@sd-jwt/core";
 
 import type { SdJwt4VCBase } from "../../../sd-jwt/types";
@@ -12,6 +11,7 @@ import { MissingX509CertsError } from "../../../trust/common/errors";
 import { fixLegacyCredentialSdJwt } from "../../../utils/credentials";
 import { IoWalletError } from "../../../utils/errors";
 import { isSameThumbprint, type JWK } from "../../../utils/jwk";
+import { JWT_CLOCK_TOLERANCE_SECONDS, verifyJwt } from "../../../utils/jwt";
 import { Logger, LogLevel } from "../../../utils/logging";
 import { isPathEqual, isPrefixOf } from "../../../utils/parser";
 import { verifyX509Chain } from "../../../utils/x509";
@@ -215,7 +215,10 @@ async function verifyCredentialSdJwt(
   });
 
   const [verifiedCredential, holderBindingKey] = await Promise.all([
-    sdJwtInstance.verify(rawCredential, { issuerKeys, skewSeconds: 30 }),
+    sdJwtInstance.verify(rawCredential, {
+      issuerKeys,
+      skewSeconds: JWT_CLOCK_TOLERANCE_SECONDS,
+    }),
     holderBindingSigner.getPublicKey(),
   ]);
 

@@ -1,9 +1,10 @@
-import { decode as decodeJwt, verify } from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
 import * as z from "zod";
 
 import type { JWK } from "../../utils/jwk";
 
 import { IoWalletError } from "../../utils/errors";
+import { verifyJwt as verify } from "../../utils/jwt";
 import { assert, hasStatusOrThrow } from "../../utils/misc";
 
 type FetchRegistryParams<T> = {

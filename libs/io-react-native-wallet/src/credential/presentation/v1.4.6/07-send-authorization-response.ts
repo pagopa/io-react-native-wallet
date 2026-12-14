@@ -1,4 +1,4 @@
-import { removePadding, thumbprint } from "@pagopa/io-react-native-jwt";
+import { thumbprint } from "@pagopa/io-react-native-jwt";
 import {
   extractEncryptionJwkFromJwks,
   createAuthorizationResponse as sdkCreateAuthorizationResponse,
@@ -11,6 +11,7 @@ import type { RelyingPartyConfig, RemotePresentationApi } from "../api";
 import type { RequestObject } from "../api/types";
 
 import { prepareVpToken } from "../../../sd-jwt";
+import { base64ToBase64Url } from "../../../utils/base64";
 import { partialCallbacks } from "../../../utils/callbacks";
 import { sdkConfigV1_4 } from "../../../utils/config";
 import {
@@ -121,7 +122,7 @@ export const prepareRemotePresentations: RemotePresentationApi["prepareRemotePre
             credentialId: item.id,
             format: "mso_mdoc",
             requestedClaims: item.requiredDisclosures.map(({ name }) => name),
-            vpToken: removePadding(deviceResponse),
+            vpToken: base64ToBase64Url(deviceResponse),
           };
         }
 
