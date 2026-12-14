@@ -7,9 +7,10 @@ custom development build is required; Expo Go does not include this module.
 The API retains `isPlayServicesAvailable`, `prepareIntegrityToken`,
 `requestIntegrityToken`, `isAttestationServiceAvailable`,
 `generateHardwareKey`, `getAttestation` and
-`generateHardwareSignatureWithAssertion`. Native errors are rejected with
-`Error` instances whose `code` identifies the integrity error and whose
-`message` contains the native error message.
+`generateHardwareSignatureWithAssertion`. Errors are rejected with `Error`
+instances whose `code` identifies the integrity error and whose `message`
+describes it, followed by the native error message when available. Handle the
+errors by their `code`: the messages are meant for logs and may change.
 
 Catch the rejection and use `isIntegrityError` to narrow its type before
 reading `code` and `message`:

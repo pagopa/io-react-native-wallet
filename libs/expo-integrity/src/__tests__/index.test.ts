@@ -137,7 +137,7 @@ describe("Expo integrity module", () => {
     expect(error).toBeInstanceOf(Error);
     expect(error).toMatchObject({
       code: "PLATFORM_NOT_SUPPORTED",
-      message: "PLATFORM_NOT_SUPPORTED",
+      message: "The function is not available on android, only on ios",
     });
     expect(isIntegrityError(error)).toBe(true);
     expect(requireNativeModule).not.toHaveBeenCalled();

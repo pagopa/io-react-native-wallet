@@ -218,12 +218,25 @@ async function call<T>(
   operation: (module: NativeIntegrity) => Promise<T>,
 ): Promise<T> {
   if (!platforms.includes(Platform.OS)) {
-    throw integrityError("PLATFORM_NOT_SUPPORTED");
+    throw integrityError(
+      "PLATFORM_NOT_SUPPORTED",
+      `The function is not available on ${Platform.OS}, only on ${platforms.join(" and ")}`,
+    );
   }
   const module = requireNativeModule<NativeIntegrity>("ExpoIntegrity");
   return await operation(module);
 }
 
-function integrityError(code: IntegrityErrorCodes): IntegrityError {
-  return Object.assign(new Error(code), { code });
+/**
+ * Creates an {@link IntegrityError}.
+ *
+ * @param code The error code.
+ * @param message The description of the error.
+ * @returns The error.
+ */
+function integrityError(
+  code: IntegrityErrorCodes,
+  message: string,
+): IntegrityError {
+  return Object.assign(new Error(message), { code });
 }

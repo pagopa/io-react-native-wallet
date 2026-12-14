@@ -3,11 +3,12 @@ import DeviceCheck
 import ExpoModulesCore
 
 /// An Expo module to interact with the DeviceCheck and CryptoKit frameworks to ensure the integrity of the device and app.
-/// The promises are rejected with an error code, the error description being the message:
+/// The promises are rejected with the exceptions of ExpoIntegrityExceptions.swift, whose code is one of:
 /// - UNSUPPORTED_SERVICE: The DeviceCheck App Attestation Service is not supported.
 /// - GENERATION_KEY_FAILED: The hardware key generation failed.
 /// - ATTESTATION_ERROR: The attestation request failed.
 /// - GENERATION_ASSERTION_FAILED: The assertion generation failed.
+/// The message describes the error and, when available, the DeviceCheck error which caused it.
 public class ExpoIntegrityModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ExpoIntegrity")
@@ -17,7 +18,7 @@ public class ExpoIntegrityModule: Module {
     ///   - promise: The promise resolved with true, or rejected with UNSUPPORTED_SERVICE.
     AsyncFunction("isAttestationServiceAvailable") { (promise: Promise) in
       guard DCAppAttestService.shared.isSupported else {
-        promise.reject("UNSUPPORTED_SERVICE", "UNSUPPORTED_SERVICE")
+        promise.reject(UnsupportedServiceException())
         return
       }
       promise.resolve(true)
@@ -29,12 +30,12 @@ public class ExpoIntegrityModule: Module {
     ///     or GENERATION_KEY_FAILED.
     AsyncFunction("generateHardwareKey") { (promise: Promise) in
       guard DCAppAttestService.shared.isSupported else {
-        promise.reject("UNSUPPORTED_SERVICE", "UNSUPPORTED_SERVICE")
+        promise.reject(UnsupportedServiceException())
         return
       }
       DCAppAttestService.shared.generateKey { key, error in
         guard let key = key, error == nil else {
-          promise.reject("GENERATION_KEY_FAILED", error?.localizedDescription ?? "GENERATION_KEY_FAILED")
+          promise.reject(GenerationKeyFailedException().causedBy(error))
           return
         }
         promise.resolve(key)
@@ -50,13 +51,13 @@ public class ExpoIntegrityModule: Module {
     ///     UNSUPPORTED_SERVICE or ATTESTATION_ERROR.
     AsyncFunction("getAttestation") { (challenge: String, key: String, promise: Promise) in
       guard DCAppAttestService.shared.isSupported else {
-        promise.reject("UNSUPPORTED_SERVICE", "UNSUPPORTED_SERVICE")
+        promise.reject(UnsupportedServiceException())
         return
       }
       let hash = Data(SHA256.hash(data: Data(challenge.utf8)))
       DCAppAttestService.shared.attestKey(key, clientDataHash: hash) { attestation, error in
         guard let attestation = attestation, error == nil else {
-          promise.reject("ATTESTATION_ERROR", error?.localizedDescription ?? "ATTESTATION_ERROR")
+          promise.reject(AttestationErrorException().causedBy(error))
           return
         }
         promise.resolve(attestation.base64EncodedString())
@@ -82,13 +83,13 @@ public class ExpoIntegrityModule: Module {
     /// The assertion is returned as is and must be CBOR-decoded by the consumer.
     AsyncFunction("generateHardwareSignatureWithAssertion") { (clientData: String, key: String, promise: Promise) in
       guard DCAppAttestService.shared.isSupported else {
-        promise.reject("UNSUPPORTED_SERVICE", "UNSUPPORTED_SERVICE")
+        promise.reject(UnsupportedServiceException())
         return
       }
       let hash = Data(SHA256.hash(data: Data(clientData.utf8)))
       DCAppAttestService.shared.generateAssertion(key, clientDataHash: hash) { assertion, error in
         guard let assertion = assertion, error == nil else {
-          promise.reject("GENERATION_ASSERTION_FAILED", error?.localizedDescription ?? "GENERATION_ASSERTION_FAILED")
+          promise.reject(GenerationAssertionFailedException().causedBy(error))
           return
         }
         promise.resolve(assertion.base64EncodedString())
