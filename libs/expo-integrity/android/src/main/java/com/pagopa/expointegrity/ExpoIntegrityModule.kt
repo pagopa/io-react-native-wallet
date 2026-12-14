@@ -21,6 +21,7 @@ import java.security.KeyStore
 import java.security.PrivateKey
 import java.security.cert.Certificate
 import java.security.spec.ECGenParameterSpec
+import kotlinx.coroutines.launch
 
 /**
  * Expo module for Google Play Integrity API and key attestation.
@@ -161,28 +162,31 @@ class ExpoIntegrityModule : Module() {
        * - The generated key pair is not hardware backed (KEY_IS_NOT_HARDWARE_BACKED);
        * - The challenge exceeds the size of 128 bytes or the key attestation generation fails
        *   (REQUEST_ATTESTATION_FAILED).
+       * The key generation blocks, so it runs in the background coroutine scope of the app context
+       * (Dispatchers.IO) instead of the queue shared by the async functions of all the Expo modules.
+       * The scope is tied to the app lifecycle, as it is cancelled when the app context is destroyed.
        */
       AsyncFunction("getAttestation") { challenge: String, keyAlias: String, promise: Promise ->
         val context = appContext.reactContext
         if (context == null) {
           promise.reject("REQUEST_ATTESTATION_FAILED", "React context is unavailable", null)
         } else {
-          Thread {
+          appContext.backgroundCoroutineScope.launch {
             try {
               if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
                 promise.reject("UNSUPPORTED_DEVICE", "UNSUPPORTED_DEVICE", null)
-                return@Thread
+                return@launch
               }
               val keyStore =
                 try {
                   KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
                 } catch (e: Exception) {
                   promise.reject("KEYSTORE_NOT_INITIALIZED", e.message ?: "KEYSTORE_NOT_INITIALIZED", e)
-                  return@Thread
+                  return@launch
                 }
               if (keyStore.containsAlias(keyAlias)) {
                 promise.reject("KEY_ALREADY_EXISTS", "KEY_ALREADY_EXISTS", null)
-                return@Thread
+                return@launch
               }
               val strongBox =
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
@@ -196,7 +200,7 @@ class ExpoIntegrityModule : Module() {
                 )
               if (!isHardwareBacked(keyPair.private)) {
                 promise.reject("KEY_IS_NOT_HARDWARE_BACKED", "KEY_IS_NOT_HARDWARE_BACKED", null)
-                return@Thread
+                return@launch
               }
               val chain = keyStore.getCertificateChain(keyAlias)
               val certificates =
@@ -207,7 +211,7 @@ class ExpoIntegrityModule : Module() {
             } catch (e: Exception) {
               promise.reject("REQUEST_ATTESTATION_FAILED", e.message ?: "REQUEST_ATTESTATION_FAILED", e)
             }
-          }.start()
+          }
         }
       }
     }
