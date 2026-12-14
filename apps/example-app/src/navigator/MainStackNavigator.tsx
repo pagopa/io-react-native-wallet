@@ -15,6 +15,7 @@ import { CredentialScreen } from "../screens/CredentialScreen";
 import { CredentialStatusScreen } from "../screens/CredentialStatusScreen";
 import HomeScreen from "../screens/HomeScreen";
 import { IntegrityScreen } from "../screens/IntegrityScreen";
+import { LibrariesScreen } from "../screens/LibrariesScreen";
 import { CieLoginScreen } from "../screens/login/CieLoginScreen";
 import IdpLoginScreen from "../screens/login/IdpLoginScreen";
 import IdpSelectionScreen from "../screens/login/IdpSelectionScreen";
@@ -63,6 +64,7 @@ export type MainStackNavParamList = {
   IdpLogin: { idp: string };
   IdpSelection: undefined;
   Integrity: undefined;
+  Libraries: undefined;
   Login: undefined;
   Pid: undefined;
   PidSpidIdpSelection: { withDocumentProof?: boolean };
@@ -133,6 +135,11 @@ export const MainStackNavigator = () => {
             component={HomeScreen}
             name="Home"
             options={{ title: "ITW Test" }}
+          />
+          <Stack.Screen
+            component={LibrariesScreen}
+            name="Libraries"
+            options={{ title: "Libraries" }}
           />
           <Stack.Screen
             component={IntegrityScreen}

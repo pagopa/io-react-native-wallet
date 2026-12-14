@@ -50,10 +50,10 @@ const HomeScreen = () => {
         onPress: () => navigation.navigate("WalletInstance"),
       },
       {
-        description: "Test device integrity and attestation",
+        description: "Browse the native libraries included in the example app",
         icon: "chevronRight",
-        label: "Expo Integrity",
-        onPress: () => navigation.navigate("Integrity"),
+        label: "Libraries",
+        onPress: () => navigation.navigate("Libraries"),
       },
       {
         description: "Obtain a PID with SPID or CIE",
