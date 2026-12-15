@@ -1,11 +1,9 @@
-import {
-  decode as decodeJwt,
-  verify as verifyJwt,
-} from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
 
 import type { JWK, JWTDecodeResult } from "../../utils/jwk";
-import type { TrustAnchorConfig } from "../api/TrustAnchorConfig";
+import type { TrustAnchorConfig } from "../api";
 
+import { verifyJwt } from "../../utils/jwt";
 import { hasStatusOrThrow } from "../../utils/misc";
 import { FederationError, FederationListParseError } from "./errors";
 import { FederationListResponse } from "./types";

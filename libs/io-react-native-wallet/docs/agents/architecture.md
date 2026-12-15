@@ -60,10 +60,12 @@ See `src/credential/issuance/README.md` for full sequence diagram.
 
 Located in `src/utils/`:
 
-- `crypto.ts` — `Signer` interface, `toCryptoContext()`, `assertLocalSigners()` (signer creation lives in the consumer app)
+- `crypto.ts` — `Signer` interface, `assertLocalSigners()` 
 - `errors.ts` — Error class hierarchy (`IoWalletError`, `UnexpectedStatusCodeError`, etc.)
 - `logging.ts` — `Logger` singleton with pluggable `LoggingContext`
 - `dpop.ts` — DPoP proof generation
+- `base64.ts` — `base64ToBase64Url()`, `base64UrlToBase64()` conversion helpers
+- `hash.ts` — `sha256ToBase64Url()`, `getCredentialHashWithoutDisclosures()`
 - `integrity.ts` — `IntegrityContext` type
 - `auth.ts` — `AuthorizationContext` type
 

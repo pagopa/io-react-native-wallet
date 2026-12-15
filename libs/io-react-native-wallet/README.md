@@ -21,7 +21,7 @@ The following table highlights the relationship between `io-react-native-wallet`
 ```sh
 # Install the required dependencies specified in the peerDependencies of the package.json
 # (CBOR/COSE and X.509 chain validation are used directly by the library)
-yarn install @pagopa/io-react-native-crypto@^1.2.5 @pagopa/io-react-native-iso18013@^0.9.0 @pagopa/io-react-native-jwt@^2.2.5
+yarn install @pagopa/io-react-native-crypto@^1.2.5 @pagopa/io-react-native-iso18013@^0.9.0 @pagopa/io-react-native-jwt@^3.0.0
 
 # Library
 yarn install @pagopa/io-react-native-wallet
@@ -107,7 +107,7 @@ export interface Signer {
 
 Remote signers are not supported by the flows of version `1.0.0` and by the Key Attestation flow: passing one throws an `UnimplementedFeatureError`.
 
-The suggested library to manage local cryptographic assets is [io-react-native-crypto](https://github.com/pagopa/io-react-native-crypto). The consumer app implements the `Signer` (see `createLocalSignerFor` in the [example app](../../apps/example-app/src/utils/localCrypto.ts)), e.g. a local `Signer` bound to a given key tag:
+The suggested library to manage local cryptographic assets is [io-react-native-crypto](https://github.com/pagopa/io-react-native-crypto). The consumer app implements the `Signer` (see `createLocalSignerFor` in the [example app](../../apps/example-app/src/utils/crypto.ts)), e.g. a local `Signer` bound to a given key tag:
 
 ```ts
 const signer: Signer = {
@@ -119,7 +119,7 @@ const signer: Signer = {
 
 **Be sure the key for `my-tag` already exists.**
 
-X.509 chain validation uses `verifyCertificateChain` from `@pagopa/io-react-native-crypto`, and mdoc CBOR/COSE handling uses `@pagopa/io-react-native-iso18013`, both peer dependencies of this library. Only the `mdocDeviceResponseGenerator` callback of `prepareRemotePresentations` (builds and signs the ISO 18013-7 DeviceResponse) is provided by the consumer, see [`localCrypto.ts`](../../apps/example-app/src/utils/localCrypto.ts).
+X.509 chain validation uses `verifyCertificateChain` from `@pagopa/io-react-native-crypto`, and mdoc CBOR/COSE handling uses `@pagopa/io-react-native-iso18013`, both peer dependencies of this library. Only the `mdocDeviceResponseGenerator` callback of `prepareRemotePresentations` (builds and signs the ISO 18013-7 DeviceResponse) is provided by the consumer, see [`crypto.ts`](../../apps/example-app/src/utils/crypto.ts).
 
 </details>
 
