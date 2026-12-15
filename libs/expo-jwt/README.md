@@ -1,13 +1,13 @@
 # Expo JWT
 
 Expo module to decode, sign, verify and encrypt JSON Web Tokens. Import the
-functions from `@io-app-it-wallet/expo-jwt`. A custom development build is
+functions from `@io-app/expo-jwt`. A custom development build is
 required; Expo Go does not include this module.
 
 It is the monorepo successor of
 [`@pagopa/io-react-native-jwt`](https://github.com/pagopa/io-react-native-jwt)
 `3.0.0` and keeps its public API. To migrate, replace the import specifier
-`@pagopa/io-react-native-jwt` with `@io-app-it-wallet/expo-jwt`.
+`@pagopa/io-react-native-jwt` with `@io-app/expo-jwt`.
 
 Signature verification, JWK thumbprints, JWE encryption and the ECDSA signature
 transcoding rely on native libraries:
@@ -15,17 +15,21 @@ transcoding rely on native libraries:
 - 🤖 [nimbus-jose-jwt](https://bitbucket.org/connect2id/nimbus-jose-jwt) on Android
 - 📱 [JOSESwift](https://github.com/airsidemobile/JOSESwift/) on iOS
 
-Native errors are rejected with `Error` instances whose `code` is `ERROR` and
-whose `message` contains the native error message. When the native module is
-not available (e.g. in Jest), only the ECDSA signature transcoding falls back
-to a pass-through JS implementation.
+Native errors are rejected with `Error` instances whose `code` is one of the
+`ExpoJwtErrorCodes` (`VERIFY_FAILED`, `THUMBPRINT_FAILED`,
+`UNPACK_SIGNATURE_FAILED`, `ENCRYPTION_FAILED`) and whose `message` contains the
+native error message. Use `isExpoJwtError` to narrow the type before reading
+them. Errors raised by the JS layer (e.g. claims validation) are
+`JOSEError` subclasses. When the native module is not available (e.g. in Jest),
+only the ECDSA signature transcoding falls back to a pass-through JS
+implementation.
 
 ## Usage
 
 ### Decode a JWT
 
 ```ts
-import { decode } from "@io-app-it-wallet/expo-jwt";
+import { decode } from "@io-app/expo-jwt";
 
 const { protectedHeader, payload } = decode("eyJ0eXAiOiJlbnRpdHktc3.....");
 ```
@@ -35,7 +39,7 @@ const { protectedHeader, payload } = decode("eyJ0eXAiOiJlbnRpdHktc3.....");
 Verifies the signature and validates the JWT Claims Set.
 
 ```ts
-import { verify } from "@io-app-it-wallet/expo-jwt";
+import { verify } from "@io-app/expo-jwt";
 
 const pubJwk = {
   crv: "P-256",
@@ -55,7 +59,7 @@ header. Use `getRemoteJWKSet(url)` to fetch the JWK set from a remote endpoint.
 ### Verify a JWT signature (JWS)
 
 ```ts
-import { isSignatureValid } from "@io-app-it-wallet/expo-jwt";
+import { isSignatureValid } from "@io-app/expo-jwt";
 
 const isValid = await isSignatureValid(jwt, pubJwk);
 ```
@@ -70,7 +74,7 @@ transcoded to the JOSE format automatically
 RSA keys the signature MUST be base64 encoded.
 
 ```ts
-import { JWT, type JWTSigner } from "@io-app-it-wallet/expo-jwt";
+import { JWT, type JWTSigner } from "@io-app/expo-jwt";
 
 const signer: JWTSigner = {
   getPublicKey: async () => userDefinedPublicKey(),
@@ -85,7 +89,7 @@ Use `UnsecuredJWT` to encode and decode unsecured (`alg: none`) JWTs.
 ### Encrypt a payload (JWE)
 
 ```ts
-import { EncryptJwe } from "@io-app-it-wallet/expo-jwt";
+import { EncryptJwe } from "@io-app/expo-jwt";
 
 const jwe = await new EncryptJwe(plaintext, {
   alg: "ECDH-ES",
@@ -96,10 +100,25 @@ const jwe = await new EncryptJwe(plaintext, {
 Supported `alg` values are `ECDH-ES`, `RSA-OAEP` and `RSA-OAEP-256`; supported
 `enc` values are `A128CBC-HS256`, `A256CBC-HS512`, `A128GCM` and `A256GCM`.
 
+### Handle native errors
+
+```ts
+import { isExpoJwtError, thumbprint } from "@io-app/expo-jwt";
+
+try {
+  await thumbprint(pubJwk);
+} catch (error: unknown) {
+  if (!isExpoJwtError(error)) throw error;
+
+  const { code, message } = error;
+  // Handle the native error
+}
+```
+
 ### JWK thumbprint
 
 ```ts
-import { thumbprint } from "@io-app-it-wallet/expo-jwt";
+import { thumbprint } from "@io-app/expo-jwt";
 
 const kid = await thumbprint(pubJwk);
 ```

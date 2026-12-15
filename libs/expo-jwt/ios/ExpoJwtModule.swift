@@ -3,33 +3,27 @@ import Foundation
 import JOSESwift
 
 /// Expo module exposing the native JOSE operations (backed by JOSESwift) used by the JS layer.
-/// Every promise is rejected with the `ERROR` code and the underlying error description.
+/// The promises are rejected with the exceptions of ExpoJwtExceptions.swift, whose code is one of:
+/// VERIFY_FAILED, THUMBPRINT_FAILED, UNPACK_SIGNATURE_FAILED or ENCRYPTION_FAILED.
 public class ExpoJwtModule: Module {
-  private static let errorCode = "ERROR"
-
-  enum HeaderError: Error {
-    case invalidAlg(String)
-    case invalidEnc(String)
-  }
-
   public func definition() -> ModuleDefinition {
     Name("ExpoJwt")
 
     /// Verifies the signature of a compact JWS with the given public JWK (EC or RSA).
-    /// Resolves with true when the signature is valid, false otherwise.
+    /// Resolves with true when the signature is valid, false otherwise; rejects with VERIFY_FAILED.
     AsyncFunction("verify") { (token: String, jwk: [String: Any], promise: Promise) in
       do {
         let jws = try JWS(compactSerialization: token)
         let publicKeyJson = try JSONSerialization.data(withJSONObject: jwk, options: [])
         guard let algorithm = jws.header.algorithm else {
-          promise.reject(Self.errorCode, "Invalid algorithm")
+          promise.reject(VerifyFailedException().causedBy(ExpoJwtError.invalidAlgorithm))
           return
         }
         let publicKey: SecKey = self.isECKey(jwk)
           ? try ECPublicKey(data: publicKeyJson).converted(to: SecKey.self)
           : try RSAPublicKey(data: publicKeyJson).converted(to: SecKey.self)
         guard let verifier = Verifier(signatureAlgorithm: algorithm, key: publicKey) else {
-          promise.reject(Self.errorCode, "Unable to create verifier")
+          promise.reject(VerifyFailedException().causedBy(ExpoJwtError.verifierUnavailable))
           return
         }
         _ = try jws.validate(using: verifier)
@@ -37,16 +31,16 @@ public class ExpoJwtModule: Module {
       } catch JOSESwiftError.verifyingFailed {
         promise.resolve(false)
       } catch {
-        promise.reject(Self.errorCode, "\(error)")
+        promise.reject(VerifyFailedException().causedBy(error))
       }
     }
 
     /// Transcodes a base64 encoded ASN.1/DER ECDSA signature into the concatenated R + S format
-    /// required by JWS, returned as base64.
+    /// required by JWS, returned as base64. Rejects with UNPACK_SIGNATURE_FAILED.
     AsyncFunction("unpackBerEncodedASN1") { (signature: String, coordinateOctetLength: Int, promise: Promise) in
       do {
         guard let signatureData = Data(base64Encoded: signature) else {
-          promise.reject(Self.errorCode, "Invalid base64 signature")
+          promise.reject(UnpackSignatureFailedException().causedBy(ExpoJwtError.invalidBase64Signature))
           return
         }
         let ecSignatureTLV = [UInt8](signatureData)
@@ -58,11 +52,12 @@ public class ExpoJwtModule: Module {
         let sign: Data = fixlenR + fixlenS
         promise.resolve(sign.base64EncodedString())
       } catch {
-        promise.reject(Self.errorCode, "\(error)")
+        promise.reject(UnpackSignatureFailedException().causedBy(error))
       }
     }
 
     /// Computes the RFC 7638 SHA-256 thumbprint of the given public JWK (EC or RSA).
+    /// Rejects with THUMBPRINT_FAILED.
     AsyncFunction("thumbprint") { (jwk: [String: Any], promise: Promise) in
       do {
         let publicKeyJson = try JSONSerialization.data(withJSONObject: jwk, options: [])
@@ -71,16 +66,17 @@ public class ExpoJwtModule: Module {
           : try RSAPublicKey(data: publicKeyJson).thumbprint()
         promise.resolve(thumbprint)
       } catch {
-        promise.reject(Self.errorCode, "\(error)")
+        promise.reject(ThumbprintFailedException().causedBy(error))
       }
     }
 
     /// Encrypts the plaintext as a compact JWE using the given header and public JWK (EC or RSA).
+    /// Rejects with ENCRYPTION_FAILED.
     AsyncFunction("enc") { (plaintext: String, header: [String: Any], jwk: [String: Any], promise: Promise) in
       do {
         let publicKeyJson = try JSONSerialization.data(withJSONObject: jwk, options: [])
         guard let message = plaintext.data(using: .utf8) else {
-          promise.reject(Self.errorCode, "Invalid plaintext")
+          promise.reject(EncryptionFailedException().causedBy(ExpoJwtError.invalidPlaintext))
           return
         }
         let jweHeader = try JWEHeader(parameters: header)
@@ -105,13 +101,13 @@ public class ExpoJwtModule: Module {
           )
         }
         guard let encrypter else {
-          promise.reject(Self.errorCode, "Error creating Encrypter, incompatible key")
+          promise.reject(EncryptionFailedException().causedBy(ExpoJwtError.incompatibleKey))
           return
         }
         let jwe = try JWE(header: jweHeader, payload: payload, encrypter: encrypter)
         promise.resolve(jwe.compactSerializedString)
       } catch {
-        promise.reject(Self.errorCode, "\(error)")
+        promise.reject(EncryptionFailedException().causedBy(error))
       }
     }
   }
@@ -129,7 +125,7 @@ public class ExpoJwtModule: Module {
     case "ECDH-ES":
       return .ECDH_ES
     default:
-      throw HeaderError.invalidAlg("alg value not supported")
+      throw ExpoJwtError.unsupportedAlg
     }
   }
 
@@ -144,7 +140,7 @@ public class ExpoJwtModule: Module {
     case "A128GCM":
       return .A128GCM
     default:
-      throw HeaderError.invalidEnc("enc value not supported")
+      throw ExpoJwtError.unsupportedEnc
     }
   }
 }

@@ -26,7 +26,8 @@ import java.text.ParseException
 
 /**
  * Expo module exposing the native JOSE operations (backed by nimbus-jose-jwt) used by the JS layer.
- * Every promise is rejected with the [ERROR_CODE] code and the underlying exception message.
+ * The promises are rejected with the exceptions of ExpoJwtExceptions.kt, whose code is one of:
+ * VERIFY_FAILED, THUMBPRINT_FAILED, UNPACK_SIGNATURE_FAILED or ENCRYPTION_FAILED.
  */
 class ExpoJwtModule : Module() {
   override fun definition() =
@@ -35,7 +36,7 @@ class ExpoJwtModule : Module() {
 
       /**
        * Verifies the signature of a compact JWS with the given public JWK (EC or RSA).
-       * Resolves with true when the signature is valid, false otherwise.
+       * Resolves with true when the signature is valid, false otherwise; rejects with VERIFY_FAILED.
        */
       AsyncFunction("verify") { token: String, jwk: Map<String, Any?>, promise: Promise ->
         try {
@@ -66,12 +67,13 @@ class ExpoJwtModule : Module() {
             }
           promise.resolve(isValid)
         } catch (ex: Exception) {
-          promise.reject(ERROR_CODE, ex.message ?: ex.toString(), ex)
+          promise.reject(VerifyFailedException(ex))
         }
       }
 
       /**
        * Computes the RFC 7638 SHA-256 thumbprint of the given public JWK (EC or RSA).
+       * Rejects with THUMBPRINT_FAILED.
        */
       AsyncFunction("thumbprint") { jwk: Map<String, Any?>, promise: Promise ->
         try {
@@ -85,16 +87,16 @@ class ExpoJwtModule : Module() {
           if (thumbprint != "") {
             promise.resolve(thumbprint)
           } else {
-            promise.reject(ERROR_CODE, "Unable to create thumbprint", null)
+            promise.reject(ThumbprintFailedException(null))
           }
         } catch (ex: Exception) {
-          promise.reject(ERROR_CODE, ex.message ?: ex.toString(), ex)
+          promise.reject(ThumbprintFailedException(ex))
         }
       }
 
       /**
        * Transcodes a base64 encoded ASN.1/DER ECDSA signature into the concatenated R + S format
-       * required by JWS, returned as base64.
+       * required by JWS, returned as base64. Rejects with UNPACK_SIGNATURE_FAILED.
        */
       AsyncFunction("unpackBerEncodedASN1") { asn1Signature: String, coordinateOctetLength: Int, promise: Promise ->
         try {
@@ -102,12 +104,13 @@ class ExpoJwtModule : Module() {
           val transcoded = transcodeSignatureToConcat(decodedBytes, coordinateOctetLength)
           promise.resolve(Base64.encodeToString(transcoded, Base64.DEFAULT))
         } catch (ex: Exception) {
-          promise.reject(ERROR_CODE, ex.message ?: ex.toString(), ex)
+          promise.reject(UnpackSignatureFailedException(ex))
         }
       }
 
       /**
        * Encrypts the plaintext as a compact JWE using the given header and public JWK (EC or RSA).
+       * Rejects with ENCRYPTION_FAILED.
        */
       AsyncFunction("enc") { plaintext: String, header: Map<String, Any?>, jwk: Map<String, Any?>, promise: Promise ->
         try {
@@ -123,14 +126,10 @@ class ExpoJwtModule : Module() {
           jweObject.encrypt(encrypter)
           promise.resolve(jweObject.serialize())
         } catch (ex: Exception) {
-          promise.reject(ERROR_CODE, ex.message ?: ex.toString(), ex)
+          promise.reject(EncryptionFailedException(ex))
         }
       }
     }
 
   private fun isECKey(jwk: JSONObject): Boolean = jwk.optString("kty") == "EC"
-
-  companion object {
-    const val ERROR_CODE = "ERROR"
-  }
 }
