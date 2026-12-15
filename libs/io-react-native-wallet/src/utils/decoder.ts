@@ -1,4 +1,4 @@
-import { decode as decodeJwt } from "@io-app-it-wallet/expo-jwt";
+import { decode as decodeJwt } from "@io-app/expo-jwt";
 
 import type { JWTDecodeResult } from "./jwk";
 

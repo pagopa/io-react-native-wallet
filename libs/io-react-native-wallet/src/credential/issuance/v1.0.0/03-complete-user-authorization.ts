@@ -1,5 +1,5 @@
-import { decode } from "@io-app-it-wallet/expo-jwt";
-import { JWT } from "@io-app-it-wallet/expo-jwt";
+import { decode } from "@io-app/expo-jwt";
+import { JWT } from "@io-app/expo-jwt";
 import parseUrl from "parse-url";
 
 import type { RemotePresentation } from "../../presentation";

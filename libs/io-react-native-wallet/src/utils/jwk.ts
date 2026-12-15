@@ -1,4 +1,4 @@
-import { decode, thumbprint } from "@io-app-it-wallet/expo-jwt";
+import { decode, thumbprint } from "@io-app/expo-jwt";
 import { z } from "zod";
 
 import { base64ToBase64Url } from "./base64";

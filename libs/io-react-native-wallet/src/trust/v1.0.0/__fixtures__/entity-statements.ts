@@ -1,4 +1,4 @@
-import { JWT } from "@io-app-it-wallet/expo-jwt";
+import { JWT } from "@io-app/expo-jwt";
 
 import { createMockSigner } from "../../../utils/__fixtures__/signer";
 

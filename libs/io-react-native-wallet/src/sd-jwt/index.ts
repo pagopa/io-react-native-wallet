@@ -1,4 +1,4 @@
-import { JWT } from "@io-app-it-wallet/expo-jwt";
+import { JWT } from "@io-app/expo-jwt";
 import { hasher } from "@owf/crypto";
 import { decodeSdJwtSync, present } from "@sd-jwt/core";
 

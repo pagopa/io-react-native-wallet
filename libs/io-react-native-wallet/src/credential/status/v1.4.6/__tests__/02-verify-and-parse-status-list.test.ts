@@ -1,9 +1,9 @@
-import { verify } from "@io-app-it-wallet/expo-jwt";
+import { verify } from "@io-app/expo-jwt";
 
 import { verifyAndParseStatusList } from "../02-verify-and-parse-status-list";
 
-jest.mock("@io-app-it-wallet/expo-jwt", () => ({
-  ...jest.requireActual("@io-app-it-wallet/expo-jwt"),
+jest.mock("@io-app/expo-jwt", () => ({
+  ...jest.requireActual("@io-app/expo-jwt"),
   verify: jest.fn(),
 }));
 

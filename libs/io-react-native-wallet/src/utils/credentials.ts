@@ -1,4 +1,4 @@
-import { thumbprint } from "@io-app-it-wallet/expo-jwt";
+import { thumbprint } from "@io-app/expo-jwt";
 import { hasher } from "@owf/crypto";
 import { decodeSdJwtSync } from "@sd-jwt/core";
 

@@ -1,4 +1,4 @@
-import * as jwtModule from "@io-app-it-wallet/expo-jwt";
+import * as jwtModule from "@io-app/expo-jwt";
 
 import type { RelyingPartyConfig } from "../../api/RelyingPartyConfig";
 import type { RequestObject } from "../../api/types";

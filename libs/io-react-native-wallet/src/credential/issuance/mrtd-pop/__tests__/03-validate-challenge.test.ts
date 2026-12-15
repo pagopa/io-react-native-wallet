@@ -1,4 +1,4 @@
-import { JWT } from "@io-app-it-wallet/expo-jwt";
+import { JWT } from "@io-app/expo-jwt";
 
 import type { Signer } from "../../../../utils/crypto";
 import type { IssuerConfig } from "../../api/IssuerConfig";
@@ -17,7 +17,7 @@ const mockSetPayload = jest.fn();
 const mockSetIssuedAt = jest.fn();
 const mockSetExpirationTime = jest.fn();
 
-jest.mock("@io-app-it-wallet/expo-jwt", () => ({
+jest.mock("@io-app/expo-jwt", () => ({
   JWT: jest.fn().mockImplementation(() => {
     const builder = {
       setExpirationTime: (...args: unknown[]) => {

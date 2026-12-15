@@ -21,7 +21,7 @@ The following table highlights the relationship between `io-react-native-wallet`
 ```sh
 # Install the required dependencies specified in the peerDependencies of the package.json
 # (CBOR/COSE and X.509 chain validation are used directly by the library)
-yarn install @pagopa/io-react-native-crypto@^1.2.5 @pagopa/io-react-native-iso18013@^0.9.0 @io-app-it-wallet/expo-jwt@^3.0.0
+yarn install @pagopa/io-react-native-crypto@^1.2.5 @pagopa/io-react-native-iso18013@^0.9.0 @io-app/expo-jwt@^3.0.0
 
 # Library
 yarn install @pagopa/io-react-native-wallet
@@ -223,7 +223,7 @@ Below there's a list of the libraries and a schema of how they interact with eac
 - [@pagopa/io-react-native-crypto](https://github.com/pagopa/io-react-native-crypto) - Used to manage and validate X.509 certificate chains, and to manage cryptographic keys and signatures
 - [@pagopa/expo-integrity](../expo-integrity/README.md) - Used to manage and verify the integrity of the device
 - [@pagopa/io-react-native-secure-storage](https://github.com/pagopa/io-react-native-secure-storage) - Used to store data securely on the device
-- [@io-app-it-wallet/expo-jwt](../expo-jwt) - Used to decode, sign, verify and encrypt JWTs
+- [@io-app/expo-jwt](../expo-jwt) - Used to decode, sign, verify and encrypt JWTs
 
 ```mermaid
 graph TD;

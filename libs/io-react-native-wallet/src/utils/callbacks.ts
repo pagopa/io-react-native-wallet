@@ -1,4 +1,4 @@
-import { EncryptJwe, getJwkFromHeader, JWT } from "@io-app-it-wallet/expo-jwt";
+import { EncryptJwe, getJwkFromHeader, JWT } from "@io-app/expo-jwt";
 import { hasher } from "@owf/crypto";
 import { type CallbackContext, type JwtSigner } from "@pagopa/io-wallet-oauth2";
 import { X509 } from "jsrsasign";

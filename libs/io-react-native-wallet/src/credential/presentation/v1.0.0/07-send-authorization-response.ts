@@ -1,4 +1,4 @@
-import { EncryptJwe } from "@io-app-it-wallet/expo-jwt";
+import { EncryptJwe } from "@io-app/expo-jwt";
 
 import type { JWK } from "../../../utils/jwk";
 import type { RelyingPartyConfig, RemotePresentationApi } from "../api";

@@ -1,9 +1,9 @@
-import { verify } from "@io-app-it-wallet/expo-jwt";
+import { verify } from "@io-app/expo-jwt";
 
 import { JWT_CLOCK_TOLERANCE_SECONDS, verifyJwt } from "../jwt";
 
-jest.mock("@io-app-it-wallet/expo-jwt", () => ({
-  ...jest.requireActual("@io-app-it-wallet/expo-jwt"),
+jest.mock("@io-app/expo-jwt", () => ({
+  ...jest.requireActual("@io-app/expo-jwt"),
   verify: jest.fn(),
 }));
 

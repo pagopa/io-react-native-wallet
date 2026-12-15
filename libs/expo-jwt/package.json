@@ -1,5 +1,5 @@
 {
-  "name": "@io-app-it-wallet/expo-jwt",
+  "name": "@io-app/expo-jwt",
   "version": "3.0.0",
   "description": "Expo module for JWT decoding, signing, verification and encryption",
   "license": "MIT",

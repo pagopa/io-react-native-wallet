@@ -1,4 +1,4 @@
-import { verify as verifyJwtLib } from "@io-app-it-wallet/expo-jwt";
+import { verify as verifyJwtLib } from "@io-app/expo-jwt";
 
 /**
  * Default clock skew tolerance (in seconds) applied to time-based JWT claims (`exp`, `nbf`, `iat`).
