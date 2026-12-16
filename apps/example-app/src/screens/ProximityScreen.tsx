@@ -1,5 +1,10 @@
 import { ModuleSummary } from "@pagopa/io-app-design-system";
-import { Body, Alert as IOAlert, VStack } from "@pagopa/io-app-design-system";
+import {
+  Body,
+  Alert as IOAlert,
+  useIOColors,
+  VStack,
+} from "@pagopa/io-app-design-system";
 import { ISO18013_5 } from "@pagopa/io-react-native-iso18013";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet } from "react-native";
@@ -78,6 +83,7 @@ interface ContentViewProps {
 
 // eslint-disable-next-line max-lines-per-function
 const ContentView = ({ attestation, credential, env }: ContentViewProps) => {
+  const colors = useIOColors();
   const [status, setStatus] = useState<PROXIMITY_STATUS>(
     PROXIMITY_STATUS.STARTING,
   );
@@ -338,7 +344,9 @@ const ContentView = ({ attestation, credential, env }: ContentViewProps) => {
   }, [closeFlow, startFlow]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background.default }]}
+    >
       <VStack space={8}>
         {status === PROXIMITY_STATUS.STARTING && (
           <Body>Starting the proximity flow</Body>
@@ -405,7 +413,6 @@ const ContentView = ({ attestation, credential, env }: ContentViewProps) => {
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
-    backgroundColor: "#fff",
     flex: 1,
     justifyContent: "center",
     padding: 20,
