@@ -50,12 +50,6 @@ const HomeScreen = () => {
         onPress: () => navigation.navigate("WalletInstance"),
       },
       {
-        description: "Browse the native libraries included in the example app",
-        icon: "chevronRight",
-        label: "Libraries",
-        onPress: () => navigation.navigate("Libraries"),
-      },
-      {
         description: "Obtain a PID with SPID or CIE",
         icon: "chevronRight",
         label: "PID",
@@ -127,6 +121,12 @@ const HomeScreen = () => {
         icon: "chevronRight",
         label: "Settings",
         onPress: () => navigation.navigate("Settings"),
+      },
+      {
+        description: "Browse the native libraries included in the example app",
+        icon: "chevronRight",
+        label: "Libraries",
+        onPress: () => navigation.navigate("Libraries"),
       },
     ],
     [hasIntegrityKeyTag, navigation, pid, ka, hasSomeCredential],
