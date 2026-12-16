@@ -1,6 +1,6 @@
 import {
-  IOSpacingScale,
-  IOVisualCostants,
+  IODimensions,
+  IOSpace,
   ModuleIDP,
   VSpacer,
 } from "@pagopa/io-app-design-system";
@@ -35,11 +35,11 @@ interface Props {
   testID?: string;
 }
 
-const GRID_GUTTER: IOSpacingScale = 8;
+const GRID_GUTTER: IOSpace = 8;
 
 const styles = StyleSheet.create({
   contentContainer: {
-    paddingHorizontal: IOVisualCostants.appMarginDefault,
+    paddingHorizontal: IODimensions.padding.screen.default,
   },
 });
 

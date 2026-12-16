@@ -1,4 +1,4 @@
-import { IconButton, IOThemeLight } from "@pagopa/io-app-design-system";
+import { IconButton, IOColors } from "@pagopa/io-app-design-system";
 import { DefaultTheme, type Theme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect } from "react";
@@ -91,8 +91,8 @@ export const lightTheme: Theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    background: IOThemeLight["appBackground-primary"],
-    card: IOThemeLight["appBackground-primary"],
+    background: IOColors.light.background.default,
+    card: IOColors.light.background.default,
   },
 };
 

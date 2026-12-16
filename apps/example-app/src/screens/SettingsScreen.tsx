@@ -4,7 +4,7 @@ import {
   BodySmall,
   H1,
   IOButton,
-  IOVisualCostants,
+  IODimensions,
   ListItemAction,
   RadioButtonLabel,
   RadioGroup,
@@ -73,13 +73,13 @@ const HomeScreen = () => {
       description:
         "Use the PRE environment for testing. A Proxy might be needed to access the services. This action will reset the app state beside the session.",
       id: "pre",
-      value: "Set PRE environment",
+      label: "Set PRE environment",
     },
     {
       description:
         "Use the PROD environment for testing. This action will reset the app state beside the session.",
       id: "prod",
-      value: "Set PROD environment",
+      label: "Set PROD environment",
     },
   ];
 
@@ -156,6 +156,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollViewContent: {
-    paddingHorizontal: IOVisualCostants.appMarginDefault,
+    paddingHorizontal: IODimensions.padding.screen.default,
   },
 });
