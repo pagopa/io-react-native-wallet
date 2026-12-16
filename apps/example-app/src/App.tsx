@@ -5,7 +5,7 @@ import {
 } from "@pagopa/io-app-design-system";
 import "react-native-url-polyfill/auto";
 import { StatusBar } from "expo-status-bar";
-import React, { type PropsWithChildren } from "react";
+import React, { type PropsWithChildren, useEffect } from "react";
 import { StyleSheet, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -14,24 +14,42 @@ import { PersistGate } from "redux-persist/integration/react";
 
 import { DebugDataOverlay } from "./components/debug/DebugDataOverlay";
 import { MainStackNavigator } from "./navigator/MainStackNavigator";
+import { selectThemePreference } from "./store/reducers/preferences";
 import { persistor, store } from "./store/store";
+import { useAppSelector } from "./store/utils";
+import { applyThemePreference } from "./utils/theme";
 
 /**
- * Follows the device color scheme. The DS provider, with no explicit theme,
- * resolves the system scheme on every render: subscribing to `useColorScheme`
- * re-renders it whenever the user switches between light and dark mode.
+ * Applies the theme preference set in the settings. The DS provider, with no
+ * explicit theme, resolves the app color scheme on every render: subscribing to
+ * `useColorScheme` re-renders it whenever the scheme changes, either because of
+ * the preference or because the device switches between light and dark mode.
  */
-const SystemThemeProvider = ({ children }: PropsWithChildren) => {
+const AppThemeProvider = ({ children }: PropsWithChildren) => {
+  const themePreference = useAppSelector(selectThemePreference);
   useColorScheme();
+
+  useEffect(() => {
+    applyThemePreference(themePreference);
+  }, [themePreference]);
+
   return <IOThemeContextProvider>{children}</IOThemeContextProvider>;
 };
+
+// Applies the persisted preference before the first render, to avoid a flash of the system theme
+const onBeforeLift = () =>
+  applyThemePreference(selectThemePreference(store.getState()));
 
 export default function App() {
   return (
     <GestureHandlerRootView style={styles.container}>
       <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <SystemThemeProvider>
+        <PersistGate
+          loading={null}
+          onBeforeLift={onBeforeLift}
+          persistor={persistor}
+        >
+          <AppThemeProvider>
             <IODSExperimentalContextProvider isExperimentaEnabled={true}>
               <SafeAreaProvider>
                 <ToastProvider>
@@ -41,7 +59,7 @@ export default function App() {
                 </ToastProvider>
               </SafeAreaProvider>
             </IODSExperimentalContextProvider>
-          </SystemThemeProvider>
+          </AppThemeProvider>
         </PersistGate>
       </Provider>
     </GestureHandlerRootView>

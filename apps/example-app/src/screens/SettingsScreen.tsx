@@ -29,12 +29,23 @@ import {
   selectLoggingAddress,
   setItwVersion,
 } from "../store/reducers/environment";
+import {
+  selectThemePreference,
+  type ThemePreference,
+  themePreferenceSet,
+} from "../store/reducers/preferences";
 import { selectIoAuthToken, sessionReset } from "../store/reducers/session";
 import { useAppDispatch, useAppSelector } from "../store/utils";
 import { validateLoggingAddress } from "../utils/environment";
 import { initLogging } from "../utils/logging";
 
 const itwVersions: ItwVersion[] = ["1.0.0", "1.4.6"];
+
+const themePreferences: { label: string; value: ThemePreference }[] = [
+  { label: "System", value: "system" },
+  { label: "Light", value: "light" },
+  { label: "Dark", value: "dark" },
+];
 
 /**
  * Settings screen component which allows to change the environment and manage the session.
@@ -45,6 +56,7 @@ const HomeScreen = () => {
   const session = useAppSelector(selectIoAuthToken);
   const currentDebugAddress = useAppSelector(selectLoggingAddress);
   const itwVersion = useAppSelector(selectItwVersion);
+  const themePreference = useAppSelector(selectThemePreference);
   const [selectedEnv, setSelectedEnv] = useState<EnvType>(env);
   const [debugAddress, setDebugAddress] = useState<string>(
     currentDebugAddress || "",
@@ -105,7 +117,7 @@ const HomeScreen = () => {
         <BodySmall>
           Change the version of IT-Wallet technical specifications.
         </BodySmall>
-        <View style={styles.itwVersion}>
+        <View style={styles.radioRow}>
           {itwVersions.map((version) => (
             <RadioButtonLabel
               checked={version === itwVersion}
@@ -114,6 +126,20 @@ const HomeScreen = () => {
               onValueChange={() =>
                 dispatch(setItwVersion(version as ItwVersion))
               }
+            />
+          ))}
+        </View>
+        <H1>Theme</H1>
+        <BodySmall>
+          Follow the device setting or force the light or dark theme.
+        </BodySmall>
+        <View style={styles.radioRow}>
+          {themePreferences.map(({ label, value }) => (
+            <RadioButtonLabel
+              checked={value === themePreference}
+              key={value}
+              label={label}
+              onValueChange={() => dispatch(themePreferenceSet(value))}
             />
           ))}
         </View>
@@ -146,7 +172,7 @@ const HomeScreen = () => {
 export default HomeScreen;
 
 const styles = StyleSheet.create({
-  itwVersion: {
+  radioRow: {
     flexDirection: "row",
     gap: 24,
     marginBottom: 24,
