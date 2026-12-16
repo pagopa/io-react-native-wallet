@@ -1,6 +1,13 @@
-import { H3, IODimensions, VSpacer } from "@pagopa/io-app-design-system";
+import {
+  BodySmall,
+  H3,
+  H6,
+  IODimensions,
+  useIOColors,
+  VSpacer,
+} from "@pagopa/io-app-design-system";
 import React, { useCallback, useMemo, useState } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 
 import type { AsyncStatus } from "../store/types";
 
@@ -44,6 +51,7 @@ interface ScenarioWithUrl {
 }
 
 export const TrustScreen = () => {
+  const colors = useIOColors();
   const dispatch = useAppDispatch();
   const { asyncStatus, isValid, validatedChain, validationError } =
     useAppSelector(selectTrustValidationState);
@@ -206,17 +214,16 @@ export const TrustScreen = () => {
                 `token-${index}-${token.header.kid || index}`
               }
               renderItem={({ index, item }) => (
-                <View style={styles.tokenItem}>
-                  <Text style={styles.tokenText}>Token {index + 1}:</Text>
-                  <Text style={styles.tokenTextSmall}>
-                    H_ISS: {item.payload.iss}
-                  </Text>
-                  <Text style={styles.tokenTextSmall}>
-                    H_SUB: {item.payload.sub}
-                  </Text>
-                  <Text style={styles.tokenTextSmall}>
-                    H_KID: {item.header.kid}
-                  </Text>
+                <View
+                  style={[
+                    styles.tokenItem,
+                    { backgroundColor: colors.surface.secondary },
+                  ]}
+                >
+                  <H6>Token {index + 1}:</H6>
+                  <BodySmall>H_ISS: {item.payload.iss}</BodySmall>
+                  <BodySmall>H_SUB: {item.payload.sub}</BodySmall>
+                  <BodySmall>H_KID: {item.header.kid}</BodySmall>
                 </View>
               )}
             />
@@ -232,15 +239,8 @@ const styles = StyleSheet.create({
     padding: IODimensions.padding.screen.default,
   },
   tokenItem: {
-    backgroundColor: "#f0f0f0",
     borderRadius: 4,
     marginTop: 8,
     padding: 8,
-  },
-  tokenText: {
-    fontWeight: "bold",
-  },
-  tokenTextSmall: {
-    fontSize: 12,
   },
 });

@@ -8,20 +8,39 @@ import {
   prepareIntegrityToken,
   requestIntegrityToken,
 } from "@pagopa/expo-integrity";
+import { Body, useIOColors } from "@pagopa/io-app-design-system";
 import { useState } from "react";
 import {
   Button,
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
+  type TextInputProps,
 } from "react-native";
 import { v4 as uuid } from "uuid";
 
 import { selectEnv } from "../../store/reducers/environment";
 import { useAppSelector } from "../../store/utils";
 import { getEnv } from "../../utils/environment";
+
+const ThemedTextInput = (props: TextInputProps) => {
+  const colors = useIOColors();
+  return (
+    <TextInput
+      autoCapitalize="none"
+      placeholderTextColor={colors.text.helper.default}
+      style={[
+        styles.input,
+        {
+          borderColor: colors.stroke.input,
+          color: colors.text.content.default,
+        },
+      ]}
+      {...props}
+    />
+  );
+};
 
 export function IntegrityScreen() {
   const env = useAppSelector(selectEnv);
@@ -57,9 +76,9 @@ export function IntegrityScreen() {
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
-      <Text>
+      <Body>
         Use a fresh server challenge. Results require server-side verification.
-      </Text>
+      </Body>
       <Button
         disabled={busy}
         onPress={() =>
@@ -80,11 +99,9 @@ export function IntegrityScreen() {
             }
             title="Prepare token provider"
           />
-          <TextInput
-            autoCapitalize="none"
+          <ThemedTextInput
             onChangeText={setClientData}
             placeholder="Request hash (optional)"
-            style={styles.input}
             value={clientData}
           />
           <Button
@@ -109,18 +126,14 @@ export function IntegrityScreen() {
           title="Generate hardware key"
         />
       )}
-      <TextInput
-        autoCapitalize="none"
+      <ThemedTextInput
         onChangeText={setChallenge}
         placeholder="Challenge"
-        style={styles.input}
         value={challenge}
       />
-      <TextInput
-        autoCapitalize="none"
+      <ThemedTextInput
         onChangeText={setKeyTag}
         placeholder="Hardware key tag"
-        style={styles.input}
         value={keyTag}
       />
       {Platform.OS === "android" && (
@@ -137,11 +150,9 @@ export function IntegrityScreen() {
       />
       {Platform.OS === "ios" && (
         <>
-          <TextInput
-            autoCapitalize="none"
+          <ThemedTextInput
             onChangeText={setClientData}
             placeholder="Client data"
-            style={styles.input}
             value={clientData}
           />
           <Button
@@ -155,12 +166,12 @@ export function IntegrityScreen() {
           />
         </>
       )}
-      <Text selectable>{busy ? "Working..." : output}</Text>
+      <Body selectable>{busy ? "Working..." : output}</Body>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: 12, padding: 20 },
-  input: { borderColor: "#888", borderWidth: 1, padding: 8 },
+  input: { borderWidth: 1, padding: 8 },
 });
