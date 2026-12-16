@@ -141,10 +141,7 @@ export const getAttestation: KeyAttestationSupportedApi["getAttestation"] =
 
     const response = await api
       .post("/key-attestations", {
-        body: signedAttestationRequest,
-        header: {
-          "Content-Type": "text/plain",
-        },
+        body: { assertion: signedAttestationRequest },
       })
       .then(KeyAttestationResponse.parse)
       .catch(handleKeyAttestationCreationError);

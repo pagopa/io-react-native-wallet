@@ -35,7 +35,9 @@ describe("verifyAndParseStatusList", () => {
     await expect(verifyAndParseStatusList([], statusListJwt)).resolves.toEqual(
       statusListPayload,
     );
-    expect(verifyMock).toHaveBeenCalledWith(statusListJwt, []);
+    expect(verifyMock).toHaveBeenCalledWith(statusListJwt, [], {
+      clockTolerance: 60,
+    });
   });
 
   it("should validate documented required status list payload fields", async () => {
