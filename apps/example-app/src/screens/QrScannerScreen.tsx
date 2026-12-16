@@ -131,7 +131,7 @@ export const QrScannerScreen = ({ route }: Props) => {
 
 const style = StyleSheet.create({
   camera: {
-    backgroundColor: IOColors.black,
+    backgroundColor: IOColors.palette.greyscale.black,
     height: "100%",
     position: "relative",
     width: "100%",

@@ -1,10 +1,6 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import {
-  IOButton,
-  IOVisualCostants,
-  VSpacer,
-} from "@pagopa/io-app-design-system";
+import { IOButton, IODimensions, VSpacer } from "@pagopa/io-app-design-system";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -48,6 +44,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
-    paddingHorizontal: IOVisualCostants.appMarginDefault,
+    paddingHorizontal: IODimensions.padding.screen.default,
   },
 });

@@ -1,4 +1,4 @@
-import { IOVisualCostants, VSpacer } from "@pagopa/io-app-design-system";
+import { IODimensions, VSpacer } from "@pagopa/io-app-design-system";
 import { useNavigation } from "@react-navigation/native";
 import React, { useCallback, useEffect, useMemo } from "react";
 import { FlatList, type ListRenderItemInfo, View } from "react-native";
@@ -67,7 +67,7 @@ export const OfferScreen = () => {
     <View>
       <FlatList
         contentContainerStyle={{
-          margin: IOVisualCostants.appMarginDefault,
+          margin: IODimensions.padding.screen.default,
         }}
         data={scenarios}
         ItemSeparatorComponent={VSpacer}

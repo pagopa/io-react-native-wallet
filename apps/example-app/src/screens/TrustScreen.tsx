@@ -1,4 +1,4 @@
-import { H3, IOVisualCostants, VSpacer } from "@pagopa/io-app-design-system";
+import { H3, IODimensions, VSpacer } from "@pagopa/io-app-design-system";
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
@@ -229,7 +229,7 @@ export const TrustScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: IOVisualCostants.appMarginDefault,
+    padding: IODimensions.padding.screen.default,
   },
   tokenItem: {
     backgroundColor: "#f0f0f0",

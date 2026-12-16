@@ -1,5 +1,5 @@
 import { IoWallet } from "@io-app-it-wallet/io-react-native-wallet";
-import { IOVisualCostants, VSpacer } from "@pagopa/io-app-design-system";
+import { IODimensions, VSpacer } from "@pagopa/io-app-design-system";
 import compact from "lodash/compact";
 import { useMemo } from "react";
 import { FlatList } from "react-native";
@@ -176,7 +176,7 @@ export const CredentialStatusScreen = () => {
   return (
     <FlatList
       contentContainerStyle={{
-        margin: IOVisualCostants.appMarginDefault,
+        margin: IODimensions.padding.screen.default,
       }}
       data={getScenarios()}
       keyExtractor={(item, index) => `${item?.title}-${index}`}

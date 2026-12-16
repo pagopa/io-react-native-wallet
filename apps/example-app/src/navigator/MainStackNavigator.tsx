@@ -1,4 +1,4 @@
-import { IconButton, IOThemeLight } from "@pagopa/io-app-design-system";
+import { IconButton, IOColors } from "@pagopa/io-app-design-system";
 import {
   DefaultTheme,
   NavigationContainer,
@@ -89,8 +89,8 @@ const lightTheme: Theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    background: IOThemeLight["appBackground-primary"],
-    card: IOThemeLight["appBackground-primary"],
+    background: IOColors.light.background.default,
+    card: IOColors.light.background.default,
   },
 };
 
