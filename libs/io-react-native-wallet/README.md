@@ -159,7 +159,7 @@ export interface HardwareSignatureWithAuthData {
 
 On Android both proofs should be provided when available: the Wallet Provider verifies the Play Integrity token and, as fallback when it is missing or not valid, the fresh key attestation (`hardware_key_attestation` claim). This allows devices running [GrapheneOS](https://grapheneos.org/articles/attestation-compatibility-guide) with a locked bootloader, for which the Play Integrity verdict is not available, to be verified.
 
-The suggested library to manage integrity is [@io-app/expo-integrity](../expo-integrity/README.md).
+The suggested library to manage integrity is [@pagopa/expo-integrity](../expo-integrity/README.md).
 
 </details>
 
@@ -233,7 +233,7 @@ An example app is provided in the [example-app](../../apps/example-app) folder w
 Below there's a list of the libraries and a schema of how they interact with each other:
 
 - [@pagopa/io-react-native-crypto](https://github.com/pagopa/io-react-native-crypto) - Used to manage and validate X.509 certificate chains, and to manage cryptographic keys and signatures
-- [@io-app/expo-integrity](../expo-integrity/README.md) - Used to manage and verify the integrity of the device
+- [@pagopa/expo-integrity](../expo-integrity/README.md) - Used to manage and verify the integrity of the device
 - [@pagopa/io-react-native-secure-storage](https://github.com/pagopa/io-react-native-secure-storage) - Used to store data securely on the device
 
 ```mermaid

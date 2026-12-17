@@ -1,4 +1,4 @@
-import { IoWallet, type Trust } from "@io-app-it-wallet/io-react-native-wallet";
+import { IoWallet, type Trust } from "@io-app-wallet/io-react-native-wallet";
 
 import { selectItwVersion } from "../store/reducers/environment";
 import appFetch from "../utils/fetch";

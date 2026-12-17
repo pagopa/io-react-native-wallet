@@ -16,6 +16,6 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@io-app-it-wallet/source"]
+    "customConditions": ["@io-app-wallet/source"]
   }
 }

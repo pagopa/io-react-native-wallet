@@ -14,7 +14,7 @@ const { assetExts, sourceExts } = defaultConfig.resolver;
  * @type {import('metro-config').MetroConfig}
  */
 const customConfig = {
-  cacheVersion: "@io-app-it-wallet/example-app",
+  cacheVersion: "@io-app-wallet/example-app",
   transformer: {
     babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },

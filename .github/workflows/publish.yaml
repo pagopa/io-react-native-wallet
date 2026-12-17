@@ -41,18 +41,13 @@ jobs:
         uses: ./.github/actions/setup-composite
 
       - name: Generate client
-        run: pnpm --filter @io-app-it-wallet/io-react-native-wallet generate
+        run: pnpm --filter @pagopa/io-react-native-wallet generate
 
       - name: Type-check library
-        run: pnpm --filter @io-app-it-wallet/io-react-native-wallet tsc
+        run: pnpm --filter @pagopa/io-react-native-wallet tsc
 
       - name: Install npm
         run: npm install --global npm@11.5.1
-
-      - name: Set published package name
-        working-directory: libs/io-react-native-wallet
-        # Publish under the @pagopa scope while keeping the workspace-internal name unchanged.
-        run: npm pkg set name="@pagopa/io-react-native-wallet"
 
       - name: Publish package
         working-directory: libs/io-react-native-wallet

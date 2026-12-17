@@ -1,4 +1,4 @@
-import { IoWallet } from "@io-app-it-wallet/io-react-native-wallet";
+import { IoWallet } from "@io-app-wallet/io-react-native-wallet";
 import { IOVisualCostants, VSpacer } from "@pagopa/io-app-design-system";
 import compact from "lodash/compact";
 import { useMemo } from "react";

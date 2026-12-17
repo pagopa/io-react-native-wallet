@@ -6,7 +6,7 @@ import {
   type RemotePresentation,
   type Signer,
   Trust,
-} from "@io-app-it-wallet/io-react-native-wallet";
+} from "@io-app-wallet/io-react-native-wallet";
 import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
 import { v4 as uuidv4 } from "uuid";
 

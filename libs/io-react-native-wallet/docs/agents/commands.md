@@ -1,6 +1,6 @@
 # Commands
 
-Run from the repository root unless noted. Nx project name: `@io-app-it-wallet/io-react-native-wallet` (short: `io-react-native-wallet`).
+Run from the repository root unless noted. Nx project name: `@pagopa/io-react-native-wallet` (short: `io-react-native-wallet`).
 
 ## Setup
 
@@ -30,7 +30,7 @@ pnpm validate-all                              # test + lint + typecheck on ever
 ## Building
 
 ```bash
-pnpm --filter @io-app-it-wallet/io-react-native-wallet prepack   # bob build → lib/ (commonjs, module, typescript)
+pnpm --filter @pagopa/io-react-native-wallet prepack   # bob build → lib/ (commonjs, module, typescript)
 ```
 
 ## Example App
@@ -44,7 +44,7 @@ pnpm nx run example-app:run-android
 ## Release
 
 ```bash
-pnpm --filter @io-app-it-wallet/io-react-native-wallet release   # Bump version, update changelog, create GitHub release
+pnpm --filter @pagopa/io-react-native-wallet release   # Bump version, update changelog, create GitHub release
 ```
 
 Creating the GitHub release triggers `.github/workflows/publish-io-react-native-wallet.yaml`, which publishes as `@pagopa/io-react-native-wallet`.

@@ -1,4 +1,4 @@
-import type { Trust } from "@io-app-it-wallet/io-react-native-wallet";
+import type { Trust } from "@io-app-wallet/io-react-native-wallet";
 
 import { createSlice } from "@reduxjs/toolkit";
 

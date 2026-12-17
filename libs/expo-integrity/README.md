@@ -1,7 +1,7 @@
 # Expo Integrity
 
 Expo module for Android Play Integrity and hardware key attestation, and iOS
-App Attest. Import the functions from `@io-app/expo-integrity`. A
+App Attest. Import the functions from `@pagopa/expo-integrity`. A
 custom development build is required; Expo Go does not include this module.
 
 The API retains `isPlayServicesAvailable`, `prepareIntegrityToken`,
@@ -19,7 +19,7 @@ reading `code` and `message`:
 import {
   generateHardwareKey,
   isIntegrityError,
-} from "@io-app/expo-integrity";
+} from "@pagopa/expo-integrity";
 
 try {
   await generateHardwareKey();
