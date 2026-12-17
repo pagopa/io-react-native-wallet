@@ -16,14 +16,14 @@ public class ExpoJwtModule: Module {
         let jws = try JWS(compactSerialization: token)
         let publicKeyJson = try JSONSerialization.data(withJSONObject: jwk, options: [])
         guard let algorithm = jws.header.algorithm else {
-          promise.reject(VerifyFailedException().causedBy(ExpoJwtError.invalidAlgorithm))
+          promise.reject(VerifyFailedException().causedBy(JwtError.invalidAlgorithm))
           return
         }
         let publicKey: SecKey = self.isECKey(jwk)
           ? try ECPublicKey(data: publicKeyJson).converted(to: SecKey.self)
           : try RSAPublicKey(data: publicKeyJson).converted(to: SecKey.self)
         guard let verifier = Verifier(signatureAlgorithm: algorithm, key: publicKey) else {
-          promise.reject(VerifyFailedException().causedBy(ExpoJwtError.verifierUnavailable))
+          promise.reject(VerifyFailedException().causedBy(JwtError.verifierUnavailable))
           return
         }
         _ = try jws.validate(using: verifier)
@@ -40,15 +40,15 @@ public class ExpoJwtModule: Module {
     AsyncFunction("unpackBerEncodedASN1") { (signature: String, coordinateOctetLength: Int, promise: Promise) in
       do {
         guard let signatureData = Data(base64Encoded: signature) else {
-          promise.reject(UnpackSignatureFailedException().causedBy(ExpoJwtError.invalidBase64Signature))
+          promise.reject(UnpackSignatureFailedException().causedBy(JwtError.invalidBase64Signature))
           return
         }
         let ecSignatureTLV = [UInt8](signatureData)
         let ecSignature = try ecSignatureTLV.read(.sequence)
         let varlenR = try Data(ecSignature.read(.integer))
         let varlenS = try Data(ecSignature.skip(.integer).read(.integer))
-        let fixlenR = Asn1IntegerConversion.toRaw(varlenR, of: coordinateOctetLength)
-        let fixlenS = Asn1IntegerConversion.toRaw(varlenS, of: coordinateOctetLength)
+        let fixlenR = try Asn1IntegerConversion.toRaw(varlenR, of: coordinateOctetLength)
+        let fixlenS = try Asn1IntegerConversion.toRaw(varlenS, of: coordinateOctetLength)
         let sign: Data = fixlenR + fixlenS
         promise.resolve(sign.base64EncodedString())
       } catch {
@@ -76,7 +76,7 @@ public class ExpoJwtModule: Module {
       do {
         let publicKeyJson = try JSONSerialization.data(withJSONObject: jwk, options: [])
         guard let message = plaintext.data(using: .utf8) else {
-          promise.reject(EncryptionFailedException().causedBy(ExpoJwtError.invalidPlaintext))
+          promise.reject(EncryptionFailedException().causedBy(JwtError.invalidPlaintext))
           return
         }
         let jweHeader = try JWEHeader(parameters: header)
@@ -101,7 +101,7 @@ public class ExpoJwtModule: Module {
           )
         }
         guard let encrypter else {
-          promise.reject(EncryptionFailedException().causedBy(ExpoJwtError.incompatibleKey))
+          promise.reject(EncryptionFailedException().causedBy(JwtError.incompatibleKey))
           return
         }
         let jwe = try JWE(header: jweHeader, payload: payload, encrypter: encrypter)
@@ -125,7 +125,7 @@ public class ExpoJwtModule: Module {
     case "ECDH-ES":
       return .ECDH_ES
     default:
-      throw ExpoJwtError.unsupportedAlg
+      throw JwtError.unsupportedAlg
     }
   }
 
@@ -140,7 +140,7 @@ public class ExpoJwtModule: Module {
     case "A128GCM":
       return .A128GCM
     default:
-      throw ExpoJwtError.unsupportedEnc
+      throw JwtError.unsupportedEnc
     }
   }
 }
@@ -152,13 +152,21 @@ public class ExpoJwtModule: Module {
 // https://github.com/airsidemobile/JOSESwift/pull/156#discussion_r292370209
 // https://tools.ietf.org/html/rfc7515#appendix-A.3.1
 internal struct Asn1IntegerConversion {
-  static func toRaw(_ data: Data, of fixedLength: Int) -> Data {
+  /// Thrown when an ASN.1 integer does not fit the fixed length.
+  /// It is only chained as the cause of UnpackSignatureFailedException, never used to reject a promise.
+  private final class InvalidIntegerException: GenericException<(actual: Int, expected: Int)> {
+    override var reason: String {
+      "The ASN.1 integer is \(param.actual) bytes long, expected at most \(param.expected)"
+    }
+  }
+
+  static func toRaw(_ data: Data, of fixedLength: Int) throws -> Data {
     let varLength = data.count
-    if varLength > fixedLength + 1 {
-      fatalError("ASN.1 integer is \(varLength) bytes long when it should be < \(fixedLength + 1).")
+    // A DER integer is one byte longer than the coordinate only when a 0x00 sign byte is prepended.
+    if varLength > fixedLength + 1 || (varLength == fixedLength + 1 && data.first != 0) {
+      throw InvalidIntegerException((actual: varLength, expected: fixedLength))
     }
     if varLength == fixedLength + 1 {
-      assert(data.first == 0)
       return data.dropFirst()
     }
     if varLength == fixedLength {

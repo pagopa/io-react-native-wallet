@@ -2,7 +2,7 @@ import ExpoModulesCore
 
 // Exceptions which reject the promises of the module. Each one overrides its code, as the code inferred
 // by Expo from the class name would add the `ERR_` prefix, while the JS API exposes the codes of
-// ExpoJwtErrorCodes. The reason explains the error, and the error which caused it is chained with
+// JwtErrorCodes. The reason explains the error, and the error which caused it is chained with
 // `causedBy` so that its description is appended to the message.
 
 internal final class VerifyFailedException: Exception {
@@ -46,7 +46,8 @@ internal final class EncryptionFailedException: Exception {
 }
 
 /// Errors raised by the module itself, chained as the cause of the exceptions above.
-internal enum ExpoJwtError: Error, CustomStringConvertible {
+/// They conform to `LocalizedError` as Expo appends the `localizedDescription` of the cause to the message.
+internal enum JwtError: LocalizedError {
   case invalidAlgorithm
   case verifierUnavailable
   case invalidBase64Signature
@@ -55,7 +56,7 @@ internal enum ExpoJwtError: Error, CustomStringConvertible {
   case unsupportedEnc
   case incompatibleKey
 
-  var description: String {
+  var errorDescription: String? {
     switch self {
     case .invalidAlgorithm: return "Invalid algorithm"
     case .verifierUnavailable: return "Unable to create verifier"
