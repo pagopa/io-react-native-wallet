@@ -33,9 +33,12 @@ if (typeof global.structuredClone === "undefined") {
   global.structuredClone = (object) => JSON.parse(JSON.stringify(object));
 }
 
-// `@io-app/expo-jwt` falls back to its JS implementation when the native module is missing.
+// The `@io-app/expo-jwt` native module is not available in tests: mock it, transcoding signatures as a pass-through.
 jest.mock("expo", () => ({
-  requireOptionalNativeModule: jest.fn(() => null),
+  // Not a jest.fn, so that `jest.resetAllMocks` in the tests doesn't reset it.
+  requireNativeModule: () => ({
+    unpackBerEncodedASN1: (signature: string) => Promise.resolve(signature),
+  }),
 }));
 
 jest.mock("uuid", () => ({

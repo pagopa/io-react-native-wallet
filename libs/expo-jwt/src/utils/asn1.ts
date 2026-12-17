@@ -3,7 +3,7 @@ import {
   getKtyFromAlg,
   type SupportedAlgorithm,
 } from "../algorithms";
-import { ExpoJwt } from "./proxy";
+import { call } from "./native";
 import { base64ToBase64Url } from "./base64";
 import { JOSENotSupported } from "./errors";
 
@@ -28,9 +28,8 @@ export const derToJose = async (
 ): Promise<string> => {
   const kty = getKtyFromAlg(alg);
   if (kty === "EC") {
-    const unpackedJws = await ExpoJwt.unpackBerEncodedASN1(
-      asn1Signature,
-      getCoordinateOctetLength(alg),
+    const unpackedJws = await call((module) =>
+      module.unpackBerEncodedASN1(asn1Signature, getCoordinateOctetLength(alg)),
     );
     const encodedJws = base64ToBase64Url(unpackedJws).replace(
       /(?:\r\n|\r|\n)/g,

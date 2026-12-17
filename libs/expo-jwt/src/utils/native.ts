@@ -1,4 +1,4 @@
-import { requireOptionalNativeModule } from "expo";
+import { requireNativeModule } from "expo";
 
 import type { JWEHeaderParameters, JWK } from "../types";
 
@@ -16,10 +16,18 @@ type NativeJwt = {
   verify(token: string, jwk: JWK): Promise<boolean>;
 };
 
-// Fake implementation used when the native module is not available, e.g. deviceless testing.
-const fallback = {
-  unpackBerEncodedASN1: (signature: string) => Promise.resolve(signature),
-} as unknown as NativeJwt;
-
-export const ExpoJwt: NativeJwt =
-  requireOptionalNativeModule<NativeJwt>("ExpoJwt") ?? fallback;
+/**
+ * Calls the `ExpoJwt` native module. The module is required lazily, so that the
+ * functions which don't need it (e.g. `decode`) also work where it is not
+ * available, while a missing module makes the calls fail instead of passing
+ * silently.
+ *
+ * @param operation The call to the native module.
+ * @returns The result of the operation.
+ */
+export async function call<T>(
+  operation: (module: NativeJwt) => Promise<T>,
+): Promise<T> {
+  const module = requireNativeModule<NativeJwt>("ExpoJwt");
+  return await operation(module);
+}

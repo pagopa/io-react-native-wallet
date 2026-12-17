@@ -1,4 +1,4 @@
-import { ExpoJwt } from "../utils/proxy";
+import { call } from "../utils/native";
 import { WithJWKS, JWK } from "../types";
 import { JWKSetInvalid } from "../utils/errors";
 import { decode } from "..";
@@ -23,7 +23,7 @@ import { decode } from "..";
  * @param jwk JSON Web Key
  */
 export const thumbprint = (jwk: JWK): Promise<string> =>
-  ExpoJwt.thumbprint(jwk);
+  call((module) => module.thumbprint(jwk));
 
 /**
  * Returns a JSON Web Key Set (JWKS) downloaded from a remote endpoint,

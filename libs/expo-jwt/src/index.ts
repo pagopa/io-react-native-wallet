@@ -11,7 +11,7 @@ export { JWT, type JWTSigner } from "./jwt/jwt";
 export { UnsecuredJWT } from "./jwt/unsecured";
 export type { UnsecuredResult } from "./jwt/unsecured";
 export {
-  type ExpoJwtError,
-  type ExpoJwtErrorCodes,
-  isExpoJwtError,
+  type JwtError,
+  type JwtErrorCodes,
+  isJwtError,
 } from "./utils/native_errors";

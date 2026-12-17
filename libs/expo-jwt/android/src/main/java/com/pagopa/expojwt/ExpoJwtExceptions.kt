@@ -5,7 +5,7 @@ import expo.modules.kotlin.exception.CodedException
 /*
  * Exceptions which reject the promises of the module. Each one passes its code explicitly, as the code
  * inferred by Expo from the class name would add the `ERR_` prefix, while the JS API exposes the codes
- * of ExpoJwtErrorCodes. The message explains the error and includes the message of its cause, which is
+ * of JwtErrorCodes. The message explains the error and includes the message of its cause, which is
  * also kept as the cause of the exception.
  */
 

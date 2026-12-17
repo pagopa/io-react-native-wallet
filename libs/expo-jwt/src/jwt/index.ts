@@ -5,7 +5,7 @@ import type {
 } from "../types";
 import jwtPayload from "./jwt_claims_set";
 import { JWKNotFound, JWSSignatureVerificationFailed } from "../utils/errors";
-import { ExpoJwt } from "../utils/proxy";
+import { call } from "../utils/native";
 import { JWT } from "./jwt";
 import type { JWK } from "../types";
 import { getKtyFromAlg } from "../algorithms";
@@ -52,7 +52,7 @@ export const decode = (token: string): JWTDecodeResult => JWT.decode(token);
  * @param key Public key to verify the JWT in JWK format.
  */
 export const isSignatureValid = (token: string, jwk: JWK): Promise<boolean> =>
-  ExpoJwt.verify(token, jwk);
+  call((module) => module.verify(token, jwk));
 
 /**
  * Verifies the JWT format (to be a JWS Compact format), verifies the JWS signature, validates the

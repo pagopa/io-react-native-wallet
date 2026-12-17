@@ -34,7 +34,9 @@ if (typeof global.structuredClone === "undefined") {
   global.structuredClone = (object) => JSON.parse(JSON.stringify(object));
 }
 
-// The native module is not available in tests: `utils/proxy.ts` falls back to its JS implementation.
+// The native module is not available in tests: mock it, transcoding signatures as a pass-through.
 jest.mock("expo", () => ({
-  requireOptionalNativeModule: jest.fn(() => null),
+  requireNativeModule: jest.fn(() => ({
+    unpackBerEncodedASN1: (signature: string) => Promise.resolve(signature),
+  })),
 }));

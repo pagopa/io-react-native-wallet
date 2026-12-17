@@ -16,13 +16,13 @@ transcoding rely on native libraries:
 - 📱 [JOSESwift](https://github.com/airsidemobile/JOSESwift/) on iOS
 
 Native errors are rejected with `Error` instances whose `code` is one of the
-`ExpoJwtErrorCodes` (`VERIFY_FAILED`, `THUMBPRINT_FAILED`,
+`JwtErrorCodes` (`VERIFY_FAILED`, `THUMBPRINT_FAILED`,
 `UNPACK_SIGNATURE_FAILED`, `ENCRYPTION_FAILED`) and whose `message` contains the
-native error message. Use `isExpoJwtError` to narrow the type before reading
-them. Errors raised by the JS layer (e.g. claims validation) are
-`JOSEError` subclasses. When the native module is not available (e.g. in Jest),
-only the ECDSA signature transcoding falls back to a pass-through JS
-implementation.
+native error message. Use `isJwtError` to narrow the type before reading
+them. Errors raised by the JS layer (e.g. claims validation) are `JOSEError`
+subclasses. The native module is required when a function needs it: if it is
+missing (e.g. in Expo Go or in Jest without mocking it), the call is rejected.
+Functions which don't need it, such as `decode`, work anyway.
 
 ## Usage
 
@@ -103,12 +103,12 @@ Supported `alg` values are `ECDH-ES`, `RSA-OAEP` and `RSA-OAEP-256`; supported
 ### Handle native errors
 
 ```ts
-import { isExpoJwtError, thumbprint } from "@io-app/expo-jwt";
+import { isJwtError, thumbprint } from "@io-app/expo-jwt";
 
 try {
   await thumbprint(pubJwk);
 } catch (error: unknown) {
-  if (!isExpoJwtError(error)) throw error;
+  if (!isJwtError(error)) throw error;
 
   const { code, message } = error;
   // Handle the native error

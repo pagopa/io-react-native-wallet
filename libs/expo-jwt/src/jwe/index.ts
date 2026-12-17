@@ -1,5 +1,5 @@
 import type { JWEHeaderParameters, JWK } from "../types";
-import { ExpoJwt } from "../utils/proxy";
+import { call } from "../utils/native";
 
 /**
  * The EncryptJwe class is used to build and encrypt Flattened JWE objects.
@@ -35,7 +35,9 @@ export class EncryptJwe {
    * @param key Public Key or Secret to encrypt the JWE with. See
    */
   async encrypt(key: JWK): Promise<string> {
-    const jwe = await ExpoJwt.enc(this._plaintext, this._protectedHeader, key);
+    const jwe = await call((module) =>
+      module.enc(this._plaintext, this._protectedHeader, key),
+    );
     return jwe;
   }
 }
