@@ -3,8 +3,8 @@ import {
   type KeyAttestation as Ka,
   type WalletInstanceAttestation as Wia,
 } from "@io-app-it-wallet/io-react-native-wallet";
+import { getAttestation } from "@io-app/expo-integrity";
 import { generate } from "@pagopa/io-react-native-crypto";
-import { getAttestation } from "@pagopa/io-react-native-integrity";
 import { Platform } from "react-native";
 
 import { selectEnv, selectItwVersion } from "../store/reducers/environment";

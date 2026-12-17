@@ -1,0 +1,53 @@
+import type { ComponentProps } from "react";
+
+import {
+  IOVisualCostants,
+  ModuleSummary,
+  VSpacer,
+} from "@pagopa/io-app-design-system";
+import { useNavigation } from "@react-navigation/native";
+import { useMemo } from "react";
+import { FlatList } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+type ModuleSummaryProps = ComponentProps<typeof ModuleSummary>;
+
+export const LibrariesScreen = () => {
+  const navigation = useNavigation();
+
+  const libraries: ModuleSummaryProps[] = useMemo(
+    () => [
+      {
+        description: "Test device integrity and attestation",
+        icon: "chevronRight",
+        label: "Expo Integrity",
+        onPress: () => navigation.navigate("Integrity"),
+      },
+    ],
+    [navigation],
+  );
+
+  return (
+    <SafeAreaView edges={["bottom"]}>
+      <FlatList
+        contentContainerStyle={{
+          margin: IOVisualCostants.appMarginDefault,
+        }}
+        data={libraries}
+        keyExtractor={(item, index) => `${item.label}-${index}`}
+        ListFooterComponent={<VSpacer size={32} />}
+        renderItem={({ item }) => (
+          <>
+            <ModuleSummary
+              description={item.description}
+              icon={item.icon}
+              label={item.label}
+              onPress={item.onPress}
+            />
+            <VSpacer />
+          </>
+        )}
+      />
+    </SafeAreaView>
+  );
+};
