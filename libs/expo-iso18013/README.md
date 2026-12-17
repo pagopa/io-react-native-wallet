@@ -1,4 +1,4 @@
-# @io-app-it-wallet/expo-iso18013
+# @io-app/expo-iso18013
 
 Expo module for ISO 18013-5 proximity presentation, ISO 18013-7 remote
 presentation, CBOR decoding, and COSE signing and verification. Migrated from

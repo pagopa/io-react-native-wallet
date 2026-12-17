@@ -1,5 +1,5 @@
 {
-  "name": "@io-app-it-wallet/expo-iso18013",
+  "name": "@io-app/expo-iso18013",
   "version": "0.9.0",
   "description": "Expo module for ISO 18013, CBOR and COSE",
   "license": "MIT",

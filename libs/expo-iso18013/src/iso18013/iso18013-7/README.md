@@ -3,7 +3,7 @@
 This library provides a React Native module based on [iso18013-android](https://github.com/pagopa/iso18013-android) and [iso18013-ios](https://github.com/pagopa/iso18013-ios) which allows mDL remote presentation according to the ISO 18013-7 standard.
 
 ```typescript
-import { ISO18013_7 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_7 } from '@io-app/expo-iso18013';
 ```
 
 ## Methods
@@ -22,7 +22,7 @@ prefix in `clientId`.
 This is a breaking change for callers using the previous draft transcript.
 
 ```typescript
-import { ISO18013_7 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_7 } from '@io-app/expo-iso18013';
 
 const documents = [
   {
@@ -67,7 +67,7 @@ This table contains the list of error codes that can be thrown by the `ISO18013_
 An error can be parsed using the `ModuleErrorSchema` with type `ModuleErrorCodes` exposed by the `ISO18013_7` module. The error can be parsed as follows:
 
 ```typescript
-import { ISO18013_7 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_7 } from '@io-app/expo-iso18013';
 try {
   await ISO18013_7.func();
 } catch (error) {

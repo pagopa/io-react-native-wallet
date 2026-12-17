@@ -5,7 +5,7 @@ This library provides a React Native module based on [iso18013-android](https://
 ## Installation
 
 ```
-yarn add @io-app-it-wallet/expo-iso18013
+yarn add @io-app/expo-iso18013
 cd ios && bundle exec pod install && cd ..
 ```
 
@@ -124,7 +124,7 @@ flowchart LR
 Listeners can be added using the `addListener` method and removed by using the returned reference by calling the `remove` method.
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 const listener = ISO18013_5.addListener('event', () =>
   console.log('event occurred')
@@ -136,7 +136,7 @@ listener.remove();
 #### `onQrCodeString`
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 ISO18013_5.addListener(
   'onQrCodeString',
@@ -149,7 +149,7 @@ ISO18013_5.addListener(
 #### `onNfcStarted`
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 ISO18013_5.addListener('onNfcStarted', () => {
   console.log('NFC started and ready for engagement');
@@ -159,7 +159,7 @@ ISO18013_5.addListener('onNfcStarted', () => {
 #### `onNfcStopped`
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 ISO18013_5.addListener('onNfcStopped', () => {
   console.log('NFC stopped');
@@ -169,7 +169,7 @@ ISO18013_5.addListener('onNfcStopped', () => {
 #### `onDeviceConnecting`
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 ISO18013_5.addListener('onDeviceConnecting', () => {
   console.log('Device is connecting');
@@ -179,7 +179,7 @@ ISO18013_5.addListener('onDeviceConnecting', () => {
 #### `onDeviceConnected`
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 ISO18013_5.addListener('onDeviceConnected', () => {
   console.log('Device is connected');
@@ -189,7 +189,7 @@ ISO18013_5.addListener('onDeviceConnected', () => {
 #### `onDocumentRequestReceived`
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 ISO18013_5.addListener(
   'onDocumentRequestReceived',
@@ -212,7 +212,7 @@ ISO18013_5.addListener(
 #### `onDeviceDisconnected`
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 ISO18013_5.addListener('onDeviceDisconnected', () => {
   console.log('Device is disconnected');
@@ -222,7 +222,7 @@ ISO18013_5.addListener('onDeviceDisconnected', () => {
 #### `onError`
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 ISO18013_5.addListener(
   'onError',
@@ -259,7 +259,7 @@ Starts the proximity flow with the specified engagement and retrieval modes. By 
 | `retrievalMethods`  | Android/iOS | `['ble', 'nfc']`    | Array of supported retrieval methods (`'ble'` and/or `'nfc'`)                                                             |
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 // Starts both QR and NFC engagement with BLE and NFC retrieval (defaults)
 await ISO18013_5.startEngagement();
@@ -283,7 +283,7 @@ await ISO18013_5.startEngagement({
 Generates a response that will be sent to the verifier app containing the requested documents.
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 const documents = [
   {
@@ -313,7 +313,7 @@ console.log(response);
 Sends the response generate by `generateResponse` to the verifier app.
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 await ISO18013_5.sendResponse(response);
 ```
@@ -323,7 +323,7 @@ await ISO18013_5.sendResponse(response);
 Sends an error response to the verifier app. The supported error codes are defined in the Table 20 of the ISO 18013-5 standard and are coded in the `ErrorCode` enum.
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 await ISO18013_5.sendErrorResponse(ISO18013_5.ErrorCode.SESSION_ENCRYPTION);
 ```
@@ -334,7 +334,7 @@ Closes the QR/NFC engagement by releasing the bluetooth connection and clearing 
 Before starting a new flow, it is necessary to call this method to ensure that the previous flow is properly closed.
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 await ISO18013_5.close();
 ```
@@ -344,7 +344,7 @@ await ISO18013_5.close();
 Sets the message to display in the HCE system modal
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 
 await ISO18013_5.setHceModalMessage('My custom message');
 ```
@@ -411,7 +411,7 @@ This table contains the list of error codes that can be thrown by the `ISO18013_
 An error can be parsed using the `ModuleErrorSchema` with type `ModuleErrorCodes` exposed by the `ISO18013_5` module. The error can be parsed as follows:
 
 ```typescript
-import { ISO18013_5 } from '@io-app-it-wallet/expo-iso18013';
+import { ISO18013_5 } from '@io-app/expo-iso18013';
 try {
   await ISO18013_5.func();
 } catch (error) {
