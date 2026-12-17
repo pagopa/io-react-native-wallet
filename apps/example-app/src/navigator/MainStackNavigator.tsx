@@ -5,7 +5,7 @@ import {
   type Theme,
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import React, { useCallback, useEffect } from "react";
+import { useCallback, useEffect } from "react";
 
 import type { SupportedCredentialsWithoutPid } from "../store/types";
 
@@ -18,9 +18,9 @@ import { CredentialsCatalogueScreen } from "../screens/CredentialsCatalogue";
 import { CredentialScreen } from "../screens/CredentialScreen";
 import { CredentialStatusScreen } from "../screens/CredentialStatusScreen";
 import HomeScreen from "../screens/HomeScreen";
+import { Iso18013Screen } from "../screens/Iso18013Screen";
 import { IntegrityScreen } from "../screens/libraries/IntegrityScreen";
 import { LibrariesScreen } from "../screens/libraries/LibrariesScreen";
-import { Iso18013Screen } from "../screens/Iso18013Screen";
 import { CieLoginScreen } from "../screens/login/CieLoginScreen";
 import IdpLoginScreen from "../screens/login/IdpLoginScreen";
 import IdpSelectionScreen from "../screens/login/IdpSelectionScreen";
