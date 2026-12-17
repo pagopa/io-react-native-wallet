@@ -1,5 +1,5 @@
 {
-  "name": "@io-app-it-wallet/io-react-native-wallet",
+  "name": "@pagopa/io-react-native-wallet",
   "version": "3.9.2",
   "description": "Provide data structures, helpers and API for IO Wallet",
   "main": "./lib/commonjs/index.js",
@@ -38,7 +38,7 @@
   },
   "exports": {
     ".": {
-      "@io-app-it-wallet/source": "./src/index.ts",
+      "@io-app-wallet/source": "./src/index.ts",
       "source": "./src/index.ts",
       "react-native": "./src/index.ts",
       "import": {

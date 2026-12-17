@@ -1,4 +1,4 @@
-import type { CredentialsCatalogue } from "@io-app-it-wallet/io-react-native-wallet";
+import type { CredentialsCatalogue } from "@io-app-wallet/io-react-native-wallet";
 
 import type { AsyncStatus, RootState } from "../types";
 

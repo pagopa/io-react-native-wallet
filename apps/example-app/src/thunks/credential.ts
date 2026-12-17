@@ -3,7 +3,7 @@ import {
   CredentialOffer,
   CredentialStatus,
   IoWallet,
-} from "@io-app-it-wallet/io-react-native-wallet";
+} from "@io-app-wallet/io-react-native-wallet";
 import { generate } from "@pagopa/io-react-native-crypto";
 
 import type { StatusSupportedTokens } from "../store/reducers/credential";
