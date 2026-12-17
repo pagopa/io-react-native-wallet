@@ -8,7 +8,7 @@ import {
   prepareIntegrityToken,
   requestIntegrityToken,
 } from "@io-app/expo-integrity";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Button,
   Platform,
@@ -19,8 +19,13 @@ import {
 } from "react-native";
 import { v4 as uuid } from "uuid";
 
+import { selectEnv } from "../../store/reducers/environment";
+import { useAppSelector } from "../../store/utils";
+import { getEnv } from "../../utils/environment";
+
 export function IntegrityScreen() {
-  const [projectNumber, setProjectNumber] = useState("");
+  const env = useAppSelector(selectEnv);
+  const { GOOGLE_CLOUD_PROJECT_NUMBER } = getEnv(env);
   const [challenge, setChallenge] = useState("");
   const [keyTag, setKeyTag] = useState("");
   const [clientData, setClientData] = useState("");
@@ -68,16 +73,11 @@ export function IntegrityScreen() {
       />
       {Platform.OS === "android" && (
         <>
-          <TextInput
-            keyboardType="number-pad"
-            onChangeText={setProjectNumber}
-            placeholder="Google Cloud project number"
-            style={styles.input}
-            value={projectNumber}
-          />
           <Button
             disabled={busy}
-            onPress={() => void run(() => prepareIntegrityToken(projectNumber))}
+            onPress={() =>
+              void run(() => prepareIntegrityToken(GOOGLE_CLOUD_PROJECT_NUMBER))
+            }
             title="Prepare token provider"
           />
           <TextInput
