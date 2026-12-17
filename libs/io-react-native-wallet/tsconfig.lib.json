@@ -32,9 +32,5 @@
     "src/**/*.test.ts"
   ],
   "include": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"],
-  "references": [
-    {
-      "path": "../expo-iso18013/tsconfig.lib.json"
-    }
-  ]
+  "references": []
 }

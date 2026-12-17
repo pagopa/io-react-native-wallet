@@ -11,7 +11,6 @@
     "@craftzdog/react-native-buffer": "^6.1.1",
     "@expo/metro": "*",
     "@expo/vector-icons": "*",
-    "@io-app-it-wallet/expo-iso18013": "workspace:*",
     "@io-app-it-wallet/io-react-native-wallet": "workspace:*",
     "@io-app/expo-integrity": "workspace:*",
     "@pagopa/io-app-design-system": "8.1.0",

@@ -43,9 +43,6 @@
     },
     {
       "path": "../../libs/io-react-native-wallet/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/expo-iso18013/tsconfig.lib.json"
     }
   ]
 }

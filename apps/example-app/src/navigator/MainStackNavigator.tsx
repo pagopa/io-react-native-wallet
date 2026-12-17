@@ -1,7 +1,6 @@
 import { IconButton, IOThemeLight } from "@pagopa/io-app-design-system";
 import {
   DefaultTheme,
-  NavigationContainer,
   type Theme,
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -126,8 +125,7 @@ export const MainStackNavigator = () => {
   );
 
   return (
-    <NavigationContainer theme={lightTheme}>
-      <Stack.Navigator>
+    <Stack.Navigator>
         {hasSessionAccess ? (
           /*
            * Protected routes, accessible after login or when the login is skipped
@@ -277,7 +275,6 @@ export const MainStackNavigator = () => {
             />
           </Stack.Group>
         )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    </Stack.Navigator>
   );
 };

@@ -27,9 +27,7 @@
         "NSBluetoothAlwaysUsageDescription": "$(PRODUCT_NAME) needs access BLE.",
         "NSBluetoothPeripheralUsageDescription": "$(PRODUCT_NAME) needs access BLE.",
         "NSBluetoothScanUsageDescription": "$(PRODUCT_NAME) needs access to scan for nearby Bluetooth devices.",
-        "NSCameraUsageDescription": "$(PRODUCT_NAME) needs access to your Camera.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "$(PRODUCT_NAME) needs access your location.",
-        "NSLocationWhenInUseUsageDescription": ""
+        "NSCameraUsageDescription": "$(PRODUCT_NAME) needs access to your Camera."
       },
       "entitlements": {
         "com.apple.developer.nfc.readersession.formats": ["TAG"],
