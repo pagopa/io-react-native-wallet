@@ -1,55 +1,14 @@
-import { deleteKey, generate } from "@pagopa/io-react-native-crypto";
-
 import {
+  assertLocalSigners,
   getJwkFromCertificateChain,
   getJwkFromTrustChain,
-  withEphemeralKey,
+  type Signer,
+  type SignerKind,
 } from "../crypto";
+import { UnimplementedFeatureError } from "../errors";
 
 beforeEach(() => {
   jest.clearAllMocks();
-});
-
-describe("useEphemeralKey", () => {
-  it("should delete key on failure", async () => {
-    const failingFn = () => Promise.reject("fail");
-
-    const p = withEphemeralKey(failingFn);
-
-    await expect(p).rejects.toEqual("fail");
-
-    expect(generate).toHaveBeenCalledTimes(1);
-    expect(deleteKey).toHaveBeenCalledTimes(1);
-  });
-
-  it("should delete key on success", async () => {
-    const fn = () => Promise.resolve("ok");
-
-    const result = await withEphemeralKey(fn);
-
-    expect(result).toBe("ok");
-
-    expect(generate).toHaveBeenCalledTimes(1);
-    expect(deleteKey).toHaveBeenCalledTimes(1);
-  });
-
-  it("should delete only after the procedure has ended", async () => {
-    let a = 0,
-      b = -1;
-    const fn = () =>
-      new Promise((ok) => setTimeout(() => ok((a = Date.now())), 1000));
-
-    (deleteKey as jest.Mock).mockImplementationOnce(
-      (_) => new Promise((ok) => setTimeout(() => ok((b = Date.now())), 100)),
-    );
-
-    await withEphemeralKey(fn);
-
-    expect(generate).toHaveBeenCalledTimes(1);
-    expect(deleteKey).toHaveBeenCalledTimes(1);
-
-    expect(a).toBeLessThan(b);
-  });
 });
 
 describe("getJwkFromCertificateChain", () => {
@@ -103,5 +62,25 @@ describe("getJwkFromTrustChain", () => {
       x: "9LfC1UPlW-Z_LhG2Uhxjf-jWh62O_h1mpxC-OXOMMMA",
       y: "71qfW-Ajh4RC_eG3__Vmc0bIV61WuMgAw9wqQVQv9g0",
     });
+  });
+});
+
+describe("assertLocalSigners", () => {
+  const signer = (kind: SignerKind): Signer => ({
+    getPublicKey: jest.fn(),
+    kind,
+    sign: jest.fn(),
+  });
+
+  it("does not throw when all signers are local", () => {
+    expect(() =>
+      assertLocalSigners("1.0.0", signer("LOCAL"), signer("LOCAL")),
+    ).not.toThrow();
+  });
+
+  it("throws when any signer is remote", () => {
+    expect(() =>
+      assertLocalSigners("1.0.0", signer("LOCAL"), signer("REMOTE")),
+    ).toThrow(UnimplementedFeatureError);
   });
 });

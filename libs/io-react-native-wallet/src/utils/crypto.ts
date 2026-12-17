@@ -1,86 +1,97 @@
-import {
-  deleteKey,
-  generate,
-  getPublicKeyFixed,
-  sign,
-} from "@pagopa/io-react-native-crypto";
-import {
-  type CryptoContext,
-  decode,
-  thumbprint,
-} from "@pagopa/io-react-native-jwt";
+import { decode } from "@pagopa/io-react-native-jwt";
 import { KEYUTIL, KJUR, RSAKey, X509 } from "jsrsasign";
-import { v4 as uuidv4 } from "uuid";
 
 import type { BaseEntityConfiguration } from "../trust/common/types";
 
-import { IoWalletError } from "./errors";
+import { IoWalletError, UnimplementedFeatureError } from "./errors";
 import { JWK, JWKS } from "./jwk";
 
 /**
- * Extension of the {@link CryptoContext} that adds key generation with optional key attestation.
- *
- * This context requires the consumer to provide an additional method for **key generation**;
- * on Android this method should also generate a key attestation as a certificate chain
- * to ensure the key pair is hardware-backed.
+ * The JWK of an EC public key
  */
-export type KeyAttestationCryptoContext = CryptoContext & {
-  /**
-   * Generate a key pair with an **optional key attestation** (Android).
-   * @param challenge The challenge for the key attestation.
-   * @returns An object with a success flag and a key attestation, if it was generated.
-   */
-  generateKeyWithAttestation(
-    challenge: string,
-  ): Promise<{ attestation?: string; success: boolean }>;
-};
+export interface ECPublicKey {
+  crv: string;
+  kty: "EC";
+  x: string;
+  y: string;
+}
 
 /**
- * Create a CryptoContext bound to a key pair.
- * Key pair is supposed to exist already in the device's keychain.
- * It's identified by its unique keytag.
- *
- * @returns the crypto context
+ * A local {@link Signer} that also exposes the alias of its key, needed by native implementations that sign by alias.
  */
-export const createCryptoContextFor = (keytag: string): CryptoContext => ({
-  async getPublicKey() {
-    return getPublicKeyFixed(keytag).then(async (jwk) => ({
-      ...jwk,
-      // Keys in the TEE are not stored with their KID, which is supposed to be assigned when they are included in JWK sets.
-      // (that is, KID is not a propoerty of the key itself, but it's property used to identify a key in a set).
-      // We assume the convention we use the thumbprint of the public key as KID, thus for easy development we decided to evaluate KID here
-      // However the values is an arbitrary string that might be anything
-      kid: await thumbprint(jwk),
-    }));
-  },
-  /**
-   * Get a signature for a provided value.
-   * If the key pair doesn't exist yet, an error is raised.
-   * @param value
-   * @returns The signature for the value
-   */
-  async getSignature(value: string) {
-    return sign(value, keytag);
-  },
-});
+export type LocalKeySigner = Signer & { keyTag: string };
 
 /**
- * Executes the input function injecting an ephemeral crypto context.
- * An ephemeral crypto context is a context which is bound to a key
- * that is just created and is deleted after use.
- *
- * @param fn The procedure to be executed
- * @returns The returned value of the input procedure.
+ * The public key type. It could be either an EC or an RSA key.
  */
-export const withEphemeralKey = async <R>(
-  fn: (ephemeralContext: CryptoContext) => Promise<R>,
-): Promise<R> => {
-  // Use an ephemeral key to be destroyed after use
-  const keytag = `ephemeral-${uuidv4()}`;
-  await generate(keytag);
-  const ephemeralContext = createCryptoContextFor(keytag);
-  return fn(ephemeralContext).finally(() => deleteKey(keytag));
+export type PublicKey = ECPublicKey | RSAPublicKey;
+
+/**
+ * The JWK of an RSA public key
+ */
+export interface RSAPublicKey {
+  alg: string;
+  e: string;
+  kty: "RSA";
+  n: string;
+}
+
+/**
+ * A signer bound to a single key pair, provided by the consumer.
+ * The consumer owns the whole lifecycle of the key (generation, persistence, deletion)
+ * and decides where it lives (device keystore or remote HSM).
+ * The library only reads the public key and asks for signatures.
+ */
+export interface Signer {
+  /**
+   * Get the public key of the key pair.
+   * The returned JWK is expected to include the `kid`, conventionally the key thumbprint.
+   */
+  getPublicKey: () => Promise<JWK>;
+
+  /**
+   * Where the key lives: the device keystore (`LOCAL`) or a remote HSM (`REMOTE`).
+   * Flows that do not support remote keys throw an {@link UnimplementedFeatureError}.
+   */
+  kind: SignerKind;
+
+  /**
+   * Sign multiple values with the private key in a single operation (e.g. a single remote HSM call).
+   * When not implemented, the library signs each value with {@link Signer.sign}.
+   * @param values The values to sign, provided as is like in {@link Signer.sign}
+   * @returns The signatures, in the same order as the values
+   */
+  multisign?: (values: string[]) => Promise<string[]>;
+
+  /**
+   * Sign a value with the private key.
+   * The value is provided as is: any transformation (e.g. hashing) is up to the implementation.
+   * @param value The value to sign
+   * @returns The signature: DER encoded for EC keys, base64 for RSA keys.
+   */
+  sign: (value: string) => Promise<string>;
+}
+
+/**
+ * Where the key of a {@link Signer} lives.
+ */
+export type SignerKind = "LOCAL" | "REMOTE";
+
+export const isLocalKeySigner = (s: Signer): s is LocalKeySigner =>
+  s.kind === "LOCAL" && "keyTag" in s;
+
+/**
+ * Ensure that none of the given signers is bound to a remote key.
+ * @param version The version of the flow that does not support remote keys
+ * @param signers The signers to check
+ * @throws {UnimplementedFeatureError} If any signer is remote
+ */
+export const assertLocalSigners = (version: string, ...signers: Signer[]) => {
+  if (signers.some((signer) => signer.kind === "REMOTE")) {
+    throw new UnimplementedFeatureError("remote WSCD", version);
+  }
 };
+
 /**
  * Converts a base64-encoded DER certificate to PEM format.
  *

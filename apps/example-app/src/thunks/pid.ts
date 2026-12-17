@@ -1,5 +1,4 @@
 import {
-  createCryptoContextFor,
   CredentialIssuance,
   IoWallet,
 } from "@io-app-it-wallet/io-react-native-wallet";
@@ -14,7 +13,12 @@ import { credentialReset } from "../store/reducers/credential";
 import { selectEnv, selectItwVersion } from "../store/reducers/environment";
 import { selectPidFlowParams } from "../store/selectors/pid";
 import { type PidAuthMethods, type PidResult } from "../store/types";
-import { DPOP_KEYTAG, regenerateCryptoKey, WIA_KEYTAG } from "../utils/crypto";
+import {
+  createLocalSignerFor,
+  DPOP_KEYTAG,
+  regenerateCryptoKey,
+  WIA_KEYTAG,
+} from "../utils/crypto";
 import { getEnv } from "../utils/environment";
 import appFetch from "../utils/fetch";
 import {
@@ -95,7 +99,7 @@ export const preparePidFlowParamsThunk = createAppAsyncThunk<
   dispatch(credentialReset());
   const { authMethod, ciePin, idpHint, withMRTDPoP } = args;
 
-  const wiaCryptoContext = createCryptoContextFor(WIA_KEYTAG);
+  const wiaSigner = createLocalSignerFor(WIA_KEYTAG);
 
   // Get env
   const env = selectEnv(getState());
@@ -122,7 +126,7 @@ export const preparePidFlowParamsThunk = createAppAsyncThunk<
         appFetch,
         redirectUri: redirectUri,
         walletInstanceAttestation,
-        wiaCryptoContext,
+        wiaSigner,
       },
     );
 
@@ -185,14 +189,14 @@ export const continuePidFlowThunk = createAppAsyncThunk<
     );
 
   /*
-   * Create wia crypto context, we are using the same keytag used in {@link prepareCieL3FlowParamsThunk},
+   * Create wia signer, we are using the same keytag used in {@link prepareCieL3FlowParamsThunk},
    * hoping it has not been deleted in the meanwhile. This can be improved later.
    */
-  const wiaCryptoContext = createCryptoContextFor(WIA_KEYTAG);
+  const wiaSigner = createLocalSignerFor(WIA_KEYTAG);
 
   // Create DPoP context for the whole issuance flow
   await regenerateCryptoKey(DPOP_KEYTAG);
-  const dPopCryptoContext = createCryptoContextFor(DPOP_KEYTAG);
+  const dPopSigner = createLocalSignerFor(DPOP_KEYTAG);
 
   const { accessToken } = await wallet.CredentialIssuance.authorizeAccess(
     issuerConf,
@@ -201,9 +205,9 @@ export const continuePidFlowThunk = createAppAsyncThunk<
     codeVerifier,
     {
       appFetch,
-      dPopCryptoContext,
+      dPopSigner,
       walletInstanceAttestation,
-      wiaCryptoContext,
+      wiaSigner,
     },
   );
 
@@ -226,7 +230,7 @@ export const continuePidFlowThunk = createAppAsyncThunk<
     throw new Error("No credential configuration ID found for PID");
   }
 
-  // Create credential crypto context and get the WUA if supported
+  // Create credential signer and get the WUA if supported
   const credentialKeyTag = uuidv4().toString();
   let keyAttestation: string | undefined;
 
@@ -239,7 +243,7 @@ export const continuePidFlowThunk = createAppAsyncThunk<
     await generate(credentialKeyTag);
   }
 
-  const credentialCryptoContext = createCryptoContextFor(credentialKeyTag);
+  const credentialSigner = createLocalSignerFor(credentialKeyTag);
 
   // Get the credential identifier that was authorized
   const { credential, format } =
@@ -253,8 +257,8 @@ export const continuePidFlowThunk = createAppAsyncThunk<
       },
       {
         appFetch,
-        credentialCryptoContext,
-        dPopCryptoContext,
+        credentialSigner,
+        dPopSigner,
         keyAttestation,
       },
     );
@@ -264,7 +268,10 @@ export const continuePidFlowThunk = createAppAsyncThunk<
       issuerConf,
       credential,
       credential_configuration_id,
-      { credentialCryptoContext, ignoreMissingAttributes: true },
+      {
+        credentialSigner,
+        ignoreMissingAttributes: true,
+      },
       X509_CERT_ROOT,
     );
 

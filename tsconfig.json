@@ -8,6 +8,12 @@
     },
     {
       "path": "./libs/io-react-native-wallet"
+    },
+    {
+      "path": "./libs/expo-integrity"
+    },
+    {
+      "path": "./libs/expo-iso18013"
     }
   ]
 }

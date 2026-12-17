@@ -1,9 +1,10 @@
-import { SignJWT } from "@pagopa/io-react-native-jwt";
+import { JWT } from "@pagopa/io-react-native-jwt";
 import { v4 as uuidv4 } from "uuid";
 
 import type { StatusAssertionApi } from "../api/status-assertion";
 
 import { extractJwkFromCredential } from "../../../utils/credentials";
+import { assertLocalSigners } from "../../../utils/crypto";
 import {
   IoWalletError,
   IssuerResponseError,
@@ -11,11 +12,9 @@ import {
   ResponseErrorBuilder,
   UnexpectedStatusCodeError,
 } from "../../../utils/errors";
+import { getCredentialHashWithoutDisclosures } from "../../../utils/hash";
 import { Logger, LogLevel } from "../../../utils/logging";
-import {
-  getCredentialHashWithouDiscloures,
-  hasStatusOrThrow,
-} from "../../../utils/misc";
+import { hasStatusOrThrow } from "../../../utils/misc";
 import { StatusAssertionResponse } from "./types";
 
 export const getStatusAssertion: StatusAssertionApi["get"] = async (
@@ -24,11 +23,12 @@ export const getStatusAssertion: StatusAssertionApi["get"] = async (
   format,
   ctx,
 ) => {
-  const { appFetch = fetch, credentialCryptoContext, wiaCryptoContext } = ctx;
+  const { appFetch = fetch, credentialSigner, wiaSigner } = ctx;
+  assertLocalSigners("1.0.0", credentialSigner, wiaSigner);
 
   const jwk = await extractJwkFromCredential(credential, format);
-  const issuerJwk = await wiaCryptoContext.getPublicKey();
-  const credentialHash = await getCredentialHashWithouDiscloures(credential);
+  const issuerJwk = await wiaSigner.getPublicKey();
+  const credentialHash = getCredentialHashWithoutDisclosures(credential);
   const statusAttUrl = issuerConf.status_assertion_endpoint;
 
   if (!statusAttUrl) {
@@ -37,18 +37,17 @@ export const getStatusAssertion: StatusAssertionApi["get"] = async (
     );
   }
 
-  const credentialPop = await new SignJWT(credentialCryptoContext)
+  const credentialPop = await new JWT(credentialSigner)
+    .setProtectedHeader({
+      kid: jwk.kid,
+      typ: "status-assertion-request+jwt",
+    })
     .setPayload({
       aud: statusAttUrl,
       credential_hash: credentialHash,
       credential_hash_alg: "sha-256",
       iss: issuerJwk.kid,
       jti: uuidv4().toString(),
-    })
-    .setProtectedHeader({
-      alg: "ES256",
-      kid: jwk.kid,
-      typ: "status-assertion-request+jwt",
     })
     .setIssuedAt()
     .setExpirationTime("5m")

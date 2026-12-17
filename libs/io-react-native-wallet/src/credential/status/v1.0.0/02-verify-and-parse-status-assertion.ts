@@ -1,4 +1,4 @@
-import { decode as decodeJwt, verify } from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
 
 import type { StatusAssertionApi } from "../api/status-assertion";
 
@@ -9,6 +9,7 @@ import {
   IssuerResponseErrorCodes,
 } from "../../../utils/errors";
 import { isSameThumbprint } from "../../../utils/jwk";
+import { verifyJwt as verify } from "../../../utils/jwt";
 import { Logger, LogLevel } from "../../../utils/logging";
 import { mapToParsedStatusAssertion } from "./mappers";
 import {

@@ -1,5 +1,4 @@
 import {
-  createCryptoContextFor,
   CredentialIssuance,
   CredentialOffer,
   CredentialStatus,
@@ -25,7 +24,7 @@ import {
   getCredentialStatusAssertion,
   getCredentialStatusFromStatusList,
 } from "../utils/credential";
-import { WIA_KEYTAG } from "../utils/crypto";
+import { createLocalSignerFor, WIA_KEYTAG } from "../utils/crypto";
 import { getEnv } from "../utils/environment";
 import appFetch from "../utils/fetch";
 import {
@@ -107,7 +106,7 @@ export const getCredentialThunk = createAppAsyncThunk<
     throw new Error("Wallet Instance Attestation not found");
   }
 
-  const wiaCryptoContext = createCryptoContextFor(WIA_KEYTAG);
+  const wiaSigner = createLocalSignerFor(WIA_KEYTAG);
 
   const itwVersion = selectItwVersion(getState());
   const wallet = new IoWallet({ version: itwVersion });
@@ -194,7 +193,7 @@ export const getCredentialThunk = createAppAsyncThunk<
     scope: authorizationCodeGrant?.scope,
     trustAnchorUrl: WALLET_TA_BASE_URL,
     walletInstanceAttestation,
-    wiaCryptoContext,
+    wiaSigner,
   });
 });
 
@@ -209,9 +208,9 @@ export const getCredentialStatusAssertionThunk = createAppAsyncThunk<
 >("credential/statusAssertionGet", async (args, { getState }) => {
   const { credential, credentialType, format, keyTag } = args;
 
-  // Create credential crypto context
-  const credentialCryptoContext = createCryptoContextFor(keyTag);
-  const wiaCryptoContext = createCryptoContextFor(WIA_KEYTAG);
+  // Create credential signer
+  const credentialSigner = createLocalSignerFor(keyTag);
+  const wiaSigner = createLocalSignerFor(WIA_KEYTAG);
 
   const env = getEnv(selectEnv(getState()));
   const itwVersion = selectItwVersion(getState());
@@ -226,8 +225,8 @@ export const getCredentialStatusAssertionThunk = createAppAsyncThunk<
     issuerUrl.value(itwVersion),
     credential,
     format,
-    credentialCryptoContext,
-    wiaCryptoContext,
+    credentialSigner,
+    wiaSigner,
     credentialType,
   );
 

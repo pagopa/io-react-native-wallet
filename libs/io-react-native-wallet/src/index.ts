@@ -15,9 +15,12 @@ import * as Mdoc from "./mdoc";
 import * as SdJwt from "./sd-jwt";
 import * as Trust from "./trust";
 import {
-  createCryptoContextFor,
   getJwkFromCertificateChain,
-  type KeyAttestationCryptoContext,
+  isLocalKeySigner,
+  type LocalKeySigner,
+  type PublicKey,
+  type Signer,
+  type SignerKind,
 } from "./utils/crypto";
 import * as Errors from "./utils/errors";
 import { fixBase64EncodingOnKey } from "./utils/jwk";
@@ -29,7 +32,6 @@ import * as WalletInstanceAttestation from "./wallet-instance-attestation";
 export {
   AuthorizationDetail,
   AuthorizationDetails,
-  createCryptoContextFor,
   CredentialIssuance,
   CredentialOffer,
   CredentialsCatalogue,
@@ -37,6 +39,7 @@ export {
   Errors,
   fixBase64EncodingOnKey,
   getJwkFromCertificateChain,
+  isLocalKeySigner,
   KeyAttestation,
   Logging,
   Mdoc,
@@ -51,7 +54,10 @@ export {
 export type {
   AuthorizationContext,
   IntegrityContext,
-  KeyAttestationCryptoContext,
+  LocalKeySigner,
+  PublicKey,
+  Signer,
+  SignerKind,
 };
 
 export type * from "./api";

@@ -1,9 +1,10 @@
-import { decode as decodeJwt, verify } from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
 import { type z } from "zod";
 
 import type { RelyingPartyConfig, RemotePresentationApi } from "../api";
 
 import { IoWalletError } from "../../../utils/errors";
+import { verifyJwt as verify } from "../../../utils/jwt";
 import { InvalidRequestObjectError } from "../common/errors";
 import { mapToRequestObject } from "./mappers";
 import { RawRequestObject } from "./types";

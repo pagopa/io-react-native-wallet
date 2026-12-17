@@ -18,6 +18,8 @@ import { CredentialsCatalogueScreen } from "../screens/CredentialsCatalogue";
 import { CredentialScreen } from "../screens/CredentialScreen";
 import { CredentialStatusScreen } from "../screens/CredentialStatusScreen";
 import HomeScreen from "../screens/HomeScreen";
+import { IntegrityScreen } from "../screens/libraries/IntegrityScreen";
+import { LibrariesScreen } from "../screens/libraries/LibrariesScreen";
 import { Iso18013Screen } from "../screens/Iso18013Screen";
 import { CieLoginScreen } from "../screens/login/CieLoginScreen";
 import IdpLoginScreen from "../screens/login/IdpLoginScreen";
@@ -66,7 +68,9 @@ export type MainStackNavParamList = {
   Home: undefined;
   IdpLogin: { idp: string };
   IdpSelection: undefined;
+  Integrity: undefined;
   Iso18013: undefined;
+  Libraries: undefined;
   Login: undefined;
   Pid: undefined;
   PidSpidIdpSelection: { withDocumentProof?: boolean };
@@ -87,7 +91,7 @@ export type MainStackNavParamList = {
 
 const Stack = createNativeStackNavigator<MainStackNavParamList>();
 
-const lightTheme: Theme = {
+export const lightTheme: Theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
@@ -143,6 +147,16 @@ export const MainStackNavigator = () => {
               component={Iso18013Screen}
               name="Iso18013"
               options={{ title: "Expo ISO 18013" }}
+            />
+            <Stack.Screen
+              component={LibrariesScreen}
+              name="Libraries"
+              options={{ title: "Libraries" }}
+            />
+            <Stack.Screen
+              component={IntegrityScreen}
+              name="Integrity"
+              options={{ title: "Expo Integrity" }}
             />
             <Stack.Screen
               component={WalletInstanceScreen}
