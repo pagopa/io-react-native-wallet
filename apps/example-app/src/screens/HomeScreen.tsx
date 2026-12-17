@@ -11,8 +11,14 @@ import { Alert, FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useDebugInfo } from "../hooks/useDebugInfo";
-import { selectKeyAttestation } from "../store/reducers/attestation";
-import { selectCredentials } from "../store/reducers/credential";
+import {
+  selectKeyAttestation,
+  selectWalletInstanceAttestationAsMdoc,
+} from "../store/reducers/attestation";
+import {
+  selectCredential,
+  selectCredentials,
+} from "../store/reducers/credential";
 import { selectHasInstanceKeyTag } from "../store/reducers/instance";
 import { selectIoAuthToken } from "../store/reducers/session";
 import { selectPid } from "../store/selectors/pid";
@@ -27,10 +33,14 @@ type ModuleSummaryProps = ComponentProps<typeof ModuleSummary>;
 const HomeScreen = () => {
   const navigation = useNavigation();
   const hasIntegrityKeyTag = useAppSelector(selectHasInstanceKeyTag);
+  const walletAttestationMdoc = useAppSelector(
+    selectWalletInstanceAttestationAsMdoc,
+  );
   const pid = useAppSelector(selectPid);
   const ka = useAppSelector(selectKeyAttestation);
   const session = useAppSelector(selectIoAuthToken);
   const credentials = useAppSelector(selectCredentials);
+  const mDL = useAppSelector(selectCredential("mso_mdoc_mDL"));
 
   useDebugInfo({
     session,
@@ -75,6 +85,15 @@ const HomeScreen = () => {
           pid
             ? navigation.navigate("Presentations")
             : Alert.alert("Obtain a PID first"),
+      },
+      {
+        description: "Test ISO 18013 proximity presentation",
+        icon: "chevronRight",
+        label: "Proximity",
+        onPress: () =>
+          walletAttestationMdoc && mDL
+            ? navigation.navigate("Proximity")
+            : Alert.alert("Register a wallet instance and obtain an mDL first"),
       },
       {
         description: "Verify the trust of an entity",
@@ -122,8 +141,22 @@ const HomeScreen = () => {
         label: "Settings",
         onPress: () => navigation.navigate("Settings"),
       },
+      {
+        description: "Browse the native libraries included in the example app",
+        icon: "chevronRight",
+        label: "Libraries",
+        onPress: () => navigation.navigate("Libraries"),
+      },
     ],
-    [hasIntegrityKeyTag, navigation, pid, ka, hasSomeCredential],
+    [
+      hasIntegrityKeyTag,
+      navigation,
+      pid,
+      ka,
+      hasSomeCredential,
+      walletAttestationMdoc,
+      mDL,
+    ],
   );
 
   return (

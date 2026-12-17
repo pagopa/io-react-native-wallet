@@ -3,6 +3,7 @@ import {
   IOThemeContextProvider,
   ToastProvider,
 } from "@pagopa/io-app-design-system";
+import { NavigationContainer } from "@react-navigation/native";
 import "react-native-url-polyfill/auto";
 import { StatusBar } from "expo-status-bar";
 import React, { type PropsWithChildren, useEffect } from "react";
@@ -13,7 +14,10 @@ import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 
 import { DebugDataOverlay } from "./components/debug/DebugDataOverlay";
-import { MainStackNavigator } from "./navigator/MainStackNavigator";
+import {
+  MainStackNavigator,
+  useNavigationTheme,
+} from "./navigator/MainStackNavigator";
 import { selectThemePreference } from "./store/reducers/preferences";
 import { persistor, store } from "./store/store";
 import { useAppSelector } from "./store/utils";
@@ -36,6 +40,12 @@ const AppThemeProvider = ({ children }: PropsWithChildren) => {
   return <IOThemeContextProvider>{children}</IOThemeContextProvider>;
 };
 
+const ThemedNavigationContainer = ({ children }: PropsWithChildren) => (
+  <NavigationContainer theme={useNavigationTheme()}>
+    {children}
+  </NavigationContainer>
+);
+
 // Applies the persisted preference before the first render, to avoid a flash of the system theme
 const onBeforeLift = () =>
   applyThemePreference(selectThemePreference(store.getState()));
@@ -55,7 +65,9 @@ export default function App() {
                 <ToastProvider>
                   <StatusBar style="auto" />
                   <DebugDataOverlay />
-                  <MainStackNavigator />
+                  <ThemedNavigationContainer>
+                    <MainStackNavigator />
+                  </ThemedNavigationContainer>
                 </ToastProvider>
               </SafeAreaProvider>
             </IODSExperimentalContextProvider>
