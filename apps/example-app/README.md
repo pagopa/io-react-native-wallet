@@ -8,7 +8,9 @@ invoke each platform's native operations and inspect their results. You can log
 in or use **Skip login** to reach the home screen.
 Use a physical device, a fresh backend-provided challenge, and a development
 build rather than Expo Go. On Android, configure Play Integrity in Google Play
-and enter the Google Cloud project number. On iOS, provision the app with App
+and set the Google Cloud project number in the environment
+(`EXPO_PUBLIC_PRE_GOOGLE_CLOUD_PROJECT_NUMBER` or `EXPO_PUBLIC_PROD_GOOGLE_CLOUD_PROJECT_NUMBER`);
+the screen uses the one for the selected environment. On iOS, provision the app with App
 Attest enabled; the example uses the development entitlement. Results must be
 verified on a backend; this screen does not perform verification.
 
