@@ -8,6 +8,7 @@ The workspace contains:
 | Project | Description |
 | --- | --- |
 | [`@io-app-it-wallet/io-react-native-wallet`](libs/io-react-native-wallet/README.md) | The React Native library containing the IT-Wallet domain logic and APIs. |
+| [`@io-app/expo-integrity`](libs/expo-integrity/README.md) | An Expo module for Android Play Integrity and iOS App Attest, usable to implement the `IntegrityContext`. |
 | [`@io-app-it-wallet/example-app`](apps/example-app/README.md) | An Expo React Native app used to develop and test the libraries in this monorepo. |
 
 ## Set up the development environment
