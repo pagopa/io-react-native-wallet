@@ -2,7 +2,7 @@ import {
   IoWallet,
   type RemotePresentation,
   type Signer,
-} from "@io-app-it-wallet/io-react-native-wallet";
+} from "@io-app-wallet/io-react-native-wallet";
 import {
   ClientIdPrefix,
   extractClientIdPrefix,

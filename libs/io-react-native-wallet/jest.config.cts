@@ -2,7 +2,7 @@
 /// <reference types="node" />
 module.exports = {
   coverageDirectory: "../../coverage/libs/io-react-native-wallet",
-  displayName: "@io-app-it-wallet/io-react-native-wallet",
+  displayName: "@pagopa/io-react-native-wallet",
   moduleFileExtensions: ["ts", "js", "mjs", "html", "tsx", "jsx"],
   moduleNameMapper: {
     "[.]svg$": "@nx/expo/plugins/jest/svg-mock",

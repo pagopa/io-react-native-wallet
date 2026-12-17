@@ -1,5 +1,5 @@
 {
-  "name": "@io-app/expo-integrity",
+  "name": "@pagopa/expo-integrity",
   "version": "1.0.0",
   "description": "Expo module for Android Play Integrity and iOS App Attest",
   "license": "MIT",
@@ -22,7 +22,7 @@
   },
   "exports": {
     ".": {
-      "@io-app-it-wallet/source": "./src/index.ts",
+      "@io-app-wallet/source": "./src/index.ts",
       "source": "./src/index.ts",
       "react-native": "./src/index.ts",
       "import": {

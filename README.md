@@ -7,9 +7,14 @@ The workspace contains:
 
 | Project | Description |
 | --- | --- |
-| [`@io-app-it-wallet/io-react-native-wallet`](libs/io-react-native-wallet/README.md) | The React Native library containing the IT-Wallet domain logic and APIs. |
-| [`@io-app/expo-integrity`](libs/expo-integrity/README.md) | An Expo module for Android Play Integrity and iOS App Attest, usable to implement the `IntegrityContext`. |
-| [`@io-app-it-wallet/example-app`](apps/example-app/README.md) | An Expo React Native app used to develop and test the libraries in this monorepo. |
+| [`@pagopa/io-react-native-wallet`](libs/io-react-native-wallet/README.md) | The React Native library containing the IT-Wallet domain logic and APIs. |
+| [`@pagopa/expo-integrity`](libs/expo-integrity/README.md) | An Expo module for Android Play Integrity and iOS App Attest, usable to implement the `IntegrityContext`. |
+| [`@io-app-wallet/example-app`](apps/example-app/README.md) | An Expo React Native app used to develop and test the libraries in this monorepo. |
+
+Publishable libraries keep their npm name (`@pagopa/...`) and are consumed inside
+the workspace through a pnpm alias under the `@io-app-wallet` scope, for example
+`"@io-app-wallet/expo-integrity": "workspace:@pagopa/expo-integrity@*"`. Import
+them as `@io-app-wallet/<name>` in workspace code.
 
 ## Set up the development environment
 
@@ -53,6 +58,6 @@ specific project:
 
 ```sh
 pnpm nx show projects
-pnpm nx show project @io-app-it-wallet/io-react-native-wallet
-pnpm nx show project @io-app-it-wallet/example-app
+pnpm nx show project @pagopa/io-react-native-wallet
+pnpm nx show project @io-app-wallet/example-app
 ```

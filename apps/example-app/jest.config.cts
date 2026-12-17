@@ -2,7 +2,7 @@
 /// <reference types="node" />
 module.exports = {
   coverageDirectory: "../../coverage/apps/example-app",
-  displayName: "@io-app-it-wallet/example-app",
+  displayName: "@io-app-wallet/example-app",
   moduleFileExtensions: ["ts", "js", "html", "tsx", "jsx"],
   moduleNameMapper: {
     "[.]svg$": "@nx/expo/plugins/jest/svg-mock",
