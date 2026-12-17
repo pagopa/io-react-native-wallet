@@ -125,7 +125,8 @@ const kid = await thumbprint(pubJwk);
 
 ## Example
 
-Select **Expo JWT** from the home screen of the [example app](../../apps/example-app)
+Select **Libraries**, then **Expo JWT**, from the home screen of the
+[example app](../../apps/example-app/README.md)
 to exercise the native operations on a device.
 
 ## License

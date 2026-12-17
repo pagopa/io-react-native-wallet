@@ -223,7 +223,7 @@ Below there's a list of the libraries and a schema of how they interact with eac
 - [@pagopa/io-react-native-crypto](https://github.com/pagopa/io-react-native-crypto) - Used to manage and validate X.509 certificate chains, and to manage cryptographic keys and signatures
 - [@pagopa/expo-integrity](../expo-integrity/README.md) - Used to manage and verify the integrity of the device
 - [@pagopa/io-react-native-secure-storage](https://github.com/pagopa/io-react-native-secure-storage) - Used to store data securely on the device
-- [@io-app/expo-jwt](../expo-jwt) - Used to decode, sign, verify and encrypt JWTs
+- [@io-app/expo-jwt](../expo-jwt/README.md) - Used to decode, sign, verify and encrypt JWTs
 
 ```mermaid
 graph TD;
