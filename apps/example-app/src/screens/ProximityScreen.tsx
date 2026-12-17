@@ -1,6 +1,10 @@
+import {
+  Body,
+  Alert as IOAlert,
+  ModuleSummary,
+  VStack,
+} from "@pagopa/io-app-design-system";
 import { ISO18013_5 } from "@pagopa/io-react-native-iso18013";
-import { ModuleSummary } from "@pagopa/io-app-design-system";
-import { Body, Alert as IOAlert, VStack } from "@pagopa/io-app-design-system";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

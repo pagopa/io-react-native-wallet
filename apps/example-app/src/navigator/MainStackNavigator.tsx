@@ -1,8 +1,5 @@
 import { IconButton, IOThemeLight } from "@pagopa/io-app-design-system";
-import {
-  DefaultTheme,
-  type Theme,
-} from "@react-navigation/native";
+import { DefaultTheme, type Theme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useCallback, useEffect } from "react";
 
@@ -126,155 +123,155 @@ export const MainStackNavigator = () => {
 
   return (
     <Stack.Navigator>
-        {hasSessionAccess ? (
-          /*
-           * Protected routes, accessible after login or when the login is skipped
-           */
-          <Stack.Group
-            screenOptions={{
-              headerRight: headerRight,
-              headerTitle: HeaderTitle,
-            }}
-          >
-            <Stack.Screen
-              component={HomeScreen}
-              name="Home"
-              options={{ title: "ITW Test" }}
-            />
-            <Stack.Screen
-              component={Iso18013Screen}
-              name="Iso18013"
-              options={{ title: "Expo ISO 18013" }}
-            />
-            <Stack.Screen
-              component={LibrariesScreen}
-              name="Libraries"
-              options={{ title: "Libraries" }}
-            />
-            <Stack.Screen
-              component={IntegrityScreen}
-              name="Integrity"
-              options={{ title: "Expo Integrity" }}
-            />
-            <Stack.Screen
-              component={WalletInstanceScreen}
-              name="WalletInstance"
-              options={{ title: "Wallet Instance" }}
-            />
-            <Stack.Screen
-              component={PidScreen}
-              name="Pid"
-              options={{ title: "PID issuance" }}
-            />
-            <Stack.Screen
-              component={PidSpidIdpSelectionScreen}
-              name="PidSpidIdpSelection"
-              options={{ title: "PID issuance" }}
-            />
-            <Stack.Screen
-              component={CieAuthenticationScreen}
-              name="CieAuthentication"
-              options={{ title: "CIE Authentication" }}
-            />
-            <Stack.Screen
-              component={CieIdAuthenticationScreen}
-              name="CieIdAuthentication"
-              options={{ title: "CieID Authentication" }}
-            />
-            <Stack.Screen
-              component={CieInternalAuthenticationScreen}
-              name="CieInternalAuthentication"
-              options={{ title: "CIE Internal Authentication" }}
-            />
-            <Stack.Screen
-              component={PidSpidLoginScreen}
-              name="PidSpidLogin"
-              options={{ title: "PID SPID Login" }}
-            />
-            <Stack.Screen
-              component={CredentialScreen}
-              name="Credentials"
-              options={{ title: "Credentials issuance" }}
-            />
-            <Stack.Screen
-              component={CredentialStatusScreen}
-              name="CredentialStatus"
-              options={{ title: "Credential status" }}
-            />
-            <Stack.Screen
-              component={PresentationScreen}
-              name="Presentations"
-              options={{ title: "Presentation" }}
-            />
-            <Stack.Screen
-              component={TrustScreen}
-              name="Trust"
-              options={{ title: "Trust" }}
-            />
-            <Stack.Screen
-              component={QrScannerScreen}
-              name="QrScanner"
-              options={{ title: "Scan QR" }}
-            />
-            <Stack.Screen
-              component={ProximityScreen}
-              name="Proximity"
-              options={{ title: "Proximity" }}
-            />
-            <Stack.Screen
-              component={TrustmarkScreen}
-              name="Trustmark"
-              options={{ title: "Credentials trustmark" }}
-            />
-            <Stack.Screen
-              component={TrustmarkQrCodeScreen}
-              name="TrustmarkQrCode"
-              options={({ route }) => ({
-                title: `${
-                  labelByCredentialType[route.params.credentialType]
-                } trustmark`,
-              })}
-            />
-            <Stack.Screen
-              component={OfferScreen}
-              name="CredentialOffer"
-              options={{ title: "Credential Offer" }}
-            />
-            <Stack.Screen
-              component={CredentialsCatalogueScreen}
-              name="CredentialsCatalogue"
-              options={{ title: "Credentials Catalogue" }}
-            />
-            <Stack.Screen
-              component={SettingsScreen}
-              name="Settings"
-              options={{ title: "Settings" }}
-            />
-          </Stack.Group>
-        ) : (
-          <Stack.Group>
-            <Stack.Screen
-              component={LoginScreen}
-              name="Login"
-              options={{ title: "IO Login" }}
-            />
-            <Stack.Screen
-              component={IdpSelectionScreen}
-              name="IdpSelection"
-              options={{ title: "IO Login" }}
-            />
-            <Stack.Screen
-              component={IdpLoginScreen}
-              name="IdpLogin"
-              options={{ title: "IO Login" }}
-            />
-            <Stack.Screen
-              component={CieLoginScreen}
-              name="CieLogin"
-              options={{ title: "IO Login (CIE)" }}
-            />
-          </Stack.Group>
-        )}
+      {hasSessionAccess ? (
+        /*
+         * Protected routes, accessible after login or when the login is skipped
+         */
+        <Stack.Group
+          screenOptions={{
+            headerRight: headerRight,
+            headerTitle: HeaderTitle,
+          }}
+        >
+          <Stack.Screen
+            component={HomeScreen}
+            name="Home"
+            options={{ title: "ITW Test" }}
+          />
+          <Stack.Screen
+            component={Iso18013Screen}
+            name="Iso18013"
+            options={{ title: "Expo ISO 18013" }}
+          />
+          <Stack.Screen
+            component={LibrariesScreen}
+            name="Libraries"
+            options={{ title: "Libraries" }}
+          />
+          <Stack.Screen
+            component={IntegrityScreen}
+            name="Integrity"
+            options={{ title: "Expo Integrity" }}
+          />
+          <Stack.Screen
+            component={WalletInstanceScreen}
+            name="WalletInstance"
+            options={{ title: "Wallet Instance" }}
+          />
+          <Stack.Screen
+            component={PidScreen}
+            name="Pid"
+            options={{ title: "PID issuance" }}
+          />
+          <Stack.Screen
+            component={PidSpidIdpSelectionScreen}
+            name="PidSpidIdpSelection"
+            options={{ title: "PID issuance" }}
+          />
+          <Stack.Screen
+            component={CieAuthenticationScreen}
+            name="CieAuthentication"
+            options={{ title: "CIE Authentication" }}
+          />
+          <Stack.Screen
+            component={CieIdAuthenticationScreen}
+            name="CieIdAuthentication"
+            options={{ title: "CieID Authentication" }}
+          />
+          <Stack.Screen
+            component={CieInternalAuthenticationScreen}
+            name="CieInternalAuthentication"
+            options={{ title: "CIE Internal Authentication" }}
+          />
+          <Stack.Screen
+            component={PidSpidLoginScreen}
+            name="PidSpidLogin"
+            options={{ title: "PID SPID Login" }}
+          />
+          <Stack.Screen
+            component={CredentialScreen}
+            name="Credentials"
+            options={{ title: "Credentials issuance" }}
+          />
+          <Stack.Screen
+            component={CredentialStatusScreen}
+            name="CredentialStatus"
+            options={{ title: "Credential status" }}
+          />
+          <Stack.Screen
+            component={PresentationScreen}
+            name="Presentations"
+            options={{ title: "Presentation" }}
+          />
+          <Stack.Screen
+            component={TrustScreen}
+            name="Trust"
+            options={{ title: "Trust" }}
+          />
+          <Stack.Screen
+            component={QrScannerScreen}
+            name="QrScanner"
+            options={{ title: "Scan QR" }}
+          />
+          <Stack.Screen
+            component={ProximityScreen}
+            name="Proximity"
+            options={{ title: "Proximity" }}
+          />
+          <Stack.Screen
+            component={TrustmarkScreen}
+            name="Trustmark"
+            options={{ title: "Credentials trustmark" }}
+          />
+          <Stack.Screen
+            component={TrustmarkQrCodeScreen}
+            name="TrustmarkQrCode"
+            options={({ route }) => ({
+              title: `${
+                labelByCredentialType[route.params.credentialType]
+              } trustmark`,
+            })}
+          />
+          <Stack.Screen
+            component={OfferScreen}
+            name="CredentialOffer"
+            options={{ title: "Credential Offer" }}
+          />
+          <Stack.Screen
+            component={CredentialsCatalogueScreen}
+            name="CredentialsCatalogue"
+            options={{ title: "Credentials Catalogue" }}
+          />
+          <Stack.Screen
+            component={SettingsScreen}
+            name="Settings"
+            options={{ title: "Settings" }}
+          />
+        </Stack.Group>
+      ) : (
+        <Stack.Group>
+          <Stack.Screen
+            component={LoginScreen}
+            name="Login"
+            options={{ title: "IO Login" }}
+          />
+          <Stack.Screen
+            component={IdpSelectionScreen}
+            name="IdpSelection"
+            options={{ title: "IO Login" }}
+          />
+          <Stack.Screen
+            component={IdpLoginScreen}
+            name="IdpLogin"
+            options={{ title: "IO Login" }}
+          />
+          <Stack.Screen
+            component={CieLoginScreen}
+            name="CieLogin"
+            options={{ title: "IO Login (CIE)" }}
+          />
+        </Stack.Group>
+      )}
     </Stack.Navigator>
   );
 };
