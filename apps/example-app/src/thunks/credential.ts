@@ -1,10 +1,10 @@
+import { generate } from "@pagopa/io-react-native-crypto";
 import {
   CredentialIssuance,
   CredentialOffer,
   CredentialStatus,
   IoWallet,
-} from "@io-app-wallet/io-react-native-wallet";
-import { generate } from "@pagopa/io-react-native-crypto";
+} from "@pagopa/io-react-native-wallet";
 
 import type { StatusSupportedTokens } from "../store/reducers/credential";
 import type {

@@ -1,4 +1,4 @@
-import { IoWallet } from "@io-app-wallet/io-react-native-wallet";
+import { IoWallet } from "@pagopa/io-react-native-wallet";
 
 import type { SupportedCredentialsWithoutPid } from "../store/types";
 

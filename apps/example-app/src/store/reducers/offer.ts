@@ -1,4 +1,4 @@
-import type { CredentialOffer } from "@io-app-wallet/io-react-native-wallet";
+import type { CredentialOffer } from "@pagopa/io-react-native-wallet";
 
 import { createSlice } from "@reduxjs/toolkit";
 

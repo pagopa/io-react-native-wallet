@@ -7,7 +7,7 @@ import {
   isPlayServicesAvailable,
   prepareIntegrityToken,
   requestIntegrityToken,
-} from "@io-app-wallet/expo-integrity";
+} from "@pagopa/expo-integrity";
 import { useState } from "react";
 import {
   Button,

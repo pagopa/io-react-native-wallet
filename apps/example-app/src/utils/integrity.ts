@@ -1,4 +1,4 @@
-import type { IntegrityContext } from "@io-app-wallet/io-react-native-wallet";
+import type { IntegrityContext } from "@pagopa/io-react-native-wallet";
 
 import {
   generateHardwareKey,
@@ -8,7 +8,7 @@ import {
   isPlayServicesAvailable,
   prepareIntegrityToken,
   requestIntegrityToken,
-} from "@io-app-wallet/expo-integrity";
+} from "@pagopa/expo-integrity";
 import { sign } from "@pagopa/io-react-native-crypto";
 import { CBOR } from "@pagopa/io-react-native-iso18013";
 import { sha256 } from "js-sha256";
