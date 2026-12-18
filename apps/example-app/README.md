@@ -15,7 +15,7 @@ Attest enabled; the example uses the development entitlement. Results must be
 verified on a backend; this screen does not perform verification.
 
 Select **Libraries**, then **Expo JWT**, from the wallet home screen to exercise
-the `@io-app/expo-jwt` native operations: sign a JWT with a new
+the `@pagopa/expo-jwt` native operations: sign a JWT with a new
 keystore key, then decode it, verify its signature, compute the JWK thumbprint
 and encrypt a payload with the public key.
 

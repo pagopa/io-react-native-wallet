@@ -23,6 +23,10 @@ export default [
               message:
                 'Import from "@pagopa/expo-integrity" to use the integrity module.',
             },
+            {
+              group: ["@pagopa/expo-jwt/**", "**/libs/expo-jwt/**"],
+              message: 'Import from "@pagopa/expo-jwt" to use the JWT module.',
+            },
           ],
         },
       ],

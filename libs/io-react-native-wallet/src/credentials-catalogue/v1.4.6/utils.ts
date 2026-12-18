@@ -1,4 +1,4 @@
-import { decode as decodeJwt } from "@io-app/expo-jwt";
+import { decode as decodeJwt } from "@pagopa/expo-jwt";
 import * as z from "zod";
 
 import type { JWK } from "../../utils/jwk";

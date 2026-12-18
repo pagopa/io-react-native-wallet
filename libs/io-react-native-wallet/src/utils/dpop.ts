@@ -1,4 +1,4 @@
-import { JWT } from "@io-app/expo-jwt";
+import { JWT } from "@pagopa/expo-jwt";
 import * as z from "zod";
 
 import { type Signer } from "./crypto";

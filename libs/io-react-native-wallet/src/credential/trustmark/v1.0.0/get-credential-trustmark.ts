@@ -1,5 +1,5 @@
-import { decode as decodeJwt, thumbprint } from "@io-app/expo-jwt";
-import { JWT } from "@io-app/expo-jwt";
+import { decode as decodeJwt, thumbprint } from "@pagopa/expo-jwt";
+import { JWT } from "@pagopa/expo-jwt";
 
 import { assertLocalSigners } from "../../../utils/crypto";
 import { IoWalletError } from "../../../utils/errors";

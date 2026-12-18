@@ -1,4 +1,4 @@
-import { decode } from "@io-app/expo-jwt";
+import { decode } from "@pagopa/expo-jwt";
 
 import type { IssuerConfig } from "../../api";
 

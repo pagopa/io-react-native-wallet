@@ -1,4 +1,4 @@
-import { thumbprint } from "@io-app/expo-jwt";
+import { thumbprint } from "@pagopa/expo-jwt";
 import {
   extractEncryptionJwkFromJwks,
   createAuthorizationResponse as sdkCreateAuthorizationResponse,

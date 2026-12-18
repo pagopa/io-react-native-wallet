@@ -4,7 +4,7 @@ import {
   isSignatureValid,
   JWT,
   thumbprint,
-} from "@io-app/expo-jwt";
+} from "@pagopa/expo-jwt";
 import React, { useState } from "react";
 import { Button, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 
@@ -15,7 +15,7 @@ const KEYTAG = "EXPO_JWT_PLAYGROUND_KEYTAG";
 const DEFAULT_PAYLOAD = JSON.stringify({ iss: "expo-jwt", sub: "playground" });
 
 /**
- * Playground to exercise the `@io-app/expo-jwt` native operations independently of the wallet flows.
+ * Playground to exercise the `@pagopa/expo-jwt` native operations independently of the wallet flows.
  * The signing key is generated in the device keystore, then its public key is used to verify, compute the
  * thumbprint and encrypt.
  */

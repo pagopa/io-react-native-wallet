@@ -1,5 +1,5 @@
-import { thumbprint } from "@io-app/expo-jwt";
 import { hasher } from "@owf/crypto";
+import { thumbprint } from "@pagopa/expo-jwt";
 import { decodeSdJwtSync } from "@sd-jwt/core";
 
 import type { CredentialFormat } from "../credential/issuance";

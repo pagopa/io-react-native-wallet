@@ -1,5 +1,5 @@
-import { thumbprint } from "@io-app/expo-jwt";
-import { JWT } from "@io-app/expo-jwt";
+import { thumbprint } from "@pagopa/expo-jwt";
+import { JWT } from "@pagopa/expo-jwt";
 import { Platform } from "react-native";
 
 import type { IntegrityContext } from "../../utils/integrity";

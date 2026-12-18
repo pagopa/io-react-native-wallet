@@ -1,4 +1,4 @@
-import { JWT } from "@io-app/expo-jwt";
+import { JWT } from "@pagopa/expo-jwt";
 import { v4 as uuidv4 } from "uuid";
 
 import type { StatusAssertionApi } from "../api/status-assertion";

@@ -1,5 +1,5 @@
-import { JWT } from "@io-app/expo-jwt";
 import { hasher } from "@owf/crypto";
+import { JWT } from "@pagopa/expo-jwt";
 import { decodeSdJwtSync, present } from "@sd-jwt/core";
 
 import type { Presentation } from "../credential/presentation";

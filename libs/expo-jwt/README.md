@@ -1,13 +1,13 @@
 # Expo JWT
 
 Expo module to decode, sign, verify and encrypt JSON Web Tokens. Import the
-functions from `@io-app/expo-jwt`. A custom development build is
+functions from `@pagopa/expo-jwt`. A custom development build is
 required; Expo Go does not include this module.
 
 It is the monorepo successor of
 [`@pagopa/io-react-native-jwt`](https://github.com/pagopa/io-react-native-jwt)
 `3.0.0` and keeps its public API. To migrate, replace the import specifier
-`@pagopa/io-react-native-jwt` with `@io-app/expo-jwt`.
+`@pagopa/io-react-native-jwt` with `@pagopa/expo-jwt`.
 
 Signature verification, JWK thumbprints, JWE encryption and the ECDSA signature
 transcoding rely on native libraries:
@@ -29,7 +29,7 @@ Functions which don't need it, such as `decode`, work anyway.
 ### Decode a JWT
 
 ```ts
-import { decode } from "@io-app/expo-jwt";
+import { decode } from "@pagopa/expo-jwt";
 
 const { protectedHeader, payload } = decode("eyJ0eXAiOiJlbnRpdHktc3.....");
 ```
@@ -39,7 +39,7 @@ const { protectedHeader, payload } = decode("eyJ0eXAiOiJlbnRpdHktc3.....");
 Verifies the signature and validates the JWT Claims Set.
 
 ```ts
-import { verify } from "@io-app/expo-jwt";
+import { verify } from "@pagopa/expo-jwt";
 
 const pubJwk = {
   crv: "P-256",
@@ -59,7 +59,7 @@ header. Use `getRemoteJWKSet(url)` to fetch the JWK set from a remote endpoint.
 ### Verify a JWT signature (JWS)
 
 ```ts
-import { isSignatureValid } from "@io-app/expo-jwt";
+import { isSignatureValid } from "@pagopa/expo-jwt";
 
 const isValid = await isSignatureValid(jwt, pubJwk);
 ```
@@ -74,7 +74,7 @@ transcoded to the JOSE format automatically
 RSA keys the signature MUST be base64 encoded.
 
 ```ts
-import { JWT, type JWTSigner } from "@io-app/expo-jwt";
+import { JWT, type JWTSigner } from "@pagopa/expo-jwt";
 
 const signer: JWTSigner = {
   getPublicKey: async () => userDefinedPublicKey(),
@@ -89,7 +89,7 @@ Use `UnsecuredJWT` to encode and decode unsecured (`alg: none`) JWTs.
 ### Encrypt a payload (JWE)
 
 ```ts
-import { EncryptJwe } from "@io-app/expo-jwt";
+import { EncryptJwe } from "@pagopa/expo-jwt";
 
 const jwe = await new EncryptJwe(plaintext, {
   alg: "ECDH-ES",
@@ -103,7 +103,7 @@ Supported `alg` values are `ECDH-ES`, `RSA-OAEP` and `RSA-OAEP-256`; supported
 ### Handle native errors
 
 ```ts
-import { isJwtError, thumbprint } from "@io-app/expo-jwt";
+import { isJwtError, thumbprint } from "@pagopa/expo-jwt";
 
 try {
   await thumbprint(pubJwk);
@@ -118,7 +118,7 @@ try {
 ### JWK thumbprint
 
 ```ts
-import { thumbprint } from "@io-app/expo-jwt";
+import { thumbprint } from "@pagopa/expo-jwt";
 
 const kid = await thumbprint(pubJwk);
 ```

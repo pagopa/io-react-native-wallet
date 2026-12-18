@@ -33,7 +33,7 @@ if (typeof global.structuredClone === "undefined") {
   global.structuredClone = (object) => JSON.parse(JSON.stringify(object));
 }
 
-// The `@io-app/expo-jwt` native module is not available in tests: mock it, transcoding signatures as a pass-through.
+// The `@pagopa/expo-jwt` native module is not available in tests: mock it, transcoding signatures as a pass-through.
 jest.mock("expo", () => ({
   // Not a jest.fn, so that `jest.resetAllMocks` in the tests doesn't reset it.
   requireNativeModule: () => ({

@@ -1,6 +1,6 @@
 import type { IoWalletSdkConfig } from "@pagopa/io-wallet-utils";
 
-import { JWT } from "@io-app/expo-jwt";
+import { JWT } from "@pagopa/expo-jwt";
 import {
   createClientAttestationPopJwt,
   fetchMrtdPopVerify,

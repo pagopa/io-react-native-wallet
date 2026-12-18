@@ -1,4 +1,4 @@
-import { decode } from "@io-app/expo-jwt";
+import { decode } from "@pagopa/expo-jwt";
 import { KEYUTIL, KJUR, RSAKey, X509 } from "jsrsasign";
 
 import type { BaseEntityConfiguration } from "../trust/common/types";

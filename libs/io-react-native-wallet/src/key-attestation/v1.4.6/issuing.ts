@@ -1,4 +1,4 @@
-import { JWT, thumbprint } from "@io-app/expo-jwt";
+import { JWT, thumbprint } from "@pagopa/expo-jwt";
 import { Platform } from "react-native";
 
 import type { KeyAttestationSupportedApi, KeyToAttest } from "../api";

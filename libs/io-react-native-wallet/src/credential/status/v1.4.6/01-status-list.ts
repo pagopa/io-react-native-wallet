@@ -1,8 +1,8 @@
-import { decode as decodeJwt } from "@io-app/expo-jwt";
 import {
   getStatusListFromJWT,
   type StatusListEntry,
 } from "@owf/token-status-list";
+import { decode as decodeJwt } from "@pagopa/expo-jwt";
 import { CBOR } from "@pagopa/io-react-native-iso18013";
 
 import type { StatusListApi } from "../api/status-list";

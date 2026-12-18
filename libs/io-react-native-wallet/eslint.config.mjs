@@ -14,7 +14,7 @@ export default [
               importNames: ["verify"],
               message:
                 "Use `verifyJwt` from `src/utils/jwt.ts`, which applies the default clock tolerance.",
-              name: "@io-app/expo-jwt",
+              name: "@pagopa/expo-jwt",
             },
           ],
         },

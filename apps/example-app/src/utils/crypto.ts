@@ -1,3 +1,4 @@
+import { thumbprint } from "@pagopa/expo-jwt";
 import {
   type CryptoError,
   deleteKey,
@@ -6,7 +7,6 @@ import {
   sign,
 } from "@pagopa/io-react-native-crypto";
 import { ISO18013_7 } from "@pagopa/io-react-native-iso18013";
-import { thumbprint } from "@pagopa/expo-jwt";
 import {
   isLocalKeySigner,
   type LocalKeySigner,
