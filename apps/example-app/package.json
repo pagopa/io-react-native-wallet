@@ -13,7 +13,7 @@
     "@expo/vector-icons": "*",
     "@pagopa/expo-integrity": "workspace:*",
     "@pagopa/expo-jwt": "workspace:*",
-    "@pagopa/io-app-design-system": "10.1.0",
+    "@pagopa/io-app-design-system": "10.2.0",
     "@pagopa/io-react-native-cie": "^1.3.6",
     "@pagopa/io-react-native-cieid": "^0.4.0",
     "@pagopa/io-react-native-crypto": "^1.2.5",

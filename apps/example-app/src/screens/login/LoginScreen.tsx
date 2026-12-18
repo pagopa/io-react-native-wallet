@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import { IOButton, IODimensions, VSpacer } from "@pagopa/io-app-design-system";
+import { IoButton, IoDimensions, VSpacer } from "@pagopa/io-app-design-system";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -19,19 +19,19 @@ export default function LoginScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <IOButton
+      <IoButton
         label="Login with SPID"
         onPress={() => navigation.navigate("IdpSelection")}
         variant="solid"
       />
       <VSpacer />
-      <IOButton
+      <IoButton
         label="Login with CIE + PIN"
         onPress={() => navigation.navigate("CieLogin")}
         variant="solid"
       />
       <VSpacer />
-      <IOButton
+      <IoButton
         label="Skip login"
         onPress={() => dispatch(sessionSkip())}
         variant="outline"
@@ -44,6 +44,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
-    paddingHorizontal: IODimensions.padding.screen.default,
+    paddingHorizontal: IoDimensions.padding.screen.default,
   },
 });

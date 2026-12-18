@@ -2,7 +2,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import {
   H3,
-  IODimensions,
+  IoDimensions,
   useIOColors,
   useIOToast,
   VSpacer,
@@ -64,7 +64,7 @@ export const TrustmarkScreen = () => {
     <View style={styles.container}>
       <FlatList
         contentContainerStyle={{
-          margin: IODimensions.padding.screen.default,
+          margin: IoDimensions.padding.screen.default,
         }}
         data={scenarios}
         keyExtractor={(item, index) => `${item?.title}-${index}`}
@@ -212,6 +212,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexGrow: 2,
     justifyContent: "center",
-    paddingBottom: IODimensions.padding.screen.default,
+    paddingBottom: IoDimensions.padding.screen.default,
   },
 });

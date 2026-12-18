@@ -3,8 +3,8 @@ import type { ItwVersion } from "@pagopa/io-react-native-wallet";
 import {
   BodySmall,
   H1,
-  IOButton,
-  IODimensions,
+  IoButton,
+  IoDimensions,
   ListItemAction,
   RadioButtonLabel,
   RadioGroup,
@@ -151,7 +151,7 @@ const HomeScreen = () => {
           value={debugAddress}
         />
         <VSpacer size={8} />
-        <IOButton
+        <IoButton
           label="Set Logging Server"
           onPress={() => setLoggingServer()}
           variant="solid"
@@ -182,6 +182,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollViewContent: {
-    paddingHorizontal: IODimensions.padding.screen.default,
+    paddingHorizontal: IoDimensions.padding.screen.default,
   },
 });

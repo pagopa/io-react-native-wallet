@@ -1,10 +1,10 @@
-import { IOIcons } from "@pagopa/io-app-design-system";
+import { IoIcons } from "@pagopa/io-app-design-system";
 
 import type { SupportedCredentialsWithoutPid } from "../store/types";
 
 export const iconByCredentialType: Record<
   SupportedCredentialsWithoutPid,
-  IOIcons
+  IoIcons
 > = {
   dc_sd_jwt_education_attendance: "messageLegal",
   dc_sd_jwt_education_degree: "messageLegal",

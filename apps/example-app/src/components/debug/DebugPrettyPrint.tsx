@@ -6,7 +6,7 @@ import {
   BodySmall,
   HStack,
   IconButton,
-  IOText,
+  IoText,
   useIOColors,
 } from "@pagopa/io-app-design-system";
 import React, { useMemo, useState } from "react";
@@ -56,7 +56,7 @@ export const DebugPrettyPrint = ({
         pointerEvents="box-only"
         style={[styles.content, { backgroundColor: colors.surface.secondary }]}
       >
-        <IOText
+        <IoText
           color={colors.text.content.secondary}
           font="FiraCode"
           lineHeight={18}
@@ -68,7 +68,7 @@ export const DebugPrettyPrint = ({
             null,
             2,
           )}
-        </IOText>
+        </IoText>
       </View>
     );
   }, [colors, data, expandable, expanded]);
