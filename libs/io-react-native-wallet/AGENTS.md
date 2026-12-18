@@ -22,10 +22,8 @@ Part of an Nx + pnpm monorepo: this library lives in `libs/io-react-native-walle
 ## Package names
 
 - Published packages use `@pagopa/...` names (for example `@pagopa/io-react-native-wallet` and `@pagopa/expo-integrity`).
-- Workspace code imports publishable libraries through `@io-app-wallet/...` aliases (for example `@io-app-wallet/io-react-native-wallet`).
-- Alias dependencies in `package.json` must point to the published workspace package:
-  - `"@io-app-wallet/io-react-native-wallet": "workspace:@pagopa/io-react-native-wallet@*"`
-  - `"@io-app-wallet/expo-integrity": "workspace:@pagopa/expo-integrity@*"`
-- Do not import published package names, monorepo library paths or package internals from workspace application code. The example app lint configuration enforces this.
+- Workspace code depends on and imports publishable libraries by their published name, through the `workspace:` protocol (for example `"@pagopa/io-react-native-wallet": "workspace:*"`).
+- Do not use pnpm aliases (e.g. `@io-app-wallet/...`) for workspace libraries: Expo autolinking deduplicates native modules by package name, so a module reached both through an alias and its published name (e.g. as a dependency of another library) is linked twice.
+- Do not import monorepo library paths or package internals from workspace application code. The example app lint configuration enforces this.
 - Use `@io-app-wallet/source` as the source custom export condition for workspace resolution.
-- When adding a new library an entry for the eslint to force local imports must be added.
+- When adding a new library an entry must be added to the example app eslint configuration, to forbid imports of its monorepo path and internals.

@@ -1,7 +1,7 @@
 import {
   type CredentialsCatalogue,
   IoWallet,
-} from "@io-app-wallet/io-react-native-wallet";
+} from "@pagopa/io-react-native-wallet";
 
 import { selectEnv, selectItwVersion } from "../store/reducers/environment";
 import { selectCredentialsCatalogue } from "../store/selectors/credentialsCatalogue";

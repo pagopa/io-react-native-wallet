@@ -1,7 +1,4 @@
-import {
-  CredentialIssuance,
-  IoWallet,
-} from "@io-app-wallet/io-react-native-wallet";
+import { CredentialIssuance, IoWallet } from "@pagopa/io-react-native-wallet";
 
 import { selectItwVersion } from "../store/reducers/environment";
 import { selectMrtdFlowParams } from "../store/selectors/mrtd";

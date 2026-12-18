@@ -1,3 +1,4 @@
+import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
 import {
   type CredentialIssuance,
   type CredentialStatus,
@@ -6,8 +7,7 @@ import {
   type RemotePresentation,
   type Signer,
   Trust,
-} from "@io-app-wallet/io-react-native-wallet";
-import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
+} from "@pagopa/io-react-native-wallet";
 import { v4 as uuidv4 } from "uuid";
 
 import type {

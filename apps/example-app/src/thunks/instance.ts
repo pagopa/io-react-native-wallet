@@ -1,4 +1,4 @@
-import { IoWallet } from "@io-app-wallet/io-react-native-wallet";
+import { IoWallet } from "@pagopa/io-react-native-wallet";
 
 import { instanceReset } from "../store/instance";
 import { selectEnv, selectItwVersion } from "../store/reducers/environment";

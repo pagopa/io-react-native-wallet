@@ -1,8 +1,5 @@
-import {
-  CredentialIssuance,
-  IoWallet,
-} from "@io-app-wallet/io-react-native-wallet";
 import { generate } from "@pagopa/io-react-native-crypto";
+import { CredentialIssuance, IoWallet } from "@pagopa/io-react-native-wallet";
 import { v4 as uuidv4 } from "uuid";
 
 import {
