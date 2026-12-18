@@ -26,7 +26,9 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           marker='<!-- pr-task-reference -->'
-          message="No task reference found in the PR description. Add a line such as \`Resolves SIW-1234\` at the end of the description (see https://dx.pagopa.it/docs/github/pull-requests/format)."
+          title="No task reference found in the PR description."
+          hint="Add a line such as \`Resolves SIW-1234\` at the end of the description (see https://dx.pagopa.it/docs/github/pull-requests/format)."
+          message="$title $hint"
 
           # Comments cannot be written on PRs from forks (read-only token): never fail the job because of it.
           comment_id=$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" --paginate \
@@ -41,7 +43,7 @@ jobs:
             echo "::warning title=Missing task reference::$message"
             echo "$message" >> "$GITHUB_STEP_SUMMARY"
             if [ -z "$comment_id" ]; then
-              gh pr comment "$PR_NUMBER" --body "$(printf '%s\n\n:warning: %s' "$marker" "$message")" \
+              gh pr comment "$PR_NUMBER" --body "$(printf '%s\n\n### :warning: %s\n\n%s' "$marker" "$title" "$hint")" \
                 || echo "::notice::Could not comment on the PR."
             fi
           fi
