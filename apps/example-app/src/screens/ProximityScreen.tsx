@@ -232,14 +232,11 @@ const ContentView = ({ credential, env }: ContentViewProps) => {
         console.log("Parsed JSON:", parsedJson);
         const parsedRequest = parseVerifierRequest(parsedJson);
         console.log("Parsed request:", JSON.stringify(parsedRequest));
-        // The Wallet Provider no longer issues the WIA as mdoc, so it can't be presented
-        const { [WELL_KNOWN_CREDENTIALS.wia]: _, ...requestedDocuments } =
-          parsedRequest.request;
-        const isTrusted = Object.values(requestedDocuments).every(
+        const isTrusted = Object.values(parsedRequest.request).every(
           (item) => item.isAuthenticated,
         );
         console.log("RP is trusted:", isTrusted);
-        setRequest(requestedDocuments);
+        setRequest(parsedRequest.request);
         setRpIsTrusted(isTrusted);
         setStatus(PROXIMITY_STATUS.PRESENTING);
       } catch (error) {

@@ -30,7 +30,6 @@ export type VerifierRequest = ISO18013_5.VerifierRequest;
 
 export const WELL_KNOWN_CREDENTIALS = {
   mdl: "org.iso.18013.5.1.mDL",
-  wia: "org.iso.18013.5.1.IT.WalletAttestation",
 } as const;
 
 const PERMISSIONS_TO_CHECK: Permission[] =
