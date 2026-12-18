@@ -19,6 +19,7 @@ import { instanceReducer } from "./reducers/instance";
 import { mrtdReducer } from "./reducers/mrtd";
 import { credentialOfferReducer } from "./reducers/offer";
 import { pidReducer } from "./reducers/pid";
+import { preferencesReducer } from "./reducers/preferences";
 import { presentationReducer } from "./reducers/presentation";
 import { sessionReducer } from "./reducers/session";
 import { trustValidationReducer } from "./reducers/trustValidation";
@@ -43,6 +44,7 @@ export const store = configureStore({
     mrtd: mrtdReducer,
     offer: credentialOfferReducer,
     pid: pidReducer,
+    preferences: preferencesReducer,
     presentation: presentationReducer,
     session: sessionReducer,
     trustValidation: trustValidationReducer,

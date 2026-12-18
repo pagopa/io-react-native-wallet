@@ -1,4 +1,4 @@
-import { IOVisualCostants, VSpacer } from "@pagopa/io-app-design-system";
+import { IoDimensions, VSpacer } from "@pagopa/io-app-design-system";
 import { IoWallet } from "@pagopa/io-react-native-wallet";
 import compact from "lodash/compact";
 import React, { useMemo } from "react";
@@ -140,7 +140,7 @@ export const WalletInstanceScreen = () => {
   return (
     <FlatList
       contentContainerStyle={{
-        margin: IOVisualCostants.appMarginDefault,
+        margin: IoDimensions.padding.screen.default,
       }}
       data={scenarios}
       keyExtractor={(item, index) => `${item.title}-${index}`}
