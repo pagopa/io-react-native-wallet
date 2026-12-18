@@ -1,4 +1,4 @@
-import { IODimensions, VSpacer } from "@pagopa/io-app-design-system";
+import { IoDimensions, VSpacer } from "@pagopa/io-app-design-system";
 import React from "react";
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -241,7 +241,7 @@ export const CredentialScreen = () => {
     <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
       <FlatList
         contentContainerStyle={{
-          margin: IODimensions.padding.screen.default,
+          margin: IoDimensions.padding.screen.default,
         }}
         data={scenarios}
         keyExtractor={(item, index) => `${item.title}-${index}`}

@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import { Body, IOColors } from "@pagopa/io-app-design-system";
+import { Body, IoColors } from "@pagopa/io-app-design-system";
 import { useNavigation } from "@react-navigation/native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
@@ -131,7 +131,7 @@ export const QrScannerScreen = ({ route }: Props) => {
 
 const style = StyleSheet.create({
   camera: {
-    backgroundColor: IOColors.palette.greyscale.black,
+    backgroundColor: IoColors.palette.greyscale.black,
     height: "100%",
     position: "relative",
     width: "100%",

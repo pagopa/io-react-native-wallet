@@ -1,8 +1,4 @@
-import {
-  IODSExperimentalContextProvider,
-  IOThemeContextProvider,
-  ToastProvider,
-} from "@pagopa/io-app-design-system";
+import { IoDsProvider } from "@pagopa/io-app-design-system";
 import { NavigationContainer } from "@react-navigation/native";
 import "react-native-url-polyfill/auto";
 import { StatusBar } from "expo-status-bar";
@@ -24,12 +20,13 @@ import { useAppSelector } from "./store/utils";
 import { applyThemePreference } from "./utils/theme";
 
 /**
- * Applies the theme preference set in the settings. The DS provider, with no
- * explicit theme, resolves the app color scheme on every render: subscribing to
+ * Provides the DS contexts (theme, experimental features, toasts) and applies
+ * the theme preference set in the settings. The DS provider, with no explicit
+ * theme, resolves the app color scheme on every render: subscribing to
  * `useColorScheme` re-renders it whenever the scheme changes, either because of
  * the preference or because the device switches between light and dark mode.
  */
-const AppThemeProvider = ({ children }: PropsWithChildren) => {
+const DesignSystemProvider = ({ children }: PropsWithChildren) => {
   const themePreference = useAppSelector(selectThemePreference);
   useColorScheme();
 
@@ -37,7 +34,7 @@ const AppThemeProvider = ({ children }: PropsWithChildren) => {
     applyThemePreference(themePreference);
   }, [themePreference]);
 
-  return <IOThemeContextProvider>{children}</IOThemeContextProvider>;
+  return <IoDsProvider isExperimentalEnabled={true}>{children}</IoDsProvider>;
 };
 
 const ThemedNavigationContainer = ({ children }: PropsWithChildren) => (
@@ -59,19 +56,15 @@ export default function App() {
           onBeforeLift={onBeforeLift}
           persistor={persistor}
         >
-          <AppThemeProvider>
-            <IODSExperimentalContextProvider isExperimentaEnabled={true}>
-              <SafeAreaProvider>
-                <ToastProvider>
-                  <StatusBar style="auto" />
-                  <DebugDataOverlay />
-                  <ThemedNavigationContainer>
-                    <MainStackNavigator />
-                  </ThemedNavigationContainer>
-                </ToastProvider>
-              </SafeAreaProvider>
-            </IODSExperimentalContextProvider>
-          </AppThemeProvider>
+          <SafeAreaProvider>
+            <DesignSystemProvider>
+              <StatusBar style="auto" />
+              <DebugDataOverlay />
+              <ThemedNavigationContainer>
+                <MainStackNavigator />
+              </ThemedNavigationContainer>
+            </DesignSystemProvider>
+          </SafeAreaProvider>
         </PersistGate>
       </Provider>
     </GestureHandlerRootView>

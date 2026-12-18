@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import {
-  IODimensions,
+  IoDimensions,
   ModuleSummary,
   VSpacer,
 } from "@pagopa/io-app-design-system";
@@ -163,7 +163,7 @@ const HomeScreen = () => {
     <SafeAreaView edges={["bottom"]}>
       <FlatList
         contentContainerStyle={{
-          margin: IODimensions.padding.screen.default,
+          margin: IoDimensions.padding.screen.default,
         }}
         data={sections}
         keyExtractor={(item, index) => `${item.label}-${index}`}

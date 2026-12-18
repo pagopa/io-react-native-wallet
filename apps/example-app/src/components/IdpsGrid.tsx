@@ -1,6 +1,6 @@
 import {
-  IODimensions,
-  IOSpace,
+  IoDimensions,
+  IoSpace,
   ModuleIDP,
   VSpacer,
 } from "@pagopa/io-app-design-system";
@@ -35,11 +35,11 @@ interface Props {
   testID?: string;
 }
 
-const GRID_GUTTER: IOSpace = 8;
+const GRID_GUTTER: IoSpace = 8;
 
 const styles = StyleSheet.create({
   contentContainer: {
-    paddingHorizontal: IODimensions.padding.screen.default,
+    paddingHorizontal: IoDimensions.padding.screen.default,
   },
 });
 

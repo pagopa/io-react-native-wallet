@@ -1,6 +1,6 @@
 import {
   Badge,
-  IOIcons,
+  IoIcons,
   ModuleCredential,
   useIOToast,
 } from "@pagopa/io-app-design-system";
@@ -9,7 +9,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import type { AsyncStatus } from "../store/types";
 
 export type TestScenarioProp = {
-  icon: IOIcons;
+  icon: IoIcons;
   isPresent?: boolean;
   onPress: () => void;
   successMessage?: string;

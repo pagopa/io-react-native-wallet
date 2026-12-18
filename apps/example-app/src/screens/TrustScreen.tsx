@@ -2,7 +2,7 @@ import {
   BodySmall,
   H3,
   H6,
-  IODimensions,
+  IoDimensions,
   useIOColors,
   VSpacer,
 } from "@pagopa/io-app-design-system";
@@ -236,7 +236,7 @@ export const TrustScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: IODimensions.padding.screen.default,
+    padding: IoDimensions.padding.screen.default,
   },
   tokenItem: {
     borderRadius: 4,
