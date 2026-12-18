@@ -90,7 +90,7 @@ const acceptAllFields = <T extends NestedBooleanMap>(input: T): T =>
 
 /**
  * This function generates the accepted fields for the VerifierRequest and sets each requested field to true.
- * It removes the `isAuthenticated` field and sets all other fields to true simulating the full acceptance of the request.
+ * It removes the `isAuthenticated` and `certificateData` fields and sets all other fields to true simulating the full acceptance of the request.
  *
  * @param request - The request object containing the requested fields
  * @returns A new object representing the accepted fields, with each requested field set to true
@@ -99,7 +99,10 @@ export const generateAcceptedFields = (
   request: VerifierRequest["request"],
 ): AcceptedFields =>
   Object.entries(request).reduce(
-    (acc, [docType, { isAuthenticated: _, ...namespaces }]) => ({
+    (
+      acc,
+      [docType, { certificateData: _cd, isAuthenticated: _ia, ...namespaces }],
+    ) => ({
       ...acc,
       [docType]: acceptAllFields(namespaces),
     }),

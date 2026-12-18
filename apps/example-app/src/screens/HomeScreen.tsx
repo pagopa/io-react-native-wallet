@@ -11,10 +11,7 @@ import { Alert, FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useDebugInfo } from "../hooks/useDebugInfo";
-import {
-  selectKeyAttestation,
-  selectWalletInstanceAttestationAsMdoc,
-} from "../store/reducers/attestation";
+import { selectKeyAttestation } from "../store/reducers/attestation";
 import {
   selectCredential,
   selectCredentials,
@@ -33,9 +30,6 @@ type ModuleSummaryProps = ComponentProps<typeof ModuleSummary>;
 const HomeScreen = () => {
   const navigation = useNavigation();
   const hasIntegrityKeyTag = useAppSelector(selectHasInstanceKeyTag);
-  const walletAttestationMdoc = useAppSelector(
-    selectWalletInstanceAttestationAsMdoc,
-  );
   const pid = useAppSelector(selectPid);
   const ka = useAppSelector(selectKeyAttestation);
   const session = useAppSelector(selectIoAuthToken);
@@ -91,9 +85,9 @@ const HomeScreen = () => {
         icon: "chevronRight",
         label: "Proximity",
         onPress: () =>
-          walletAttestationMdoc && mDL
+          mDL
             ? navigation.navigate("Proximity")
-            : Alert.alert("Register a wallet instance and obtain an mDL first"),
+            : Alert.alert("Obtain an mDL first"),
       },
       {
         description: "Verify the trust of an entity",
@@ -148,15 +142,7 @@ const HomeScreen = () => {
         onPress: () => navigation.navigate("Libraries"),
       },
     ],
-    [
-      hasIntegrityKeyTag,
-      navigation,
-      pid,
-      ka,
-      hasSomeCredential,
-      walletAttestationMdoc,
-      mDL,
-    ],
+    [hasIntegrityKeyTag, navigation, pid, ka, hasSomeCredential, mDL],
   );
 
   return (
