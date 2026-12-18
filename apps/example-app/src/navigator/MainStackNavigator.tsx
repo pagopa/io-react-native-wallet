@@ -1,7 +1,7 @@
 import { IconButton, IOThemeLight } from "@pagopa/io-app-design-system";
 import { DefaultTheme, type Theme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import React, { useCallback, useEffect } from "react";
+import { useCallback, useEffect } from "react";
 
 import type { SupportedCredentialsWithoutPid } from "../store/types";
 
@@ -14,6 +14,7 @@ import { CredentialsCatalogueScreen } from "../screens/CredentialsCatalogue";
 import { CredentialScreen } from "../screens/CredentialScreen";
 import { CredentialStatusScreen } from "../screens/CredentialStatusScreen";
 import HomeScreen from "../screens/HomeScreen";
+import { Iso18013Screen } from "../screens/Iso18013Screen";
 import { IntegrityScreen } from "../screens/libraries/IntegrityScreen";
 import { LibrariesScreen } from "../screens/libraries/LibrariesScreen";
 import { CieLoginScreen } from "../screens/login/CieLoginScreen";
@@ -64,6 +65,7 @@ export type MainStackNavParamList = {
   IdpLogin: { idp: string };
   IdpSelection: undefined;
   Integrity: undefined;
+  Iso18013: undefined;
   Libraries: undefined;
   Login: undefined;
   Pid: undefined;
@@ -135,6 +137,11 @@ export const MainStackNavigator = () => {
             component={HomeScreen}
             name="Home"
             options={{ title: "ITW Test" }}
+          />
+          <Stack.Screen
+            component={Iso18013Screen}
+            name="Iso18013"
+            options={{ title: "Expo ISO 18013" }}
           />
           <Stack.Screen
             component={LibrariesScreen}

@@ -18,6 +18,12 @@ export const LibrariesScreen = () => {
   const libraries: ModuleSummaryProps[] = useMemo(
     () => [
       {
+        description: "Test ISO 18013, CBOR and COSE",
+        icon: "chevronRight",
+        label: "Expo ISO 18013",
+        onPress: () => navigation.navigate("Iso18013"),
+      },
+      {
         description: "Test device integrity and attestation",
         icon: "chevronRight",
         label: "Expo Integrity",
