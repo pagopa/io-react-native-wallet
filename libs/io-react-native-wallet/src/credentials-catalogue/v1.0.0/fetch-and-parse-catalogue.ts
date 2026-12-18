@@ -1,4 +1,4 @@
-import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/expo-jwt";
 
 import { getTrustAnchorEntityConfiguration } from "../../trust/v1.0.0/entities";
 import { IoWalletError } from "../../utils/errors";

@@ -1,4 +1,4 @@
-import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/expo-jwt";
 
 import type { StatusListApi } from "../api/status-list";
 

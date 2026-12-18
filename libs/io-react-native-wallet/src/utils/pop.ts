@@ -1,4 +1,4 @@
-import { JWT } from "@pagopa/io-react-native-jwt";
+import { JWT } from "@pagopa/expo-jwt";
 import * as z from "zod";
 
 import { type Signer } from "./crypto";

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import { decode as decodeJwt } from "@pagopa/io-react-native-jwt";
+import { decode as decodeJwt } from "@pagopa/expo-jwt";
 
 import {
   type FetchOptions,

@@ -1,8 +1,8 @@
+import { decode } from "@pagopa/expo-jwt";
 import {
   verifyCertificateChain,
   type X509CertificateOptions,
 } from "@pagopa/io-react-native-crypto";
-import { decode } from "@pagopa/io-react-native-jwt";
 
 import type { RemotePresentationApi } from "../api";
 

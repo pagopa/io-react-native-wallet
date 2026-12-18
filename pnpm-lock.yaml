@@ -168,6 +168,9 @@ importers:
       '@pagopa/expo-integrity':
         specifier: workspace:*
         version: link:../../libs/expo-integrity
+      '@pagopa/expo-jwt':
+        specifier: workspace:*
+        version: link:../../libs/expo-jwt
       '@pagopa/io-app-design-system':
         specifier: 8.1.0
         version: 8.1.0(5a0edb02e6d7f706dfdb3867b99816eb)
@@ -183,9 +186,6 @@ importers:
       '@pagopa/io-react-native-iso18013':
         specifier: ^0.9.0
         version: 0.9.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
-      '@pagopa/io-react-native-jwt':
-        specifier: ^3.0.0
-        version: 3.0.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
       '@pagopa/io-react-native-login-utils':
         specifier: ^1.2.0
         version: 1.2.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
@@ -375,6 +375,25 @@ importers:
         specifier: ^0.43.0
         version: 0.43.0(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
 
+  libs/expo-jwt:
+    dependencies:
+      expo:
+        specifier: '>=55.0.0'
+        version: 57.0.31(2e2955e4dc476aeeb9f88eb62002c9c8)
+      js-base64:
+        specifier: ^3.9.4
+        version: 3.9.4
+      react-native:
+        specifier: '>=0.83.0'
+        version: 0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1)
+      zod:
+        specifier: 4.3.6
+        version: 4.3.6
+    devDependencies:
+      react-native-builder-bob:
+        specifier: ^0.43.0
+        version: 0.43.0(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
+
   libs/io-react-native-wallet:
     dependencies:
       '@owf/crypto':
@@ -441,12 +460,12 @@ importers:
         specifier: 4.3.6
         version: 4.3.6
     devDependencies:
+      '@pagopa/expo-jwt':
+        specifier: workspace:*
+        version: link:../expo-jwt
       '@pagopa/io-react-native-iso18013':
         specifier: ^0.9.0
         version: 0.9.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
-      '@pagopa/io-react-native-jwt':
-        specifier: ^3.0.0
-        version: 3.0.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
       '@types/jsrsasign':
         specifier: ^10.5.15
         version: 10.5.15
@@ -2335,12 +2354,6 @@ packages:
 
   '@pagopa/io-react-native-iso18013@0.9.0':
     resolution: {integrity: sha512-6MwkNDPSeQDx5hKpHJ3r5OhN3GpYxOzzuJnxMYn2Diw4NYzYM5DMPeJTAGAgKS4aE0nS1aHMBAcyhIBAGHUv3g==}
-    peerDependencies:
-      react: '*'
-      react-native: '*'
-
-  '@pagopa/io-react-native-jwt@3.0.0':
-    resolution: {integrity: sha512-U5IBkGE/y49aEh/CeYEzwhyi7AI/8jzMeFx/0a7/STJa7X/0Nj5kOYxVNh6ccnmxl5VpAvoa3aiRKK+zgAqQDQ==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -4824,6 +4837,7 @@ packages:
 
   fontfaceobserver@2.3.0:
     resolution: {integrity: sha512-6FPvD/IVyT4ZlNe7Wcn5Fb/4ChigpucKYSvD6a+0iMoLn2inpo711eyIcKjmDtE5XNcgAkSH9uN/nfAeZzHEfg==}
+    deprecated: No longer maintained. All modern browsers support the CSS Font Loading API (document.fonts and FontFace); use that instead.
 
   for-each@0.3.5:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
@@ -12594,13 +12608,6 @@ snapshots:
 
   '@pagopa/io-react-native-iso18013@0.9.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)':
     dependencies:
-      react: 19.2.3
-      react-native: 0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1)
-      zod: 4.3.6
-
-  '@pagopa/io-react-native-jwt@3.0.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)':
-    dependencies:
-      js-base64: 3.9.4
       react: 19.2.3
       react-native: 0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1)
       zod: 4.3.6

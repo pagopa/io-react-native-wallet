@@ -1,5 +1,5 @@
+import { decode } from "@pagopa/expo-jwt";
 import { verifyCertificateChain } from "@pagopa/io-react-native-crypto";
-import { decode } from "@pagopa/io-react-native-jwt";
 
 import { verifyAuthRequestCertificateChain as verifyOptional } from "../04-verify-certificate-chain";
 
@@ -11,7 +11,7 @@ import {
   X509ValidationError,
 } from "../../../../trust/common/errors";
 
-jest.mock("@pagopa/io-react-native-jwt", () => ({
+jest.mock("@pagopa/expo-jwt", () => ({
   decode: jest.fn(),
 }));
 
