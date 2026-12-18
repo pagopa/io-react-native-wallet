@@ -26,7 +26,7 @@ Follow the [PagoPA DX pull request format](https://dx.pagopa.it/docs/github/pull
 - Title: `<type>: <summary>` (Conventional Commits type, e.g. `feat`, `fix`, `chore`, `refactor`), within 72 characters, without Jira task IDs (no `[SIW-1234]`).
 - Description: explain what changed, why, and how it was tested, as if the reader has no context. No images or links: the description becomes the merge commit message, so add them as a PR comment.
 - References go at the end, each on its own line, after a blank line: `Depends on #<PR-number>` (if any) first, then `Resolves <JIRA-ID>` (e.g. `Resolves SIW-1234`, no `#` prefix). Link a single task per PR.
-- The `PR Task Reference` workflow warns (without blocking the merge) when the description has no task reference.
+- The `PR Task Reference` workflow comments on the PR (without blocking the merge) when the description has no task reference, and removes the comment once a reference is added.
 
 ## Package names
 
