@@ -1,4 +1,4 @@
-import { type ItwVersion } from "@io-app-it-wallet/io-react-native-wallet";
+import { type ItwVersion } from "@io-app-wallet/io-react-native-wallet";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { type PersistConfig, persistReducer } from "redux-persist";

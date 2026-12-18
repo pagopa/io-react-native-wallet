@@ -1,7 +1,7 @@
 import {
   IoWallet,
   type WalletInstanceAttestation as Wia,
-} from "@io-app-it-wallet/io-react-native-wallet";
+} from "@io-app-wallet/io-react-native-wallet";
 import { createSelector, createSlice } from "@reduxjs/toolkit";
 import { type PersistConfig, persistReducer } from "redux-persist";
 

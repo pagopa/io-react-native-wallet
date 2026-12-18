@@ -1,4 +1,4 @@
-import type { CredentialIssuance } from "@io-app-it-wallet/io-react-native-wallet";
+import type { CredentialIssuance } from "@io-app-wallet/io-react-native-wallet";
 import type { SerializedError } from "@reduxjs/toolkit";
 
 import type { store } from "./store";
