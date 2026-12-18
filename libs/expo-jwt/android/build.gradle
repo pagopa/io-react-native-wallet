@@ -16,5 +16,5 @@ android {
 
 dependencies {
   implementation 'com.nimbusds:nimbus-jose-jwt:9.30.2'
-  implementation 'org.bouncycastle:bcprov-jdk18on:1.77'
+  implementation 'org.bouncycastle:bcprov-jdk18on:1.79'
 }
