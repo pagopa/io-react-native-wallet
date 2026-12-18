@@ -11,6 +11,9 @@
     },
     {
       "path": "./libs/expo-integrity"
+    },
+    {
+      "path": "./libs/expo-jwt"
     }
   ]
 }

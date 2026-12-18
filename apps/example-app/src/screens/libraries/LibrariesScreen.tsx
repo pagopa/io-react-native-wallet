@@ -23,6 +23,12 @@ export const LibrariesScreen = () => {
         label: "Expo Integrity",
         onPress: () => navigation.navigate("Integrity"),
       },
+      {
+        description: "Test JWT signing, verification and encryption",
+        icon: "chevronRight",
+        label: "Expo JWT",
+        onPress: () => navigation.navigate("Jwt"),
+      },
     ],
     [navigation],
   );

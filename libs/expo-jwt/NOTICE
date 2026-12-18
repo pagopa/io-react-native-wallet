@@ -1,0 +1,11 @@
+This software uses the library nimbus-jose-jwt,
+written by Connect2id Ltd. Copyright 2023.
+Licensed under the Apache License, Version 2.0.
+
+This software uses the library JOSESwift,
+written by Airside Mobile, Inc. an Onfido company.
+Copyright 2023. Licensed under the Apache License, Version 2.0.
+
+ios/ASN1DERParsing.swift is derived from JOSESwift,
+Copyright 2019 Airside Mobile Inc. Licensed under the Apache License,
+Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).

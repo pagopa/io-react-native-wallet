@@ -1,8 +1,8 @@
 import { prepareRemotePresentations } from "../07-send-authorization-response";
 import { createMockSigner } from "../../../../utils/__fixtures__/signer";
 
-jest.mock("@pagopa/io-react-native-jwt", () => ({
-  ...jest.requireActual("@pagopa/io-react-native-jwt"),
+jest.mock("@pagopa/expo-jwt", () => ({
+  ...jest.requireActual("@pagopa/expo-jwt"),
   thumbprint: jest.fn(async () => "thumbprint"),
 }));
 jest.mock("@pagopa/io-wallet-oid4vp", () => ({

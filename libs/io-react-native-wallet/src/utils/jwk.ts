@@ -1,4 +1,4 @@
-import { decode, thumbprint } from "@pagopa/io-react-native-jwt";
+import { decode, thumbprint } from "@pagopa/expo-jwt";
 import { z } from "zod";
 
 import { base64ToBase64Url } from "./base64";
