@@ -4,11 +4,6 @@ Expo module to decode, sign, verify and encrypt JSON Web Tokens. Import the
 functions from `@pagopa/expo-jwt`. A custom development build is
 required; Expo Go does not include this module.
 
-It is the monorepo successor of
-[`@pagopa/io-react-native-jwt`](https://github.com/pagopa/io-react-native-jwt)
-`3.0.0` and keeps its public API. To migrate, replace the import specifier
-`@pagopa/io-react-native-jwt` with `@pagopa/expo-jwt`.
-
 Signature verification, JWK thumbprints, JWE encryption and the ECDSA signature
 transcoding rely on native libraries:
 

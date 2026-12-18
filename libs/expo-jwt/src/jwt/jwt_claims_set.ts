@@ -1,4 +1,4 @@
-/* eslint-disable complexity -- claims validation ported as is from io-react-native-jwt */
+/* eslint-disable complexity -- claims validation checks every registered claim */
 /*
  * This code comes from https://github.com/panva/jose
  */

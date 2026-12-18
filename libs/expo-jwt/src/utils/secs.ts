@@ -1,4 +1,4 @@
-/* eslint-disable complexity -- exhaustive unit matching ported as is from io-react-native-jwt */
+/* eslint-disable complexity -- exhaustive unit matching */
 const minute = 60;
 const hour = minute * 60;
 const day = hour * 24;

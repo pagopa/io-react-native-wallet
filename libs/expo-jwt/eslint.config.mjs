@@ -3,7 +3,7 @@ import baseConfig from "../../eslint.config.mjs";
 export default [
   ...baseConfig,
   {
-    // Sources are ported from io-react-native-jwt: keep their original ordering,
+    // Keep the original ordering of the sources,
     // as object key order affects the serialized JWTs.
     files: ["**/*.ts"],
     rules: Object.fromEntries(
