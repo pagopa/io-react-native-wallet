@@ -1,10 +1,10 @@
-import { getAttestation } from "@io-app-wallet/expo-integrity";
+import { getAttestation } from "@pagopa/expo-integrity";
+import { generate } from "@pagopa/io-react-native-crypto";
 import {
   IoWallet,
   type KeyAttestation as Ka,
   type WalletInstanceAttestation as Wia,
-} from "@io-app-wallet/io-react-native-wallet";
-import { generate } from "@pagopa/io-react-native-crypto";
+} from "@pagopa/io-react-native-wallet";
 import { Platform } from "react-native";
 
 import { selectEnv, selectItwVersion } from "../store/reducers/environment";

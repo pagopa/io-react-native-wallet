@@ -1,4 +1,4 @@
-import { Logging } from "@io-app-wallet/io-react-native-wallet";
+import { Logging } from "@pagopa/io-react-native-wallet";
 import {
   consoleTransport,
   logger,

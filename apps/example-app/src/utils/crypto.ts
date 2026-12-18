@@ -1,10 +1,4 @@
 import {
-  isLocalKeySigner,
-  type LocalKeySigner,
-  type RemotePresentation,
-  type Signer,
-} from "@io-app-wallet/io-react-native-wallet";
-import {
   type CryptoError,
   deleteKey,
   generate,
@@ -13,6 +7,12 @@ import {
 } from "@pagopa/io-react-native-crypto";
 import { ISO18013_7 } from "@pagopa/io-react-native-iso18013";
 import { thumbprint } from "@pagopa/io-react-native-jwt";
+import {
+  isLocalKeySigner,
+  type LocalKeySigner,
+  type RemotePresentation,
+  type Signer,
+} from "@pagopa/io-react-native-wallet";
 import { v4 as uuidv4 } from "uuid";
 
 /**
