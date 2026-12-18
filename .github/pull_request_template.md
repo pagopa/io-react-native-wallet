@@ -1,7 +1,6 @@
-<!--- Please always add a PR description as if nobody knows anything about the context these changes come from. -->
-<!--- Even if we are all from our internal team, we may not be on the same page. -->
-<!--- Write this PR as you were contributing to a public OSS project, where nobody knows you and you have to earn their trust. -->
-<!--- This will improve our projects in the long run! Thanks. -->
+<!--- Title: concise summary within 72 characters, without Jira task IDs (e.g. `feat: Add credential offer support`). -->
+<!--- Write the description as if nobody knows the context these changes come from. -->
+<!--- Do not include images or links: the description becomes the merge commit message. Add them as a PR comment instead. -->
 
 #### List of Changes
 
@@ -13,18 +12,8 @@
 
 #### How Has This Been Tested?
 
-<!--- Please describe in detail how you tested your changes. -->
-<!--- Include details of your testing environment, tests ran to see how -->
-<!--- your change affects other areas of the code, etc. -->
+<!--- Describe how you tested your changes and which commands you ran. -->
 
-#### Screenshots (if appropriate):
+<!--- Keep references at the end, each on its own line. Add `Depends on #<PR-number>` before the task reference if needed. -->
 
-<!--- Attach screenshots in case changes impact UI. -->
-
-#### Checklist:
-
-<!--- Go over all the following points, and put an `x` in all the boxes that apply. -->
-<!--- If you're unsure about any of these, don't hesitate to ask. We're here to help! -->
-
-- [ ] My change requires a change to the documentation.
-- [ ] I have updated the documentation accordingly.
+Resolves JIRA-ID

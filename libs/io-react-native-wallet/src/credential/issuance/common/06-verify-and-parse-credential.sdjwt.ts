@@ -168,7 +168,7 @@ type SdJwtInstanceVerifier = Verifier<VerifierOptions & { issuerKeys: JWK[] }>;
 
 /**
  * JWT verifier implementing the interface expected by the SD-JWT library.
- * Verification is delegated to `io-react-native-jwt` to leverage its support for multiple algorithms.
+ * Verification is delegated to `@pagopa/expo-jwt` to leverage its support for multiple algorithms.
  * @returns Boolean indicating whether the verification succeeded or not
  */
 const sdJwtInstanceVerifier: SdJwtInstanceVerifier = async (

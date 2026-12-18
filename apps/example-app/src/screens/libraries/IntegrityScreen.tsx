@@ -7,7 +7,7 @@ import {
   isPlayServicesAvailable,
   prepareIntegrityToken,
   requestIntegrityToken,
-} from "@io-app-wallet/expo-integrity";
+} from "@pagopa/expo-integrity";
 import { Body, useIOColors } from "@pagopa/io-app-design-system";
 import { useState } from "react";
 import {

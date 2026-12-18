@@ -1,4 +1,4 @@
-import { CredentialIssuance } from "@io-app-wallet/io-react-native-wallet";
+import { CredentialIssuance } from "@pagopa/io-react-native-wallet";
 import { Linking } from "react-native";
 
 import { createAbortPromiseFromSignal, isDefined, until } from "./misc";
