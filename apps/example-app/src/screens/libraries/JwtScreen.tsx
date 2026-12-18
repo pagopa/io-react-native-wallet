@@ -1,6 +1,7 @@
 import {
   decode,
   EncryptJwe,
+  isJwtError,
   isSignatureValid,
   JWT,
   thumbprint,
@@ -35,9 +36,11 @@ export function JwtScreen() {
       );
     } catch (error: unknown) {
       setOutput(
-        error instanceof Error
-          ? `${error.name}: ${error.message}`
-          : JSON.stringify(error, null, 2),
+        isJwtError(error)
+          ? `${error.code}: ${error.message}`
+          : error instanceof Error
+            ? `${error.name}: ${error.message}`
+            : JSON.stringify(error, null, 2),
       );
     } finally {
       setBusy(false);
