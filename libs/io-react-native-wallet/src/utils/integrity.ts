@@ -2,7 +2,7 @@
  * Type returned by the getHardwareSignatureWithAuthData function of {@link IntegrityContext}.
  * It contains the signature and the authenticator data.
  * authenticatorData: the iOS assertion or the Android Play Integrity token. On Android it can be missing
- * when Google Play Services is not available, e.g. on devices running GrapheneOS.
+ * when Google Play Services is not available, e.g. on devices running GrapheneOS or iodéOS.
  * hardwareKeyAttestation: ANDROID ONLY, a fresh key attestation generated with the SHA-256 hex digest of the
  * client data as challenge. The Wallet Provider verifies it as fallback when the Play Integrity token is missing
  * or not valid, following the GrapheneOS attestation compatibility guide.

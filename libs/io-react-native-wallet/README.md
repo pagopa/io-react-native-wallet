@@ -157,7 +157,7 @@ export interface HardwareSignatureWithAuthData {
 }
 ```
 
-On Android both proofs should be provided when available: the Wallet Provider verifies the Play Integrity token and, as fallback when it is missing or not valid, the fresh key attestation (`hardware_key_attestation` claim). This allows devices running [GrapheneOS](https://grapheneos.org/articles/attestation-compatibility-guide) with a locked bootloader, for which the Play Integrity verdict is not available, to be verified.
+On Android both proofs should be provided when available: the Wallet Provider verifies the Play Integrity token and, as fallback when it is missing or not valid, the fresh key attestation (`hardware_key_attestation` claim). This allows devices running GrapheneOS or iodéOS with a locked bootloader, for which the Play Integrity verdict is not available, to be verified, as described by the [GrapheneOS attestation compatibility guide](https://grapheneos.org/articles/attestation-compatibility-guide). The fresh key attestation is generated with `getAttestationAssertion` of `@pagopa/expo-integrity`, signed by the app attest key generated at registration with `getAttestation(nonce, keyAlias, { useAttestKey: true })`.
 
 The suggested library to manage integrity is [@pagopa/expo-integrity](../expo-integrity/README.md).
 

@@ -13,6 +13,15 @@ and set the Google Cloud project number in the environment
 the screen uses the one for the selected environment. On iOS, provision the app with App
 Attest enabled; the example uses the development entitlement. Results must be
 verified on a backend; this screen does not perform verification.
+On Android the screen can also read the hardware attestation capabilities,
+generate an attestation with an app attest key and a fresh key attestation.
+
+On Android the wallet instance is registered with a hardware key attested by
+an app attest key, when supported, and each Wallet Provider request carries
+both the Play Integrity token and a fresh hardware key attestation signed by
+that attest key. The Wallet Provider verifies the attestation when the token is
+missing or not valid, so that devices running GrapheneOS or iodéOS without
+Google Play Services can also be used.
 
 Select **Libraries**, then **Expo JWT**, from the wallet home screen to exercise
 the `@pagopa/expo-jwt` native operations: sign a JWT with a new
