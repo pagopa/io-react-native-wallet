@@ -2,6 +2,8 @@ import {
   generateHardwareKey,
   generateHardwareSignatureWithAssertion,
   getAttestation,
+  getAttestationAssertion,
+  getHardwareAttestationCapabilities,
   isAttestationServiceAvailable,
   isIntegrityError,
   isPlayServicesAvailable,
@@ -75,6 +77,11 @@ export function IntegrityScreen() {
         <>
           <Button
             disabled={busy}
+            onPress={() => void run(() => getHardwareAttestationCapabilities())}
+            title="Check hardware attestation capabilities"
+          />
+          <Button
+            disabled={busy}
             onPress={() =>
               void run(() => prepareIntegrityToken(GOOGLE_CLOUD_PROJECT_NUMBER))
             }
@@ -135,6 +142,28 @@ export function IntegrityScreen() {
         onPress={() => void run(() => getAttestation(challenge, keyTag))}
         title="Get attestation"
       />
+      {Platform.OS === "android" && (
+        <>
+          <Button
+            disabled={busy || !challenge || !keyTag}
+            onPress={() =>
+              void run(() =>
+                getAttestation(challenge, keyTag, { useAttestKey: true }),
+              )
+            }
+            title="Get attestation with attest key"
+          />
+          <Button
+            disabled={busy || !challenge}
+            onPress={() =>
+              void run(() =>
+                getAttestationAssertion(challenge, keyTag || undefined),
+              )
+            }
+            title="Get fresh attestation (assertion)"
+          />
+        </>
+      )}
       {Platform.OS === "ios" && (
         <>
           <TextInput
