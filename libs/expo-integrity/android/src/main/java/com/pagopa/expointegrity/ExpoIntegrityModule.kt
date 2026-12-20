@@ -1,5 +1,7 @@
 package com.pagopa.expointegrity
 
+import android.annotation.SuppressLint
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
@@ -7,6 +9,7 @@ import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
+import androidx.annotation.RequiresApi
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.play.core.integrity.IntegrityManagerFactory
@@ -56,14 +59,39 @@ class ExpoIntegrityModule : Module() {
         if (context == null) {
           promise.reject(ReactContextUnavailableException("UNSUPPORTED_DEVICE"))
         } else {
-          val status = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context)
+          promise.resolve(isPlayServicesAvailable(context))
+        }
+      }
+
+      /**
+       * Resolves the promise with the hardware attestation capabilities of the device:
+       * - sdkInt: the API level of the running OS;
+       * - firstApiLevel: the API level the device has been launched with, see [getFirstApiLevel];
+       * - isHardwareAttestationSupported: true if the device has been launched with Android 8.0 (API 26)
+       *   or later, when hardware key attestation became mandatory, see [isHardwareAttestationSupported];
+       * - hasStrongBox: true if the device has a StrongBox keystore;
+       * - hasAttestKey: true if the device supports app attest keys (Android 12, API 31, or later);
+       * - isPlayServicesAvailable: the same result of isPlayServicesAvailable.
+       * It is not a security check: it lets the app choose which integrity proofs it can produce. Only an
+       * attestation pinned to an app attest key can replace Play Integrity, thus a device without Google
+       * Play Services needs both isHardwareAttestationSupported and hasAttestKey.
+       * The promise is rejected with UNSUPPORTED_DEVICE when the React context is unavailable.
+       */
+      AsyncFunction("getHardwareAttestationCapabilities") { promise: Promise ->
+        val context = appContext.reactContext
+        if (context == null) {
+          promise.reject(ReactContextUnavailableException("UNSUPPORTED_DEVICE"))
+        } else {
+          val firstApiLevel = getFirstApiLevel()
           promise.resolve(
-            status in
-              listOf(
-                ConnectionResult.SUCCESS,
-                ConnectionResult.SERVICE_UPDATING,
-                ConnectionResult.SERVICE_VERSION_UPDATE_REQUIRED,
-              ),
+            mapOf(
+              "sdkInt" to Build.VERSION.SDK_INT,
+              "firstApiLevel" to firstApiLevel,
+              "isHardwareAttestationSupported" to isHardwareAttestationSupported(firstApiLevel),
+              "hasStrongBox" to hasStrongBox(context),
+              "hasAttestKey" to hasAttestKey(context),
+              "isPlayServicesAvailable" to isPlayServicesAvailable(context),
+            ),
           )
         }
       }
@@ -159,11 +187,17 @@ class ExpoIntegrityModule : Module() {
        * - The generated key pair is not hardware backed (KEY_IS_NOT_HARDWARE_BACKED);
        * - The challenge exceeds the size of 128 bytes or the key attestation generation fails
        *   (REQUEST_ATTESTATION_FAILED).
+       * When useAttestKey is true and the device supports app attest keys (Android 12, API 31, or later),
+       * the key pair is attested by an app attest key generated along with it, see
+       * [generateKeyWithAttestKey]. The chain then starts with the certificate of the key pair, followed by
+       * the chain of the attest key. If the attest key can't be generated, the key pair is generated without
+       * it: the backend can't pin the device, thus it keeps requiring Play Integrity for the assertions.
+       * useAttestKey is optional and false by default.
        * The key generation blocks, so it runs in the background coroutine scope of the app context
        * (Dispatchers.IO) instead of the queue shared by the async functions of all the Expo modules.
        * The scope is tied to the app lifecycle, as it is cancelled when the app context is destroyed.
        */
-      AsyncFunction("getAttestation") { challenge: String, keyAlias: String, promise: Promise ->
+      AsyncFunction("getAttestation") { challenge: String, keyAlias: String, useAttestKey: Boolean?, promise: Promise ->
         val context = appContext.reactContext
         if (context == null) {
           promise.reject(ReactContextUnavailableException("REQUEST_ATTESTATION_FAILED"))
@@ -185,26 +219,18 @@ class ExpoIntegrityModule : Module() {
                 promise.reject(KeyAlreadyExistsException(keyAlias))
                 return@launch
               }
-              val strongBox =
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-                  context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
-              val keyPair =
-                generateKeyWithFallback(
-                  keyAlias,
-                  challenge.toByteArray(),
-                  strongBox,
-                  keyStore,
-                )
+              val strongBox = hasStrongBox(context)
+              val (keyPair, attestKeyAlias) =
+                if (useAttestKey == true && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && hasAttestKey(context)) {
+                  generateKeyWithAttestKeyOrWithout(keyAlias, challenge.toByteArray(), strongBox, keyStore)
+                } else {
+                  generateKeyWithFallback(keyAlias, challenge.toByteArray(), strongBox, keyStore) to null
+                }
               if (!isHardwareBacked(keyPair.private)) {
                 promise.reject(KeyIsNotHardwareBackedException())
                 return@launch
               }
-              val chain = keyStore.getCertificateChain(keyAlias)
-              val certificates =
-                chain.joinToString(",") {
-                  Base64.encodeToString(it.encoded, Base64.DEFAULT)
-                }
-              promise.resolve(Base64.encodeToString(certificates.toByteArray(), Base64.DEFAULT))
+              promise.resolve(encodeCertificateChain(getAttestationChain(keyStore, keyAlias, attestKeyAlias)))
             } catch (e: Exception) {
               promise.reject(RequestAttestationFailedException(e))
             }
@@ -223,10 +249,13 @@ class ExpoIntegrityModule : Module() {
    * remotely provisioned attestation key of the chain, which the backend rightly rejects. As the
    * keystore keeps assigning the same attestation key to the app until it expires, retrying with
    * StrongBox would return the same invalid chain, while TEE uses its own attestation keys.
+   * When the key pair is attested by an existing attest key, the StrongBox generation also fails if the
+   * attest key is in the TEE, as both keys must have the same security level: the TEE is then used.
    * @param alias the key alias to generate.
    * @param challenge the challenge included in the attestation of the key pair.
    * @param strongBox indicates whether or not the device has StrongBox.
    * @param keyStore the keystore which stores the key pair.
+   * @param attestKeyAlias the alias of an existing attest key which attests the key pair, if any.
    * @returns the generated key pair.
    */
   private fun generateKeyWithFallback(
@@ -234,24 +263,139 @@ class ExpoIntegrityModule : Module() {
     challenge: ByteArray,
     strongBox: Boolean,
     keyStore: KeyStore,
+    attestKeyAlias: String? = null,
   ): KeyPair {
     if (!strongBox) {
-      return generateKey(alias, challenge, false)
+      return generateKey(alias, challenge, false, attestKeyAlias)
     }
 
     try {
-      val keyPair = generateKey(alias, challenge, true)
-      if (isCertificateChainValid(keyStore.getCertificateChain(alias))) {
+      val keyPair = generateKey(alias, challenge, true, attestKeyAlias)
+      if (isCertificateChainValid(getAttestationChain(keyStore, alias, attestKeyAlias))) {
         return keyPair
       }
-      Log.w("ExpoIntegrity", "StrongBox key attestation certificate chain is invalid, retrying with TEE")
+      Log.w(TAG, "StrongBox key attestation certificate chain is invalid, retrying with TEE")
     } catch (e: Exception) {
-      Log.w("ExpoIntegrity", "StrongBox key generation failed, retrying with TEE", e)
+      Log.w(TAG, "StrongBox key generation failed, retrying with TEE", e)
     }
 
     deleteKeyQuietly(keyStore, alias)
-    return generateKey(alias, challenge, false)
+    return generateKey(alias, challenge, false, attestKeyAlias)
   }
+
+  /**
+   * Generates a key pair attested by an app attest key, see [generateKeyWithAttestKey]. If the attest key
+   * can't be generated or used, as some devices declare the feature without a working implementation,
+   * both keys are deleted and the key pair is generated without attest key, see [generateKeyWithFallback].
+   * @param alias the key alias to generate.
+   * @param challenge the challenge included in the attestation of the key pair.
+   * @param strongBox indicates whether or not the device has StrongBox.
+   * @param keyStore the keystore which stores the key pair.
+   * @returns the generated key pair and the alias of its attest key, null when it has been generated without.
+   */
+  @RequiresApi(Build.VERSION_CODES.S)
+  private fun generateKeyWithAttestKeyOrWithout(
+    alias: String,
+    challenge: ByteArray,
+    strongBox: Boolean,
+    keyStore: KeyStore,
+  ): Pair<KeyPair, String?> {
+    val attestKeyAlias = attestKeyAliasOf(alias)
+    return try {
+      generateKeyWithAttestKey(alias, attestKeyAlias, challenge, strongBox, keyStore) to attestKeyAlias
+    } catch (e: Exception) {
+      Log.w(TAG, "Attest key generation failed, generating the key without attest key", e)
+      deleteKeyQuietly(keyStore, alias)
+      deleteKeyQuietly(keyStore, attestKeyAlias)
+      generateKeyWithFallback(alias, challenge, strongBox, keyStore) to null
+    }
+  }
+
+  /**
+   * Generates an app attest key and a key pair attested by it, both with the same security level.
+   * The attest key lets the backend pin its public key when the key pair is registered, and recognize the
+   * fresh attestations signed by it as coming from the same device, as the attest key never leaves its
+   * secure hardware.
+   * As in [generateKeyWithFallback], both keys are generated in StrongBox first, and again in the TEE when
+   * the StrongBox generation fails or its certificate chain is not valid.
+   * @param alias the key alias to generate.
+   * @param attestKeyAlias the alias of the attest key to generate.
+   * @param challenge the challenge included in the attestation of both keys.
+   * @param strongBox indicates whether or not the device has StrongBox.
+   * @param keyStore the keystore which stores the keys.
+   * @returns the generated key pair.
+   */
+  @RequiresApi(Build.VERSION_CODES.S)
+  private fun generateKeyWithAttestKey(
+    alias: String,
+    attestKeyAlias: String,
+    challenge: ByteArray,
+    strongBox: Boolean,
+    keyStore: KeyStore,
+  ): KeyPair {
+    val generate = { strongBoxBacked: Boolean ->
+      deleteKeyQuietly(keyStore, attestKeyAlias)
+      generateKey(attestKeyAlias, challenge, strongBoxBacked, purposes = KeyProperties.PURPOSE_ATTEST_KEY)
+      generateKey(alias, challenge, strongBoxBacked, attestKeyAlias)
+    }
+    if (!strongBox) {
+      return generate(false)
+    }
+
+    try {
+      val keyPair = generate(true)
+      if (isCertificateChainValid(getAttestationChain(keyStore, alias, attestKeyAlias))) {
+        return keyPair
+      }
+      Log.w(TAG, "StrongBox key attestation certificate chain is invalid, retrying with TEE")
+    } catch (e: Exception) {
+      Log.w(TAG, "StrongBox key generation failed, retrying with TEE", e)
+    }
+
+    deleteKeyQuietly(keyStore, alias)
+    return generate(false)
+  }
+
+  /**
+   * Gets the certificate chain of a key pair, from its certificate to the root. When the key pair is
+   * attested by an attest key, the chain is the certificate of the key pair followed by the chain of the
+   * attest key, the same format of the GrapheneOS Auditor app.
+   * @param keyStore the keystore which stores the keys.
+   * @param alias the alias of the key pair.
+   * @param attestKeyAlias the alias of the attest key which attests the key pair, if any.
+   * @return the certificate chain.
+   */
+  private fun getAttestationChain(
+    keyStore: KeyStore,
+    alias: String,
+    attestKeyAlias: String?,
+  ): Array<Certificate> =
+    if (attestKeyAlias != null) {
+      arrayOf(keyStore.getCertificate(alias)) + keyStore.getCertificateChain(attestKeyAlias)
+    } else {
+      keyStore.getCertificateChain(alias)
+    }
+
+  /**
+   * Encodes a certificate chain as the base64 encoding of the comma separated list of the base64
+   * encoded certificates.
+   * @param chain the certificate chain.
+   * @return the encoded certificate chain.
+   */
+  private fun encodeCertificateChain(chain: Array<Certificate>): String {
+    val certificates =
+      chain.joinToString(",") {
+        Base64.encodeToString(it.encoded, Base64.DEFAULT)
+      }
+    return Base64.encodeToString(certificates.toByteArray(), Base64.DEFAULT)
+  }
+
+  /**
+   * Gets the alias of the app attest key of a key pair.
+   * @param alias the alias of the key pair.
+   * @return the alias of its attest key.
+   */
+  private fun attestKeyAliasOf(alias: String) = alias + ATTEST_KEY_ALIAS_SUFFIX
 
   /**
    * Checks the internal consistency of a key attestation certificate chain: each certificate must be
@@ -269,7 +413,7 @@ class ExpoIntegrityModule : Module() {
       }
       true
     } catch (e: Exception) {
-      Log.w("ExpoIntegrity", "Invalid key attestation certificate chain", e)
+      Log.w(TAG, "Invalid key attestation certificate chain", e)
       false
     }
   }
@@ -286,7 +430,7 @@ class ExpoIntegrityModule : Module() {
     try {
       keyStore.deleteEntry(alias)
     } catch (e: Exception) {
-      Log.w("ExpoIntegrity", "Unable to delete the key pair $alias", e)
+      Log.w(TAG, "Unable to delete the key pair $alias", e)
     }
   }
 
@@ -303,20 +447,30 @@ class ExpoIntegrityModule : Module() {
    * @param alias the key alias to generate.
    * @param challenge the challenge included in the attestation of the key pair.
    * @param strongBox indicates whether or not the key pair will be stored using StrongBox.
+   * @param attestKeyAlias the alias of an attest key (Android 12, API 31, or later) which signs the
+   *   attestation certificate instead of the attestation key of the device. It must have the same security
+   *   level of the key pair.
+   * @param purposes the purposes of the key pair: [KeyProperties.PURPOSE_SIGN] by default, or
+   *   [KeyProperties.PURPOSE_ATTEST_KEY] for an attest key.
    * @returns the generated key pair.
    */
   private fun generateKey(
     alias: String,
     challenge: ByteArray,
     strongBox: Boolean,
+    attestKeyAlias: String? = null,
+    purposes: Int = KeyProperties.PURPOSE_SIGN,
   ): KeyPair {
     val builder =
       KeyGenParameterSpec
-        .Builder(alias, KeyProperties.PURPOSE_SIGN)
+        .Builder(alias, purposes)
         .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
         .setDigests(KeyProperties.DIGEST_SHA256)
         .setKeySize(256)
         .setAttestationChallenge(challenge)
+    if (attestKeyAlias != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      builder.setAttestKeyAlias(attestKeyAlias)
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && strongBox) {
       builder.setIsStrongBoxBacked(true)
     }
@@ -347,5 +501,75 @@ class ExpoIntegrityModule : Module() {
       @Suppress("DEPRECATION")
       info.isInsideSecureHardware
     }
+  }
+
+  /**
+   * Checks whether or not Google Play Services is available, see isPlayServicesAvailable.
+   * @param context the context of the app.
+   * @returns true if the status is SUCCESS, SERVICE_UPDATING or SERVICE_VERSION_UPDATE_REQUIRED.
+   */
+  private fun isPlayServicesAvailable(context: Context): Boolean =
+    GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) in
+      listOf(
+        ConnectionResult.SUCCESS,
+        ConnectionResult.SERVICE_UPDATING,
+        ConnectionResult.SERVICE_VERSION_UPDATE_REQUIRED,
+      )
+
+  /**
+   * Checks whether or not the device has a StrongBox keystore.
+   * @param context the context of the app.
+   */
+  private fun hasStrongBox(context: Context) =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+      context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
+
+  /**
+   * Checks whether or not the device supports app attest keys (Android 12, API 31, or later).
+   * @param context the context of the app.
+   */
+  private fun hasAttestKey(context: Context) =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+      context.packageManager.hasSystemFeature(PackageManager.FEATURE_KEYSTORE_APP_ATTEST_KEY)
+
+  /**
+   * Gets the API level the device has been launched with, from the `ro.product.first_api_level` system
+   * property, as done by the GrapheneOS Auditor app: `Build.VERSION.DEVICE_INITIAL_SDK_INT` is a system
+   * API, not available in the public SDK. When the property is not set, the device has been launched with
+   * the running OS version, thus [Build.VERSION.SDK_INT] is returned, also when the property can't be read.
+   * @return the API level the device has been launched with.
+   */
+  private fun getFirstApiLevel(): Int {
+    val firstApiLevel = readSystemProperty(FIRST_API_LEVEL_PROPERTY)?.toIntOrNull() ?: 0
+    return if (firstApiLevel > 0) firstApiLevel else Build.VERSION.SDK_INT
+  }
+
+  /**
+   * Reads a system property through reflection, on a best effort basis.
+   * @param name the name of the system property.
+   * @return the value of the property, or null if it can't be read.
+   */
+  @SuppressLint("PrivateApi")
+  private fun readSystemProperty(name: String): String? =
+    try {
+      Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, name) as? String
+    } catch (_: Exception) {
+      null
+    }
+
+  /**
+   * Checks whether or not the device supports hardware key attestation, which is mandatory for the devices
+   * launched with Android 8.0 (API 26) or later. The devices launched with older versions are not
+   * considered reliable, even after an update. The running OS version is not checked, as the minimum SDK
+   * version of the module is already 26.
+   * @param firstApiLevel the API level the device has been launched with, see [getFirstApiLevel].
+   * @return true if hardware key attestation is supported, false otherwise.
+   */
+  private fun isHardwareAttestationSupported(firstApiLevel: Int) = firstApiLevel > Build.VERSION_CODES.N_MR1
+
+  private companion object {
+    const val TAG = "ExpoIntegrity"
+    const val FIRST_API_LEVEL_PROPERTY = "ro.product.first_api_level"
+    const val ATTEST_KEY_ALIAS_SUFFIX = "_attest_key"
   }
 }
