@@ -16,6 +16,7 @@ import { credentialsCatalogueSlice } from "./reducers/credentialsCatalogue";
 import { debugSlice } from "./reducers/debug";
 import { environmentReducer } from "./reducers/environment";
 import { instanceReducer } from "./reducers/instance";
+import { issuanceReducer } from "./reducers/issuance";
 import { mrtdReducer } from "./reducers/mrtd";
 import { credentialOfferReducer } from "./reducers/offer";
 import { pidReducer } from "./reducers/pid";
@@ -40,6 +41,7 @@ export const store = configureStore({
     debug: debugSlice.reducer,
     environment: environmentReducer,
     instance: instanceReducer,
+    issuance: issuanceReducer,
     mrtd: mrtdReducer,
     offer: credentialOfferReducer,
     pid: pidReducer,

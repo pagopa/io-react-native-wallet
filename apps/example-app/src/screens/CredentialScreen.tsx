@@ -4,6 +4,7 @@ import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import TestScenario, {
+  getIssuanceBadgeMessages,
   type TestScenarioProp,
 } from "../components/TestScenario";
 import { useDebugInfo } from "../hooks/useDebugInfo";
@@ -11,6 +12,7 @@ import {
   selectCredential,
   selectCredentialAsyncStatus,
 } from "../store/reducers/credential";
+import { selectIssuanceInfo } from "../store/reducers/issuance";
 import { useAppDispatch, useAppSelector } from "../store/utils";
 import { getCredentialThunk } from "../thunks/credential";
 
@@ -78,6 +80,8 @@ export const CredentialScreen = () => {
   );
   const poa = useAppSelector(selectCredential("mso_mdoc_proof_of_age"));
 
+  const issuance = useAppSelector(selectIssuanceInfo);
+
   useDebugInfo({
     dc,
     dcState,
@@ -89,6 +93,7 @@ export const CredentialScreen = () => {
     edState,
     ee,
     eeState,
+    issuance,
     mdoc_mdl,
     mdoc_mdlState,
     poa,
@@ -108,6 +113,7 @@ export const CredentialScreen = () => {
       isDone: sd_jwt_mdlState.isDone,
       isLoading: sd_jwt_mdlState.isLoading,
       isPresent: !!sd_jwt_mdl,
+      ...getIssuanceBadgeMessages(issuance.dc_sd_jwt_mDL),
       onPress: () =>
         dispatch(getCredentialThunk({ credentialType: "dc_sd_jwt_mDL" })),
       title: "Get credential (MDL in SD-JWT)",
@@ -118,6 +124,7 @@ export const CredentialScreen = () => {
       isDone: mdoc_mdlState.isDone,
       isLoading: mdoc_mdlState.isLoading,
       isPresent: !!mdoc_mdl,
+      ...getIssuanceBadgeMessages(issuance.mso_mdoc_mDL),
       onPress: () =>
         dispatch(getCredentialThunk({ credentialType: "mso_mdoc_mDL" })),
       title: "Get credential (MDL in Mdoc)",
@@ -128,6 +135,7 @@ export const CredentialScreen = () => {
       isDone: dcState.isDone,
       isLoading: dcState.isLoading,
       isPresent: !!dc,
+      ...getIssuanceBadgeMessages(issuance.dc_sd_jwt_EuropeanDisabilityCard),
       onPress: () =>
         dispatch(
           getCredentialThunk({
@@ -142,6 +150,9 @@ export const CredentialScreen = () => {
       isDone: tsState.isDone,
       isLoading: tsState.isLoading,
       isPresent: !!ts,
+      ...getIssuanceBadgeMessages(
+        issuance.dc_sd_jwt_EuropeanHealthInsuranceCard,
+      ),
       onPress: () =>
         dispatch(
           getCredentialThunk({
@@ -156,6 +167,7 @@ export const CredentialScreen = () => {
       isDone: edState.isDone,
       isLoading: edState.isLoading,
       isPresent: !!ed,
+      ...getIssuanceBadgeMessages(issuance.dc_sd_jwt_education_degree),
       onPress: () =>
         dispatch(
           getCredentialThunk({
@@ -170,6 +182,7 @@ export const CredentialScreen = () => {
       isDone: eeState.isDone,
       isLoading: eeState.isLoading,
       isPresent: !!ee,
+      ...getIssuanceBadgeMessages(issuance.dc_sd_jwt_education_enrollment),
       onPress: () =>
         dispatch(
           getCredentialThunk({
@@ -184,6 +197,7 @@ export const CredentialScreen = () => {
       isDone: resState.isDone,
       isLoading: resState.isLoading,
       isPresent: !!res,
+      ...getIssuanceBadgeMessages(issuance.dc_sd_jwt_residency),
       onPress: () =>
         dispatch(
           getCredentialThunk({
@@ -198,6 +212,7 @@ export const CredentialScreen = () => {
       isDone: edipState.isDone,
       isLoading: edipState.isLoading,
       isPresent: !!edip,
+      ...getIssuanceBadgeMessages(issuance.dc_sd_jwt_education_diploma),
       onPress: () =>
         dispatch(
           getCredentialThunk({
@@ -212,6 +227,7 @@ export const CredentialScreen = () => {
       isDone: edatState.isDone,
       isLoading: edatState.isLoading,
       isPresent: !!edat,
+      ...getIssuanceBadgeMessages(issuance.dc_sd_jwt_education_attendance),
       onPress: () =>
         dispatch(
           getCredentialThunk({
@@ -226,6 +242,7 @@ export const CredentialScreen = () => {
       isDone: poaState.isDone,
       isLoading: poaState.isLoading,
       isPresent: !!poa,
+      ...getIssuanceBadgeMessages(issuance.mso_mdoc_proof_of_age),
       onPress: () =>
         dispatch(
           getCredentialThunk({
@@ -254,7 +271,9 @@ export const CredentialScreen = () => {
               isDone={item.isDone}
               isLoading={item.isLoading}
               isPresent={item.isPresent}
+              loadingMessage={item.loadingMessage}
               onPress={item.onPress}
+              successMessage={item.successMessage}
               title={item.title}
             />
             <VSpacer />

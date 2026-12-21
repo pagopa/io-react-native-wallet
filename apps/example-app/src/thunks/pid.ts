@@ -23,6 +23,7 @@ import {
   getKeyAttestationThunk,
   getWalletInstanceAttestationThunk,
 } from "./attestation";
+import { trackIssuance } from "./issuance";
 import { createAppAsyncThunk } from "./utils";
 
 // This can be any URL, as long as it has http or https as its protocol, otherwise it cannot be managed by the webview.
@@ -159,6 +160,7 @@ export const continuePidFlowThunk = createAppAsyncThunk<
   PidResult,
   ContinuePidFlowThunkInput
 >("pid/flowContinue", async (args, { dispatch, getState }) => {
+  const onIssuanceEvent = trackIssuance(dispatch, "PersonIdentificationData");
   const { authRedirectUrl } = args;
 
   const env = selectEnv(getState());
@@ -268,6 +270,7 @@ export const continuePidFlowThunk = createAppAsyncThunk<
     credentialConfigurationId: credential_configuration_id,
     dPopSigner,
     issuerConf,
+    onEvent: onIssuanceEvent,
     wallet,
     walletInstanceAttestation,
     wiaSigner,

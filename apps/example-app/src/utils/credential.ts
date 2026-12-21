@@ -26,6 +26,7 @@ import {
 } from "./crypto";
 import {
   type IssuanceContext,
+  type IssuanceEvent,
   notifyIssuer,
   resolveDeferredIssuance,
 } from "./deferred";
@@ -42,6 +43,7 @@ import {
  * @param wiaSigner - The Wallet Instance Attestation signer
  * @param scope - (optional) OAuth 2.0 scope forwarded to the PAR, from a credential offer
  * @param issuerState - (optional) issuer state forwarded to the PAR, from a credential offer
+ * @param onIssuanceEvent - (optional) callback to track the progress of the issuance
  * @returns The obtained credential result
  */
 
@@ -52,6 +54,7 @@ export const getCredential = async ({
   issuerConf,
   issuerState,
   itwVersion,
+  onIssuanceEvent,
   pid,
   redirectUri,
   scope,
@@ -67,6 +70,7 @@ export const getCredential = async ({
   issuerConf: CredentialIssuance.IssuerConfig;
   issuerState?: string;
   itwVersion: ItwVersion;
+  onIssuanceEvent?: (event: IssuanceEvent) => void;
   pid: PidResult;
   redirectUri: string;
   scope?: string;
@@ -173,6 +177,7 @@ export const getCredential = async ({
     credentialConfigurationId: credential_configuration_id,
     dPopSigner,
     issuerConf,
+    onEvent: onIssuanceEvent,
     wallet,
     walletInstanceAttestation,
     wiaSigner,

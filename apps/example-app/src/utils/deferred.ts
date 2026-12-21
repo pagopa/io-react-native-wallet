@@ -13,10 +13,35 @@ export interface IssuanceContext {
   credentialConfigurationId: string;
   dPopSigner: Signer;
   issuerConf: CredentialIssuance.IssuerConfig;
+  /** Optional callback to track the progress of the issuance, e.g. to show it in the UI */
+  onEvent?: (event: IssuanceEvent) => void;
   wallet: IoWallet;
   walletInstanceAttestation: string;
   wiaSigner: Signer;
 }
+
+/**
+ * Events emitted during the issuance, after the credential request.
+ */
+export type IssuanceEvent =
+  | {
+      /** Number of requests made to the Deferred Endpoint, 0 for immediate issuance */
+      deferredRequests: number;
+      type: "issued";
+    }
+  | {
+      /** Number of the upcoming request to the Deferred Endpoint */
+      attempt: number;
+      interval: number;
+      transactionId: string;
+      type: "deferred";
+    }
+  | {
+      event: CredentialIssuance.NotificationEvent;
+      outcome: "failed" | "sent";
+      type: "notification";
+    }
+  | { type: "token_refreshed" };
 
 type AccessToken = Pick<
   CredentialIssuance.TokenResponse,
@@ -31,7 +56,7 @@ type ImmediateResult = Extract<
 /**
  * Maximum number of requests to the Deferred Endpoint.
  */
-const MAX_DEFERRED_ATTEMPTS = 5;
+export const MAX_DEFERRED_ATTEMPTS = 5;
 
 /**
  * Maximum interval (in seconds) the example app is willing to wait between two requests.
@@ -72,6 +97,8 @@ const refreshAccessTokenIfExpired = async (
       },
     );
 
+  ctx.onEvent?.({ type: "token_refreshed" });
+
   return {
     ...ctx,
     accessToken: {
@@ -97,8 +124,10 @@ export const resolveDeferredIssuance = async (
 ): Promise<{ ctx: IssuanceContext; result: ImmediateResult }> => {
   let currentCtx = ctx;
   let currentResult = result;
+  let attempt = 0;
 
-  for (let attempt = 1; currentResult.type === "deferred"; attempt++) {
+  while (currentResult.type === "deferred") {
+    attempt++;
     const { interval, transactionId } = currentResult;
     if (attempt > MAX_DEFERRED_ATTEMPTS || interval > MAX_DEFERRED_INTERVAL) {
       throw new Error(
@@ -106,6 +135,7 @@ export const resolveDeferredIssuance = async (
       );
     }
 
+    ctx.onEvent?.({ attempt, interval, transactionId, type: "deferred" });
     await sleep(interval);
     currentCtx = await refreshAccessTokenIfExpired(currentCtx);
     currentResult =
@@ -119,6 +149,8 @@ export const resolveDeferredIssuance = async (
         { appFetch, dPopSigner: currentCtx.dPopSigner },
       );
   }
+
+  ctx.onEvent?.({ deferredRequests: attempt, type: "issued" });
 
   return { ctx: currentCtx, result: currentResult };
 };
@@ -142,7 +174,9 @@ export const notifyIssuer = async (
       { event, notificationId },
       { appFetch, dPopSigner: ctx.dPopSigner },
     );
+    ctx.onEvent?.({ event, outcome: "sent", type: "notification" });
   } catch (error) {
     console.warn("Unable to send the notification to the Issuer", error);
+    ctx.onEvent?.({ event, outcome: "failed", type: "notification" });
   }
 };

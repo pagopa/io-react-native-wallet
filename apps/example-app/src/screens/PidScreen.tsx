@@ -11,10 +11,12 @@ import { FlatList } from "react-native";
 import type { MainStackNavParamList } from "../navigator/MainStackNavigator";
 
 import TestScenario, {
+  getIssuanceBadgeMessages,
   type TestScenarioProp,
 } from "../components/TestScenario";
 import { useDebugInfo } from "../hooks/useDebugInfo";
 import { selectEnv } from "../store/reducers/environment";
+import { selectIssuanceInfo } from "../store/reducers/issuance";
 import { selectMrtdChallenge } from "../store/reducers/mrtd";
 import {
   selectPid,
@@ -42,6 +44,8 @@ export const PidScreen = ({ navigation }: ScreenProps) => {
   const pid = useAppSelector(selectPid);
   const pidFlowParams = useAppSelector(selectPidFlowParams);
   const env = useAppSelector(selectEnv);
+  const pidIssuance =
+    useAppSelector(selectIssuanceInfo).PersonIdentificationData;
 
   const [withDocumentProof, setWithDocumentProof] = useState(true);
 
@@ -50,6 +54,7 @@ export const PidScreen = ({ navigation }: ScreenProps) => {
     pid,
     pidCieL2State,
     pidCieL3State,
+    pidIssuance,
     pidSpidState,
   });
 
@@ -95,6 +100,7 @@ export const PidScreen = ({ navigation }: ScreenProps) => {
         isDone: pidSpidState.isDone,
         isLoading: pidSpidState.isLoading,
         isPresent: !!pid,
+        ...getIssuanceBadgeMessages(pidIssuance),
         onPress: () =>
           navigation.navigate("PidSpidIdpSelection", {
             withDocumentProof,
@@ -107,6 +113,7 @@ export const PidScreen = ({ navigation }: ScreenProps) => {
         isDone: pidCieL2State.isDone,
         isLoading: pidCieL2State.isLoading,
         isPresent: !!pid,
+        ...getIssuanceBadgeMessages(pidIssuance),
         onPress: handleCieIdIdentification,
         title: `Get PID (CieID${withDocumentProof ? " + CIE" : ""})`,
       },
@@ -118,6 +125,7 @@ export const PidScreen = ({ navigation }: ScreenProps) => {
         isDone: pidCieL3State.isDone,
         isLoading: pidCieL3State.isLoading,
         isPresent: !!pid,
+        ...getIssuanceBadgeMessages(pidIssuance),
         onPress: () => navigation.navigate("CieAuthentication"),
         title: "Get PID (CIE+PIN)",
       },
@@ -134,6 +142,7 @@ export const PidScreen = ({ navigation }: ScreenProps) => {
       pidCieL3State.hasError,
       pidCieL3State.isDone,
       pid,
+      pidIssuance,
       env,
       navigation,
       withDocumentProof,
@@ -161,7 +170,9 @@ export const PidScreen = ({ navigation }: ScreenProps) => {
               isDone={item.isDone}
               isLoading={item.isLoading}
               isPresent={item.isPresent}
+              loadingMessage={item.loadingMessage}
               onPress={item.onPress}
+              successMessage={item.successMessage}
               title={item.title}
             />
             <VSpacer />
