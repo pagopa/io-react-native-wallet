@@ -18,18 +18,18 @@ export interface WalletInstanceApi {
   getCurrentWalletInstanceStatus(context: {
     appFetch?: typeof fetch;
     walletProviderBaseUrl: string;
-  }): Promise<WalletInstanceStatus>;
+  }): Promise<WalletInstanceMetadata>;
 
   /**
    * Get the status of a Wallet Instance by ID.
    * @param context.id The Wallet Instance ID. It matches the hardware key tag used for creation.
-   * @returns Details on the status of the Wallet Instance
+   * @returns Details on the status of the Wallet Instance, including its status list index and ID if available.
    */
   getWalletInstanceStatus(context: {
     appFetch?: typeof fetch;
     id: string;
     walletProviderBaseUrl: string;
-  }): Promise<WalletInstanceStatus>;
+  }): Promise<WalletInstanceMetadataWithStatus>;
 
   /**
    * Revoke a Wallet Instance by ID.
@@ -42,7 +42,7 @@ export interface WalletInstanceApi {
   }): Promise<void>;
 }
 
-export interface WalletInstanceStatus {
+export interface WalletInstanceMetadata {
   id: string;
   is_revoked: boolean;
   revocation_reason?:
@@ -51,3 +51,14 @@ export interface WalletInstanceStatus {
     | "REVOKED_BY_USER"
     | "WALLET_INSTANCE_RENEWAL";
 }
+
+export interface WalletInstanceMetadataWithStatus
+  extends WalletInstanceMetadata {
+  status?: {
+    index: number;
+    status_list_id: string;
+  };
+}
+
+/** @deprecated Use {@link WalletInstanceMetadata} instead. */
+export type WalletInstanceStatus = WalletInstanceMetadata;
