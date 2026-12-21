@@ -12,8 +12,8 @@ import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 
 import { DebugDataOverlay } from "./components/debug/DebugDataOverlay";
-import { IssuanceDetailsSheet } from "./components/IssuanceDetailsSheet";
 import { lightTheme, MainStackNavigator } from "./navigator/MainStackNavigator";
+import { navigationRef } from "./navigator/navigationRef";
 import { persistor, store } from "./store/store";
 
 export default function App() {
@@ -25,8 +25,7 @@ export default function App() {
             <SafeAreaProvider>
               <ToastProvider>
                 <DebugDataOverlay />
-                <IssuanceDetailsSheet />
-                <NavigationContainer theme={lightTheme}>
+                <NavigationContainer ref={navigationRef} theme={lightTheme}>
                   <MainStackNavigator />
                 </NavigationContainer>
               </ToastProvider>
