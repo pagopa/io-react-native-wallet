@@ -258,11 +258,11 @@ export const MainStackNavigator = () => {
             component={IssuanceDetailsScreen}
             name="IssuanceDetails"
             options={{
+              gestureEnabled: false,
               headerShown: false,
               presentation: "formSheet",
               sheetAllowedDetents: "fitToContents",
               sheetCornerRadius: 24,
-              sheetGrabberVisible: true,
             }}
           />
         </Stack.Group>
