@@ -23,6 +23,7 @@ export const verifyRequestObject: RemotePresentationApi["verifyRequestObject"] =
   async (requestObjectEncodedJwt, { clientId: fullClientId, rpConf }) => {
     const parsedRequestObject = await sdkParseAuthorizeRequest({
       callbacks: {
+        hash: partialCallbacks.hash,
         verifyJwt: (signer, jwt) => {
           if (signer.method === "federation" && !signer.trustChain && rpConf) {
             return createVerifyJwtFromJwks(JWKS.parse(rpConf.jwks).keys)(

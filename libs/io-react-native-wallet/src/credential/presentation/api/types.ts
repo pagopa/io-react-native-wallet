@@ -1,4 +1,4 @@
-import type { jsonWebKeySet } from "@pagopa/io-wallet-oid-federation";
+import type { Jwk } from "@pagopa/io-wallet-utils";
 import type { DcqlQuery as DcqlQueryLib } from "dcql";
 
 import * as z from "zod";
@@ -84,6 +84,11 @@ export interface EvaluatedDisclosure {
 }
 
 /**
+ * JSON Web Key Set whose keys always have a `kid`.
+ */
+export type JwkSetWithKid = { keys: (Jwk & { kid: string })[] };
+
+/**
  * Callback provided by the consumer that generates the ISO 18013-7 DeviceResponse of an mdoc.
  * The consumer owns the signing of the device authentication, which can be local or remote depending on the signer.
  *
@@ -162,7 +167,7 @@ export type RequestObject = {
 type ClientMetadata = {
   client_name?: string;
   encrypted_response_enc_values_supported: string[];
-  jwks: jsonWebKeySet;
+  jwks: JwkSetWithKid;
   logo_uri?: string;
   vp_formats_supported: Record<string, { "sd-jwt_alg_values"?: string[] }>;
 };
