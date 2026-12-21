@@ -16,6 +16,7 @@ import {
   regenerateCryptoKey,
   WIA_KEYTAG,
 } from "../utils/crypto";
+import { notifyIssuer, resolveDeferredIssuance } from "../utils/deferred";
 import { getEnv } from "../utils/environment";
 import appFetch from "../utils/fetch";
 import {
@@ -195,6 +196,7 @@ export const continuePidFlowThunk = createAppAsyncThunk<
   await regenerateCryptoKey(DPOP_KEYTAG);
   const dPopSigner = createLocalSignerFor(DPOP_KEYTAG);
 
+  const accessTokenObtainedAt = Date.now();
   const { accessToken } = await wallet.CredentialIssuance.authorizeAccess(
     issuerConf,
     code,
@@ -243,34 +245,53 @@ export const continuePidFlowThunk = createAppAsyncThunk<
   const credentialSigner = createLocalSignerFor(credentialKeyTag);
 
   // Get the credential identifier that was authorized
-  const { credential, format } =
-    await wallet.CredentialIssuance.obtainCredential(
-      issuerConf,
-      accessToken,
-      clientId,
-      {
-        credential_configuration_id,
-        credential_identifier,
-      },
-      {
-        appFetch,
-        credentialSigner,
-        dPopSigner,
-        keyAttestation,
-      },
-    );
+  const credentialResult = await wallet.CredentialIssuance.obtainCredential(
+    issuerConf,
+    accessToken,
+    clientId,
+    {
+      credential_configuration_id,
+      credential_identifier,
+    },
+    {
+      appFetch,
+      credentialSigner,
+      dPopSigner,
+      keyAttestation,
+    },
+  );
+
+  // If the issuance is deferred, wait until the credential is issued
+  const { ctx, result } = await resolveDeferredIssuance(credentialResult, {
+    accessToken,
+    accessTokenObtainedAt,
+    credentialConfigurationId: credential_configuration_id,
+    dPopSigner,
+    issuerConf,
+    wallet,
+    walletInstanceAttestation,
+    wiaSigner,
+  });
+
+  const [firstCredentialResult] = result.credentials;
+  if (!firstCredentialResult) {
+    throw new Error("No credential returned by the issuance flow");
+  }
+  const { credential, format } = firstCredentialResult;
 
   const { parsedCredential } =
     await wallet.CredentialIssuance.verifyAndParseCredential(
       issuerConf,
       credential,
       credential_configuration_id,
-      {
-        credentialSigner,
-        ignoreMissingAttributes: true,
-      },
+      { credentialSigner, ignoreMissingAttributes: true },
       X509_CERT_ROOT,
-    );
+    ).catch(async (error: unknown) => {
+      await notifyIssuer(ctx, result.notificationId, "credential_failure");
+      throw error;
+    });
+
+  await notifyIssuer(ctx, result.notificationId, "credential_accepted");
 
   return {
     credential,

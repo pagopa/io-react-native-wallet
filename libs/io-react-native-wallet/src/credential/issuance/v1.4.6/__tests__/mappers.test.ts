@@ -62,10 +62,12 @@ describe("mapToIssuerConfig", () => {
         },
         credential_endpoint: "https://issuer.example/credential",
         credential_issuer: "https://issuer.example",
+        deferred_credential_endpoint: "https://issuer.example/deferred",
         jwks: {
           keys: [{ kid: "sig-kid-2", kty: "EC", use: "sig" }],
         },
         nonce_endpoint: "https://issuer.example/nonce",
+        notification_endpoint: "https://issuer.example/notification",
         status_attestation_endpoint: "https://issuer.example/status",
       },
     },
@@ -113,6 +115,7 @@ describe("mapToIssuerConfig", () => {
       credential_endpoint: "https://issuer.example/credential",
       credential_issuance_batch_size: 10,
       credential_issuer: "https://issuer.example",
+      deferred_credential_endpoint: "https://issuer.example/deferred",
       federation_entity: {
         organization_name: "Issuer Example",
       },
@@ -121,6 +124,7 @@ describe("mapToIssuerConfig", () => {
         { kid: "sig-kid-1", kty: "EC", use: "sig" },
       ],
       nonce_endpoint: "https://issuer.example/nonce",
+      notification_endpoint: "https://issuer.example/notification",
       pushed_authorization_request_endpoint: "https://issuer.example/par",
       token_endpoint: "https://issuer.example/token",
     });

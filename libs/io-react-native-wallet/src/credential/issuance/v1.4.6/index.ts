@@ -11,12 +11,14 @@ import {
   continueUserAuthorizationWithMRTDPoPChallenge,
   getRequestedCredentialToBePresented,
 } from "./03-complete-user-authorization";
-import { authorizeAccess } from "./04-authorize-access";
+import { authorizeAccess, refreshAccessToken } from "./04-authorize-access";
 import {
   obtainCredential,
   obtainCredentialsBatch,
+  obtainDeferredCredential,
 } from "./05-obtain-credential";
 import { verifyAndParseCredential } from "./06-verify-and-parse-credential";
+import { sendNotification } from "./07-send-notification";
 
 export const Issuance: IssuanceApi = {
   authorizeAccess,
@@ -30,6 +32,9 @@ export const Issuance: IssuanceApi = {
   MRTDPoP: MRTDPoPv1_3,
   obtainCredential,
   obtainCredentialsBatch,
+  obtainDeferredCredential,
+  refreshAccessToken,
+  sendNotification,
   startUserAuthorization,
   verifyAndParseCredential,
 };

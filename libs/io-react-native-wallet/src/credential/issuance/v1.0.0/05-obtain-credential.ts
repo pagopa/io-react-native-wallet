@@ -181,8 +181,8 @@ export const obtainCredential: IssuanceApi["obtainCredential"] = async (
 
   // TODO: [SIW-2264] Handle multiple credentials
   return {
-    credential,
-    format,
+    credentials: [{ credential, format }],
+    type: "immediate",
   };
 };
 
@@ -225,4 +225,9 @@ const handleObtainCredentialError = (e: unknown) => {
 export const obtainCredentialsBatch: IssuanceApi["obtainCredentialsBatch"] =
   () => {
     throw new UnimplementedFeatureError("obtainCredentialsBatch", "1.0.0");
+  };
+
+export const obtainDeferredCredential: IssuanceApi["obtainDeferredCredential"] =
+  () => {
+    throw new UnimplementedFeatureError("obtainDeferredCredential", "1.0.0");
   };

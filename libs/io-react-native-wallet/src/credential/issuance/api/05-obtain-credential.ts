@@ -2,7 +2,7 @@ import type { Signer } from "../../../utils/crypto";
 import type { Out } from "../../../utils/misc";
 import type { AuthorizeAccessApi } from "./04-authorize-access";
 import type { IssuerConfig } from "./IssuerConfig";
-import type { CredentialFormat } from "./types";
+import type { ObtainCredentialResult, TokenResponse } from "./types";
 
 export interface ObtainCredentialApi {
   /**
@@ -21,7 +21,8 @@ export interface ObtainCredentialApi {
    * @param context.dPopSigner The DPoP signer. It must always be bound to a local key (not remote)
    * @param context.keyAttestation (optional) The Key Attestation JWT bound to the provided credentialSigner
    * @param context.appFetch (optional) fetch api implementation. Default: built-in fetch
-   * @returns The credential response containing the credential
+   * @returns The {@link ObtainCredentialResult}: the `immediate` result contains the credential, while the `deferred` result
+   * contains the `transactionId` to obtain the credential later with {@link obtainDeferredCredential}
    */
   obtainCredential(
     issuerConf: IssuerConfig,
@@ -37,10 +38,7 @@ export interface ObtainCredentialApi {
       dPopSigner: Signer;
       keyAttestation?: string;
     },
-  ): Promise<{
-    credential: string;
-    format: CredentialFormat;
-  }>;
+  ): Promise<ObtainCredentialResult>;
 
   /**
    * Obtains a batch of credentials from the issuer.
@@ -48,7 +46,8 @@ export interface ObtainCredentialApi {
    * For this reason, the function accepts a list of {@link Signer}; the rest of the parameters are the same as {@link obtainCredential}.
    * @since 1.3.3
    *
-   * @returns The list of credentials issued in the batch.
+   * @returns The {@link ObtainCredentialResult}: the `immediate` result contains the list of credentials issued in the batch,
+   * while the `deferred` result contains the `transactionId` to obtain the whole batch later with {@link obtainDeferredCredential}
    */
   obtainCredentialsBatch(
     issuerConf: IssuerConfig,
@@ -64,5 +63,37 @@ export interface ObtainCredentialApi {
       dPopSigner: Signer;
       keyAttestation?: string;
     },
-  ): Promise<{ credential: string; format: CredentialFormat }[]>;
+  ): Promise<ObtainCredentialResult>;
+
+  /**
+   * Obtains a deferred credential from the Deferred Endpoint of the Credential Issuer, using the `transactionId`
+   * returned by {@link obtainCredential} or {@link obtainCredentialsBatch} in a `deferred` result.
+   * The request must be sent after at least `interval` seconds. If the credential is still not ready,
+   * a new `deferred` result is returned and the request must be repeated after the new `interval`.
+   * When the Access Token is expired, a new one can be obtained with {@link refreshAccessToken}.
+   * @since 5.0.0
+   *
+   * @param issuerConf The issuer configuration returned by {@link evaluateIssuerTrust}
+   * @param accessToken The Access Token returned by {@link authorizeAccess} or {@link refreshAccessToken}
+   * @param deferredCredential.credential_configuration_id The credential configuration ID of the requested credential
+   * @param deferredCredential.transaction_id The transaction ID returned in the `deferred` result
+   * @param context.dPopSigner The DPoP signer. It must be the same signer used to obtain the Access Token
+   * @param context.appFetch (optional) fetch api implementation. Default: built-in fetch
+   * @returns The {@link ObtainCredentialResult}, with all the credentials of the batch when the result is `immediate`
+   * @throws {ValidationFailed} if the Credential Issuer does not have a Deferred Endpoint or the response is invalid
+   * @throws {IssuerResponseError} with code {@link IssuerResponseErrorCodes.InvalidTransactionId} if the transaction ID is invalid or expired,
+   * meaning that the issuance must be started again
+   */
+  obtainDeferredCredential(
+    issuerConf: IssuerConfig,
+    accessToken: Pick<TokenResponse, "access_token">,
+    deferredCredential: {
+      credential_configuration_id: string;
+      transaction_id: string;
+    },
+    context: {
+      appFetch?: typeof fetch;
+      dPopSigner: Signer;
+    },
+  ): Promise<ObtainCredentialResult>;
 }

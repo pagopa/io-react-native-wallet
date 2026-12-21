@@ -11,11 +11,25 @@ export const IssuerResponseErrorCodes = {
    * Error code thrown when an error occurs while requesting a credential.
    */
   CredentialRequestFailed: "ERR_CREDENTIAL_REQUEST_FAILED",
+  /**
+   * Error code thrown when the Deferred Endpoint does not recognize the `transaction_id`,
+   * because it is invalid or expired. The issuance must be started again.
+   */
+  InvalidTransactionId: "ERR_INVALID_TRANSACTION_ID",
   IssuerGenericError: "ERR_ISSUER_GENERIC_ERROR",
   /**
    * Error code thrown when an error occurs while initializing the MRTD challenge.
    */
   MrtdChallengeInitRequestFailed: "ERR_MRTD_CHALLENGE_INIT_REQUEST_FAILED",
+  /**
+   * Error code thrown when an error occurs while sending a notification to the Notification Endpoint.
+   */
+  NotificationFailed: "ERR_NOTIFICATION_FAILED",
+  /**
+   * Error code thrown when the Access Token cannot be refreshed, for example
+   * because the Refresh Token is invalid or expired (`invalid_grant`).
+   */
+  RefreshTokenFailed: "ERR_REFRESH_TOKEN_FAILED",
   /**
    * Error code thrown when an error occurs while obtaining a status attestation for a credential.
    */

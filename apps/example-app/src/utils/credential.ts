@@ -24,6 +24,11 @@ import {
   DPOP_KEYTAG,
   regenerateCryptoKey,
 } from "./crypto";
+import {
+  type IssuanceContext,
+  notifyIssuer,
+  resolveDeferredIssuance,
+} from "./deferred";
 
 /**
  * Implements a flow to obtain a generic credential.
@@ -162,44 +167,39 @@ export const getCredential = async ({
     throw new Error("No credential identifiers found in the access token");
   }
 
-  const credentialDefinition = {
-    credential_configuration_id,
-    credential_identifier: firstCredentialIdentifier,
+  const issuanceCtx: IssuanceContext = {
+    accessToken,
+    accessTokenObtainedAt: Date.now(),
+    credentialConfigurationId: credential_configuration_id,
+    dPopSigner,
+    issuerConf,
+    wallet,
+    walletInstanceAttestation,
+    wiaSigner,
   };
 
-  const credentialResult =
-    batchSize > 1
-      ? await wallet.CredentialIssuance.obtainCredentialsBatch(
-          issuerConf,
-          accessToken,
-          clientId,
-          credentialDefinition,
-          {
-            appFetch,
-            credentialSigners,
-            dPopSigner,
-            keyAttestation,
-          },
-        )
-      : await wallet.CredentialIssuance.obtainCredential(
-          issuerConf,
-          accessToken,
-          clientId,
-          credentialDefinition,
-          {
-            appFetch,
-            credentialSigner: firstCredentialSigner,
-            dPopSigner,
-            keyAttestation,
-          },
-        );
+  const credentialResult = await requestCredentials(
+    issuanceCtx,
+    accessToken,
+    clientId,
+    {
+      credential_configuration_id,
+      credential_identifier: firstCredentialIdentifier,
+    },
+    credentialSigners,
+    keyAttestation,
+  );
+
+  // If the issuance is deferred, wait until the credentials are issued
+  const { ctx, result } = await resolveDeferredIssuance(
+    credentialResult,
+    issuanceCtx,
+  );
 
   // In the example app we are not interested in storing the entire batch: it is sufficient
   // that the batch size is respected, so we return only the first credential for simplicity.
   // For production use cases, you should properly handle the entire batch.
-  const [firstCredentialResult] = Array.isArray(credentialResult)
-    ? credentialResult
-    : [credentialResult];
+  const [firstCredentialResult] = result.credentials;
   if (!firstCredentialResult) {
     throw new Error("No credential returned by the issuance flow");
   }
@@ -222,12 +222,14 @@ export const getCredential = async ({
       issuerConf,
       credential,
       credential_configuration_id,
-      {
-        credentialSigner,
-        ignoreMissingAttributes: true,
-      },
+      { credentialSigner, ignoreMissingAttributes: true },
       x509CertRoot,
-    );
+    ).catch(async (error: unknown) => {
+      await notifyIssuer(ctx, result.notificationId, "credential_failure");
+      throw error;
+    });
+
+  await notifyIssuer(ctx, result.notificationId, "credential_accepted");
 
   return {
     credential,
@@ -238,6 +240,43 @@ export const getCredential = async ({
     keyTag: credentialKeyTag,
     parsedCredential,
   };
+};
+
+/**
+ * Requests a single credential or a batch of credentials, depending on the number of signers.
+ * @returns The immediate or deferred result of the credential request
+ */
+const requestCredentials = async (
+  { dPopSigner, issuerConf, wallet }: IssuanceContext,
+  accessToken: CredentialIssuance.TokenResponse,
+  clientId: string,
+  credentialDefinition: {
+    credential_configuration_id: string;
+    credential_identifier: string;
+  },
+  credentialSigners: Signer[],
+  keyAttestation: string | undefined,
+) => {
+  const [credentialSigner] = credentialSigners;
+  if (!credentialSigner) {
+    throw new Error("No signer generated for the credential batch");
+  }
+
+  return credentialSigners.length > 1
+    ? wallet.CredentialIssuance.obtainCredentialsBatch(
+        issuerConf,
+        accessToken,
+        clientId,
+        credentialDefinition,
+        { appFetch, credentialSigners, dPopSigner, keyAttestation },
+      )
+    : wallet.CredentialIssuance.obtainCredential(
+        issuerConf,
+        accessToken,
+        clientId,
+        credentialDefinition,
+        { appFetch, credentialSigner, dPopSigner, keyAttestation },
+      );
 };
 
 /**
