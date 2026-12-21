@@ -30,17 +30,18 @@ export type IssuanceEvent =
       type: "issued";
     }
   | {
-      /** Number of the upcoming request to the Deferred Endpoint */
-      attempt: number;
-      interval: number;
-      transactionId: string;
-      type: "deferred";
-    }
-  | {
       event: CredentialIssuance.NotificationEvent;
       outcome: "failed" | "sent";
       type: "notification";
     }
+  | {
+      interval: number;
+      /** Number of requests made to the Deferred Endpoint so far */
+      requests: number;
+      transactionId: string;
+      type: "deferred";
+    }
+  | { message: string; type: "failed" }
   | { type: "token_refreshed" };
 
 type AccessToken = Pick<
@@ -122,20 +123,34 @@ export const resolveDeferredIssuance = async (
   result: CredentialIssuance.ObtainCredentialResult,
   ctx: IssuanceContext,
 ): Promise<{ ctx: IssuanceContext; result: ImmediateResult }> => {
+  try {
+    return await pollDeferredEndpoint(result, ctx);
+  } catch (error) {
+    ctx.onEvent?.({
+      message: error instanceof Error ? error.message : String(error),
+      type: "failed",
+    });
+    throw error;
+  }
+};
+
+const pollDeferredEndpoint = async (
+  result: CredentialIssuance.ObtainCredentialResult,
+  ctx: IssuanceContext,
+): Promise<{ ctx: IssuanceContext; result: ImmediateResult }> => {
   let currentCtx = ctx;
   let currentResult = result;
-  let attempt = 0;
+  let requests = 0;
 
   while (currentResult.type === "deferred") {
-    attempt++;
     const { interval, transactionId } = currentResult;
-    if (attempt > MAX_DEFERRED_ATTEMPTS || interval > MAX_DEFERRED_INTERVAL) {
+    ctx.onEvent?.({ interval, requests, transactionId, type: "deferred" });
+    if (requests >= MAX_DEFERRED_ATTEMPTS || interval > MAX_DEFERRED_INTERVAL) {
       throw new Error(
         `Deferred credential not ready (transaction ${transactionId}, interval ${interval}s): retry later`,
       );
     }
 
-    ctx.onEvent?.({ attempt, interval, transactionId, type: "deferred" });
     await sleep(interval);
     currentCtx = await refreshAccessTokenIfExpired(currentCtx);
     currentResult =
@@ -148,9 +163,10 @@ export const resolveDeferredIssuance = async (
         },
         { appFetch, dPopSigner: currentCtx.dPopSigner },
       );
+    requests++;
   }
 
-  ctx.onEvent?.({ deferredRequests: attempt, type: "issued" });
+  ctx.onEvent?.({ deferredRequests: requests, type: "issued" });
 
   return { ctx: currentCtx, result: currentResult };
 };

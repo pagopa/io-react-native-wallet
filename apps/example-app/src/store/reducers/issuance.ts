@@ -14,16 +14,18 @@ import { sessionReset } from "./session";
  */
 export interface IssuanceInfo {
   deferred?: {
-    /** Number of requests made to the Deferred Endpoint */
-    attempts: number;
     interval: number;
+    /** Number of requests made to the Deferred Endpoint */
+    requests: number;
     transactionId: string;
   };
+  /** Error message when the issuance failed */
+  error?: string;
   notification?: {
     event: CredentialIssuance.NotificationEvent;
     outcome: "failed" | "sent";
   };
-  status: "issued" | "pending";
+  status: "failed" | "issued" | "pending";
   tokenRefreshed: boolean;
 }
 
@@ -42,13 +44,22 @@ const reduceEvent = (
       return {
         ...info,
         deferred: {
-          attempts: event.attempt,
           interval: event.interval,
+          requests: event.requests,
           transactionId: event.transactionId,
         },
       };
+    case "failed":
+      return { ...info, error: event.message, status: "failed" };
     case "issued":
-      return { ...info, status: "issued" };
+      return {
+        ...info,
+        deferred: info.deferred && {
+          ...info.deferred,
+          requests: event.deferredRequests,
+        },
+        status: "issued",
+      };
     case "notification":
       return {
         ...info,

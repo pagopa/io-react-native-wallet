@@ -9,8 +9,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import type { IssuanceInfo } from "../store/reducers/issuance";
 import type { AsyncStatus } from "../store/types";
 
-import { MAX_DEFERRED_ATTEMPTS } from "../utils/deferred";
-
 export type TestScenarioProp = {
   icon: IOIcons;
   isPresent?: boolean;
@@ -81,8 +79,6 @@ export const getIssuanceBadgeMessages = (
     return {};
   }
   return info.status === "pending"
-    ? {
-        loadingMessage: `DEFERRED ${info.deferred.attempts}/${MAX_DEFERRED_ATTEMPTS}`,
-      }
+    ? { loadingMessage: "DEFERRED" }
     : { successMessage: "OBTAINED (DEFERRED)" };
 };
