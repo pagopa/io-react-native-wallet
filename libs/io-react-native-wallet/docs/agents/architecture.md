@@ -60,7 +60,7 @@ See `src/credential/issuance/README.md` for full sequence diagram.
 
 Located in `src/utils/`:
 
-- `crypto.ts` — `Signer` interface, `assertLocalSigners()` 
+- `crypto.ts` — `Signer` interface, `assertLocalSigners()`
 - `errors.ts` — Error class hierarchy (`IoWalletError`, `UnexpectedStatusCodeError`, etc.)
 - `logging.ts` — `Logger` singleton with pluggable `LoggingContext`
 - `dpop.ts` — DPoP proof generation

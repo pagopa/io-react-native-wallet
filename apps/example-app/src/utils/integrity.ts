@@ -9,8 +9,8 @@ import {
   prepareIntegrityToken,
   requestIntegrityToken,
 } from "@pagopa/expo-integrity";
+import { CBOR } from "@pagopa/expo-iso18013";
 import { sign } from "@pagopa/io-react-native-crypto";
-import { CBOR } from "@pagopa/io-react-native-iso18013";
 import { sha256 } from "js-sha256";
 import { Platform } from "react-native";
 import { v4 as uuidv4 } from "uuid";

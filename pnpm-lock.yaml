@@ -168,6 +168,9 @@ importers:
       '@pagopa/expo-integrity':
         specifier: workspace:*
         version: link:../../libs/expo-integrity
+      '@pagopa/expo-iso18013':
+        specifier: workspace:*
+        version: link:../../libs/expo-iso18013
       '@pagopa/expo-jwt':
         specifier: workspace:*
         version: link:../../libs/expo-jwt
@@ -183,9 +186,6 @@ importers:
       '@pagopa/io-react-native-crypto':
         specifier: ^1.2.5
         version: 1.2.5(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
-      '@pagopa/io-react-native-iso18013':
-        specifier: ^0.9.0
-        version: 0.9.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
       '@pagopa/io-react-native-login-utils':
         specifier: ^1.2.0
         version: 1.2.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
@@ -375,6 +375,25 @@ importers:
         specifier: ^0.43.0
         version: 0.43.0(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
 
+  libs/expo-iso18013:
+    dependencies:
+      expo:
+        specifier: '>=55.0.0'
+        version: 57.0.31(2e2955e4dc476aeeb9f88eb62002c9c8)
+      react-native:
+        specifier: '>=0.83.0'
+        version: 0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1)
+      zod:
+        specifier: 4.3.6
+        version: 4.3.6
+    devDependencies:
+      '@pagopa/io-react-native-crypto':
+        specifier: ^1.2.5
+        version: 1.2.5(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
+      react-native-builder-bob:
+        specifier: ^0.43.0
+        version: 0.43.0(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
+
   libs/expo-jwt:
     dependencies:
       expo:
@@ -460,12 +479,12 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@pagopa/expo-iso18013':
+        specifier: workspace:*
+        version: link:../expo-iso18013
       '@pagopa/expo-jwt':
         specifier: workspace:*
         version: link:../expo-jwt
-      '@pagopa/io-react-native-iso18013':
-        specifier: ^0.9.0
-        version: 0.9.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
       '@types/jsrsasign':
         specifier: ^10.5.15
         version: 10.5.15
@@ -2336,12 +2355,6 @@ packages:
   '@pagopa/io-react-native-crypto@1.2.5':
     resolution: {integrity: sha512-ngrW5KvRRgMyvJ408a6PLHJCfDOpEj618XZj6Z/gJUD6tRPejb35lG0UemqHvYcx6Fc9iCoZMtWsUGXtu4Tmdw==}
     engines: {node: '>=18'}
-    peerDependencies:
-      react: '*'
-      react-native: '*'
-
-  '@pagopa/io-react-native-iso18013@0.9.0':
-    resolution: {integrity: sha512-6MwkNDPSeQDx5hKpHJ3r5OhN3GpYxOzzuJnxMYn2Diw4NYzYM5DMPeJTAGAgKS4aE0nS1aHMBAcyhIBAGHUv3g==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -12571,12 +12584,6 @@ snapshots:
     dependencies:
       react: 19.2.3
       react-native: 0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1)
-
-  '@pagopa/io-react-native-iso18013@0.9.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)':
-    dependencies:
-      react: 19.2.3
-      react-native: 0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1)
-      zod: 4.3.6
 
   '@pagopa/io-react-native-login-utils@1.2.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)':
     dependencies:

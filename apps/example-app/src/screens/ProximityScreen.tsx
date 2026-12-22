@@ -1,6 +1,10 @@
-import { ModuleSummary } from "@pagopa/io-app-design-system";
-import { Body, Alert as IOAlert, VStack } from "@pagopa/io-app-design-system";
-import { ISO18013_5 } from "@pagopa/io-react-native-iso18013";
+import { ISO18013_5 } from "@pagopa/expo-iso18013";
+import {
+  Body,
+  Alert as IOAlert,
+  ModuleSummary,
+  VStack,
+} from "@pagopa/io-app-design-system";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -289,7 +293,6 @@ const ContentView = ({ credential, env }: ContentViewProps) => {
         addListener("onDeviceDisconnected", onDeviceDisconnected),
       );
       listenerSubscriptions.current.push(addListener("onError", onError));
-
       // QR code engagement only (BLE retrieval)
       await ISO18013_5.startEngagement({
         certificates: [x5c],
@@ -298,6 +301,10 @@ const ContentView = ({ credential, env }: ContentViewProps) => {
       });
       setStatus(PROXIMITY_STATUS.STARTED);
     } catch (error) {
+      listenerSubscriptions.current.forEach((subscription) =>
+        subscription.remove(),
+      );
+      listenerSubscriptions.current = [];
       console.log("Error starting the proximity flow", error);
       Alert.alert("Failed to initialize QR engagement");
       setStatus(PROXIMITY_STATUS.STOPPED);
