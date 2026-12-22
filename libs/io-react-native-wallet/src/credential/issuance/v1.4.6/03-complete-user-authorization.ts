@@ -1,5 +1,3 @@
-import type { jsonWebKeySet } from "@pagopa/io-wallet-oid-federation";
-
 import { parseMrtdChallenge } from "@pagopa/io-wallet-oauth2";
 import { sendAuthorizationResponseAndExtractCode } from "@pagopa/io-wallet-oid4vci";
 import {
@@ -10,7 +8,7 @@ import {
 } from "@pagopa/io-wallet-oid4vp";
 import parseUrl from "parse-url";
 
-import type { RequestObject } from "../../presentation";
+import type { JwkSetWithKid, RequestObject } from "../../presentation";
 import type { EvaluatedDcqlQuery, IssuanceApi, IssuerConfig } from "../api";
 
 import {
@@ -294,7 +292,7 @@ const processPidPresentationAndCreateAuthzResponse = async ({
     rpJwks: {
       encrypted_response_enc_values_supported:
         issuerConfig.encrypted_response_enc_values_supported,
-      jwks: { keys: issuerConfig.keys } as jsonWebKeySet,
+      jwks: { keys: issuerConfig.keys } as JwkSetWithKid,
     },
     vp_token,
   });

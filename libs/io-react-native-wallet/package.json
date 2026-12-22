@@ -61,11 +61,11 @@
     "react-native-quick-crypto": "*"
   },
   "dependencies": {
-    "@pagopa/io-wallet-oauth2": "1.5.8",
-    "@pagopa/io-wallet-oid-federation": "1.5.8",
-    "@pagopa/io-wallet-oid4vci": "1.5.8",
-    "@pagopa/io-wallet-oid4vp": "1.5.8",
-    "@pagopa/io-wallet-utils": "1.5.8",
+    "@pagopa/io-wallet-oauth2": "2.1.0",
+    "@pagopa/io-wallet-oid-federation": "2.1.0",
+    "@pagopa/io-wallet-oid4vci": "2.1.0",
+    "@pagopa/io-wallet-oid4vp": "2.1.0",
+    "@pagopa/io-wallet-utils": "2.1.0",
     "@sd-jwt/core": "^0.22.0",
     "@owf/crypto": "^0.4.2",
     "@owf/token-status-list": "^0.4.2",
@@ -77,7 +77,7 @@
     "react-native-url-polyfill": "^4.0.0",
     "uuid": "^14.0.2",
     "valibot": "1.5.0",
-    "zod": "4.3.6"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@pagopa/expo-jwt": "workspace:*",

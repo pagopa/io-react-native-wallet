@@ -1,6 +1,6 @@
 import { hasher } from "@owf/crypto";
 import { EncryptJwe, getJwkFromHeader, JWT } from "@pagopa/expo-jwt";
-import { type CallbackContext, type JwtSigner } from "@pagopa/io-wallet-oauth2";
+import { type CallbackContext, type JwtSigner } from "@pagopa/io-wallet-utils";
 import { X509 } from "jsrsasign";
 
 import type { JWK } from "./jwk";
