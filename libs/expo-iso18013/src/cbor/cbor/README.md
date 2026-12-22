@@ -3,7 +3,7 @@
 This module provides methods to decode CBOR data into readable objects.
 
 ```typescript
-import { CBOR } from '@io-app/expo-iso18013';
+import { CBOR } from '@pagopa/expo-iso18013';
 ```
 
 ## Methods
@@ -47,7 +47,7 @@ This table contains the list of error codes that can be thrown by the `CBOR` mod
 An error can be parsed using the `ModuleErrorSchema` with type `ModuleErrorCodes` exposed by the `CBOR` module. The error can be parsed as follows:
 
 ```typescript
-import { CBOR } from '@io-app/expo-iso18013';
+import { CBOR } from '@pagopa/expo-iso18013';
 try {
   await CBOR.func();
 } catch (error) {

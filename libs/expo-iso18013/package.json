@@ -1,20 +1,20 @@
 {
-  "name": "@io-app/expo-iso18013",
+  "name": "@pagopa/expo-iso18013",
   "version": "0.9.0",
   "description": "Expo module for ISO 18013, CBOR and COSE",
   "license": "MIT",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
   "types": "./lib/typescript/commonjs/index.d.ts",
-  "react-native": "./src/index.tsx",
-  "source": "./src/index.tsx",
+  "react-native": "./src/index.ts",
+  "source": "./src/index.ts",
   "files": ["src", "lib", "android", "ios", "*.podspec", "expo-module.config.json", "!android/build", "!ios/build"],
   "scripts": { "prepack": "bob build" },
   "exports": {
     ".": {
-      "@io-app-it-wallet/source": "./src/index.tsx",
-      "source": "./src/index.tsx",
-      "react-native": "./src/index.tsx",
+      "@io-app-wallet/source": "./src/index.ts",
+      "source": "./src/index.ts",
+      "react-native": "./src/index.ts",
       "import": { "types": "./lib/typescript/module/index.d.ts", "default": "./lib/module/index.js" },
       "require": { "types": "./lib/typescript/commonjs/index.d.ts", "default": "./lib/commonjs/index.js" }
     },
@@ -22,9 +22,8 @@
   },
   "peerDependencies": {
     "@pagopa/io-react-native-crypto": "*",
-    "expo": "*",
-    "react": "*",
-    "react-native": "*"
+    "expo": ">=55.0.0",
+    "react-native": ">=0.83.0"
   },
   "dependencies": { "zod": "4.3.6" },
   "devDependencies": {

@@ -1,8 +1,8 @@
-# @io-app/expo-iso18013
+# @pagopa/expo-iso18013
 
 Expo module for ISO 18013-5 proximity presentation, ISO 18013-7 remote
 presentation, CBOR decoding, and COSE signing and verification. Migrated from
-the MIT-licensed `@pagopa/io-react-native-iso18013`.
+the original MIT-licensed package.
 
 The module requires Expo, React Native and `@pagopa/io-react-native-crypto`.
 Native projects must be rebuilt after adding it; it cannot run in Expo Go.

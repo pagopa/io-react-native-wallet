@@ -1,4 +1,4 @@
-import type { CBOR } from "@pagopa/io-react-native-iso18013";
+import type * as CBOR from "@pagopa/expo-iso18013";
 
 import type { PublicKey, Signer } from "../../../utils/crypto";
 import type { Out } from "../../../utils/misc";

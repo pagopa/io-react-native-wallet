@@ -6,7 +6,7 @@ import {
   getPublicKeyFixed,
   sign,
 } from "@pagopa/io-react-native-crypto";
-import { ISO18013_7 } from "@pagopa/io-react-native-iso18013";
+import { ISO18013_7 } from "@pagopa/expo-iso18013";
 import {
   isLocalKeySigner,
   type LocalKeySigner,

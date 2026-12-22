@@ -3,7 +3,7 @@
 This module provides methods to sign and verify data with COSE.
 
 ```typescript
-import { COSE } from '@io-app/expo-iso18013';
+import { COSE } from '@pagopa/expo-iso18013';
 ```
 
 ### Methods
@@ -56,7 +56,7 @@ This table contains the list of error codes that can be thrown by the `COSE` mod
 An error can be parsed using the `ModuleErrorSchema` with type `ModuleErrorCodes` exposed by the `COSE` module. The error can be parsed as follows:
 
 ```typescript
-import { COSE } from '@io-app/expo-iso18013';
+import { COSE } from '@pagopa/expo-iso18013';
 try {
   await COSE.func();
 } catch (error) {

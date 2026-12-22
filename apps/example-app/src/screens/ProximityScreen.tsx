@@ -4,7 +4,7 @@ import {
   ModuleSummary,
   VStack,
 } from "@pagopa/io-app-design-system";
-import { ISO18013_5 } from "@pagopa/io-react-native-iso18013";
+import { ISO18013_5 } from "@pagopa/expo-iso18013";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
