@@ -1,5 +1,5 @@
-import { type PublicKey as CryptoPublicKey } from "@pagopa/io-react-native-crypto";
 import { CBOR, COSE } from "@pagopa/expo-iso18013";
+import { type PublicKey as CryptoPublicKey } from "@pagopa/io-react-native-crypto";
 import { b64utob64 } from "jsrsasign";
 
 import { MissingX509CertsError } from "../trust/common/errors";
