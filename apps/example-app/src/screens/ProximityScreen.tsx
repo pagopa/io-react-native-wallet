@@ -9,13 +9,11 @@ import type { CredentialResult, EnvType } from "../store/types";
 
 import { QrCodeImage } from "../components/QrCodeImage";
 import { useDebugInfo } from "../hooks/useDebugInfo";
-import { selectWalletInstanceAttestationAsMdoc } from "../store/reducers/attestation";
 import { selectCredential } from "../store/reducers/credential";
 import { selectEnv, selectItwVersion } from "../store/reducers/environment";
 import { useAppSelector } from "../store/utils";
 import { base64UrlToBase64 } from "../utils/base64";
 import { getTrustAnchorX509Certificate } from "../utils/credential";
-import { WIA_KEYTAG } from "../utils/crypto";
 import { getEnv } from "../utils/environment";
 import {
   type EventsPayload,
@@ -51,33 +49,23 @@ enum PROXIMITY_STATUS {
 }
 
 export const ProximityScreen = () => {
-  const walletAttestationMdoc = useAppSelector(
-    selectWalletInstanceAttestationAsMdoc,
-  );
   const mDL = useAppSelector(selectCredential("mso_mdoc_mDL"));
   const env = useAppSelector(selectEnv);
 
-  if (!walletAttestationMdoc || !mDL) {
+  if (!mDL) {
     return <></>;
   }
 
-  return (
-    <ContentView
-      attestation={walletAttestationMdoc}
-      credential={mDL}
-      env={env}
-    />
-  );
+  return <ContentView credential={mDL} env={env} />;
 };
 
 interface ContentViewProps {
-  attestation: string;
   credential: CredentialResult;
   env: EnvType;
 }
 
 // eslint-disable-next-line max-lines-per-function
-const ContentView = ({ attestation, credential, env }: ContentViewProps) => {
+const ContentView = ({ credential, env }: ContentViewProps) => {
   const [status, setStatus] = useState<PROXIMITY_STATUS>(
     PROXIMITY_STATUS.STARTING,
   );
@@ -92,7 +80,6 @@ const ContentView = ({ attestation, credential, env }: ContentViewProps) => {
   const listenerSubscriptions = useRef<ReturnType<typeof addListener>[]>([]);
 
   useDebugInfo({
-    attestation,
     credential,
   });
 
@@ -118,11 +105,6 @@ const ContentView = ({ attestation, credential, env }: ContentViewProps) => {
    */
   const sendDocument = async (verifierRequest: VerifierRequest["request"]) => {
     const documents: RequestedDocument[] = [
-      {
-        alias: WIA_KEYTAG,
-        docType: WELL_KNOWN_CREDENTIALS.wia,
-        issuerSignedContent: base64UrlToBase64(attestation),
-      },
       {
         alias: credential.keyTag,
         docType: WELL_KNOWN_CREDENTIALS.mdl,
@@ -284,21 +266,16 @@ const ContentView = ({ attestation, credential, env }: ContentViewProps) => {
       return;
     }
     try {
-      // QR code engagement only (BLE retrieval)
-      await ISO18013_5.startEngagement({
-        certificates: [x5c],
-        engagementModes: ["qrcode"],
-        retrievalMethods: ["ble"],
-      });
-
-      // Register listeners
-      ISO18013_5.addListener(
-        "onQrCodeString",
-        (payload: ISO18013_5.EventsPayload["onQrCodeString"]) => {
-          setQrCode(payload.data);
-        },
+      // Register listeners before starting the engagement, otherwise the QR code event may be missed
+      listenerSubscriptions.current.forEach((subscription) =>
+        subscription.remove(),
       );
-
+      listenerSubscriptions.current = [];
+      listenerSubscriptions.current.push(
+        addListener("onQrCodeString", (payload) => {
+          setQrCode(payload.data);
+        }),
+      );
       listenerSubscriptions.current.push(
         addListener("onDeviceConnecting", handleOnDeviceConnecting),
       );
@@ -312,6 +289,13 @@ const ContentView = ({ attestation, credential, env }: ContentViewProps) => {
         addListener("onDeviceDisconnected", onDeviceDisconnected),
       );
       listenerSubscriptions.current.push(addListener("onError", onError));
+
+      // QR code engagement only (BLE retrieval)
+      await ISO18013_5.startEngagement({
+        certificates: [x5c],
+        engagementModes: ["qrcode"],
+        retrievalMethods: ["ble"],
+      });
       setStatus(PROXIMITY_STATUS.STARTED);
     } catch (error) {
       console.log("Error starting the proximity flow", error);
