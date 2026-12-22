@@ -67,10 +67,12 @@ export const IssuerConfig = z.object({
   credential_endpoint: z.string(),
   credential_issuance_batch_size: z.number().optional(),
   credential_issuer: z.string(),
+  deferred_credential_endpoint: z.string().optional(),
   encrypted_response_enc_values_supported: z.array(z.string()).optional(),
   federation_entity: FederationEntityMetadata,
   keys: z.array(JWK),
   nonce_endpoint: z.string(),
+  notification_endpoint: z.string().optional(),
   pushed_authorization_request_endpoint: z.string(),
   /**
    * @deprecated

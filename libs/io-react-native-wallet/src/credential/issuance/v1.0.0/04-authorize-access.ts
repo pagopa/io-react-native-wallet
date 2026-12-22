@@ -4,7 +4,11 @@ import type { IssuanceApi } from "../api";
 
 import { assertLocalSigners } from "../../../utils/crypto";
 import { createDPopToken } from "../../../utils/dpop";
-import { IssuerResponseError, ValidationFailed } from "../../../utils/errors";
+import {
+  IssuerResponseError,
+  UnimplementedFeatureError,
+  ValidationFailed,
+} from "../../../utils/errors";
 import { Logger, LogLevel } from "../../../utils/logging";
 import { hasStatusOrThrow } from "../../../utils/misc";
 import { createPopToken } from "../../../utils/pop";
@@ -95,4 +99,8 @@ export const authorizeAccess: IssuanceApi["authorizeAccess"] = async (
   }
 
   return { accessToken: tokenRes.data };
+};
+
+export const refreshAccessToken: IssuanceApi["refreshAccessToken"] = () => {
+  throw new UnimplementedFeatureError("refreshAccessToken", "1.0.0");
 };

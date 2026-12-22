@@ -77,6 +77,8 @@ export const mapToIssuerConfig = createMapper<
       credential_issuance_batch_size:
         openid_credential_issuer.batch_credential_issuance?.batch_size,
       credential_issuer: openid_credential_issuer.credential_issuer,
+      deferred_credential_endpoint:
+        openid_credential_issuer.deferred_credential_endpoint,
       encrypted_response_enc_values_supported:
         openid_credential_verifier?.encrypted_response_enc_values_supported,
       federation_entity: federation_entity ?? {},
@@ -85,6 +87,7 @@ export const mapToIssuerConfig = createMapper<
         ...oauthAuthorizationServer.jwks.keys,
       ] as JWK[],
       nonce_endpoint: openid_credential_issuer.nonce_endpoint ?? "",
+      notification_endpoint: openid_credential_issuer.notification_endpoint,
       pushed_authorization_request_endpoint:
         oauthAuthorizationServer.pushed_authorization_request_endpoint,
       token_endpoint: oauthAuthorizationServer.token_endpoint,

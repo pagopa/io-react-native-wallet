@@ -27,7 +27,11 @@ graph TD;
     6[KeyAttestation.getAttestation]
     7[obtainCredential]
     8[verifyAndParseCredential]
+    9[sendNotification]
+    D1[obtainDeferredCredential]
+    D2[refreshAccessToken]
     credSel{Is credential an eID?}
+    deferredSel{Is the result deferred?}
     proofSel{Requires MRTD PoP?}
     M1[continueUserAuthorizationWithMRTDPoPChallenge]
     subgraph MRTD PoP flow
@@ -49,7 +53,12 @@ graph TD;
     E4 --> 5
     5 --> 6
     6 --> 7
-    7 --> 8
+    7 --> deferredSel
+    deferredSel -->|No| 8
+    deferredSel -->|Yes, after interval| D1
+    D2 -.->|Access Token expired| D1
+    D1 --> deferredSel
+    8 --> 9
 
     M1 --> M2
     M2 --> M3
@@ -64,9 +73,12 @@ The following errors are mapped to a `IssuerResponseError` with specific codes.
 
 | HTTP Status     | Error Code                               | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | --------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `201 Created`   | `ERR_CREDENTIAL_ISSUING_NOT_SYNCHRONOUS` | This response is returned by the credential issuer when the request has been queued because the credential cannot be issued synchronously. The consumer should try to obtain the credential at a later time. Although `201 Created` is not considered an error, it is mapped as an error in this context in order to handle the case where the credential issuance is not synchronous. This allows keeping the flow consistent and handle the case where the credential is not immediately available. |
+| `201 Created`   | `ERR_CREDENTIAL_ISSUING_NOT_SYNCHRONOUS` | Only in version `1.0.0`. This response is returned by the credential issuer when the request has been queued because the credential cannot be issued synchronously. The consumer should try to obtain the credential at a later time. Although `201 Created` is not considered an error, it is mapped as an error in this context in order to handle the case where the credential issuance is not synchronous. This allows keeping the flow consistent and handle the case where the credential is not immediately available. |
+| `400 Bad Request` | `ERR_INVALID_TRANSACTION_ID`           | Returned by `obtainDeferredCredential` when the Deferred Endpoint does not recognize the `transaction_id` (`invalid_transaction_id`), because it is invalid or expired. The issuance must be started again. |
 | `403 Forbidden` | `ERR_CREDENTIAL_INVALID_STATUS`          | This response is returned by the credential issuer when the requested credential has an invalid status. It might contain more details in the `reason` property.                                                                                                                                                                                                                                                                                                                                       |
 | `404 Not Found` | `ERR_CREDENTIAL_INVALID_STATUS`          | This response is returned by the credential issuer when the authenticated user is not entitled to receive the requested credential. It might contain more details in the `reason` property.                                                                                                                                                                                                                                                                                                           |
+| `*`             | `ERR_REFRESH_TOKEN_FAILED`               | Returned by `refreshAccessToken` when the Access Token cannot be refreshed. When `reason.error` is `invalid_grant` the Refresh Token is invalid or expired, and the issuance must be started again. |
+| `*`             | `ERR_NOTIFICATION_FAILED`                | Returned by `sendNotification` when the Notification Endpoint returns an error. |
 | `*`             | `ERR_ISSUER_GENERIC_ERROR`               | This is a generic error code to map unexpected errors that occurred when interacting with the Issuer.                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Strong authentication for eID issuance (Query Mode)
@@ -105,6 +117,71 @@ The expected result from the authentication process is in `form_post.jwt` format
 ## Batch issuance
 
 To obtain a batch of credentials the Issuance module exposes a dedicated method—`obtainCredentialsBatch`—that returns a list of credentials of the same type with different cryptographic data. For this reason the caller must generate multiple keys and attest them in a single Key Attestation.
+
+## Deferred issuance
+
+Starting from version `1.4.6`, the Credential Issuer can issue a credential with a deferred flow, when the credential cannot be issued immediately. For this reason `obtainCredential` and `obtainCredentialsBatch` return an `ObtainCredentialResult`, which can be:
+
+- `immediate`: the credentials are issued, along with an optional `notificationId`;
+- `deferred`: the credentials will be available later and must be requested with `obtainDeferredCredential`, using the returned `transactionId`, after at least `interval` seconds.
+
+The request to the Deferred Endpoint may happen days later: the consumer must store the `transactionId`, the Access Token, the Refresh Token and the keys used during the issuance (DPoP and credential keys). If the Access Token is expired, a new one can be obtained with `refreshAccessToken`, which also returns a new Refresh Token. The DPoP signer must always be the same used in `authorizeAccess`.
+
+If the credential is still not ready, `obtainDeferredCredential` returns a new `deferred` result and the request must be repeated after the new `interval`. In batch issuance, a single `transactionId` covers all the credentials of the batch.
+
+After storing the credentials, the consumer should notify the Credential Issuer with `sendNotification`, using the `notificationId` and one of the events `credential_accepted`, `credential_deleted` or `credential_failure`.
+
+In version `1.0.0` the deferred flow is not supported and `obtainDeferredCredential`, `refreshAccessToken` and `sendNotification` throw an `UnimplementedFeatureError`.
+
+<details>
+  <summary>Deferred issuance flow</summary>
+
+```ts
+const result = await wallet.CredentialIssuance.obtainCredential(
+  issuerConf,
+  accessToken,
+  clientId,
+  credentialDefinition,
+  { credentialSigner, dPopSigner, keyAttestation, appFetch }
+);
+
+if (result.type === "deferred") {
+  // Store the transaction ID, tokens and keys, and retry after `result.interval` seconds
+  const { transactionId } = result;
+
+  // Later, if the Access Token is expired, refresh it
+  const { accessToken: refreshedAccessToken } =
+    await wallet.CredentialIssuance.refreshAccessToken(
+      issuerConf,
+      accessToken.refresh_token!,
+      { walletInstanceAttestation, wiaSigner, dPopSigner, appFetch }
+    );
+
+  const deferredResult =
+    await wallet.CredentialIssuance.obtainDeferredCredential(
+      issuerConf,
+      refreshedAccessToken,
+      {
+        credential_configuration_id: credentialDefinition.credential_configuration_id,
+        transaction_id: transactionId,
+      },
+      { dPopSigner, appFetch }
+    );
+  // `deferredResult` can be `immediate` or `deferred` again
+}
+
+// When the result is `immediate`, verify and store the credentials, then notify the Credential Issuer
+if (result.type === "immediate" && result.notificationId) {
+  await wallet.CredentialIssuance.sendNotification(
+    issuerConf,
+    accessToken,
+    { notificationId: result.notificationId, event: "credential_accepted" },
+    { dPopSigner, appFetch }
+  );
+}
+```
+
+</details>
 
 ## Examples
 
@@ -239,7 +316,7 @@ const { credential_configuration_id, credential_identifiers } =
     accessToken.authorization_details[0]!;
 
  // Obtain the credential
-const { credential, format } = await wallet.CredentialIssuance.obtainCredential(
+const result = await wallet.CredentialIssuance.obtainCredential(
   issuerConf,
   accessToken,
   clientId,
@@ -254,6 +331,10 @@ const { credential, format } = await wallet.CredentialIssuance.obtainCredential(
     appFetch,
   }
 );
+
+// See the "Deferred issuance" section to handle the deferred result
+if (result.type === "deferred") throw new Error("Deferred issuance");
+const { credential, format } = result.credentials[0]!;
 
 // The certificate below is required to perform the `x5chain` validation of credentials in `mdoc` format.
 // In a real-world scenario, it must be obtained from the appropriate endpoint exposed by the Trust Anchor
@@ -401,7 +482,7 @@ const { credential_configuration_id, credential_identifiers } =
     );
 
 // Obtain che eID credential
-const { credential, format } = await wallet.CredentialIssuance.obtainCredential(
+const result = await wallet.CredentialIssuance.obtainCredential(
   issuerConf,
   accessToken,
   clientId,
@@ -416,6 +497,10 @@ const { credential, format } = await wallet.CredentialIssuance.obtainCredential(
     appFetch,
   }
 );
+
+// See the "Deferred issuance" section to handle the deferred result
+if (result.type === "deferred") throw new Error("Deferred issuance");
+const { credential, format } = result.credentials[0]!;
 
 // Parse and verify the eID credential
 const { parsedCredential, issuedAt, expiration } = await wallet.CredentialIssuance.verifyAndParseCredential(

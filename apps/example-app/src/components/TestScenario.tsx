@@ -6,11 +6,14 @@ import {
 } from "@pagopa/io-app-design-system";
 import React, { useCallback, useEffect, useState } from "react";
 
+import type { IssuanceInfo } from "../store/reducers/issuance";
 import type { AsyncStatus } from "../store/types";
 
 export type TestScenarioProp = {
   icon: IOIcons;
   isPresent?: boolean;
+  /** Badge text shown while loading */
+  loadingMessage?: string;
   onPress: () => void;
   successMessage?: string;
   title: string;
@@ -21,6 +24,7 @@ export default function TestScenario({
   icon,
   isLoading,
   isPresent = false,
+  loadingMessage,
   onPress,
   successMessage = "OBTAINED",
   title,
@@ -42,14 +46,16 @@ export default function TestScenario({
   }, [isLoading]);
 
   const getBadge = useCallback((): Badge | undefined => {
-    if (isPresent) {
+    if (isLoading && loadingMessage) {
+      return { text: loadingMessage, variant: "highlight" };
+    } else if (isPresent) {
       return { text: successMessage, variant: "success" };
     } else if (hasError.status) {
       return { text: "ERROR", variant: "error" };
     } else {
       return undefined;
     }
-  }, [hasError, isPresent, successMessage]);
+  }, [hasError, isLoading, isPresent, loadingMessage, successMessage]);
 
   return (
     <ModuleCredential
@@ -61,3 +67,18 @@ export default function TestScenario({
     />
   );
 }
+
+/**
+ * Returns the badge messages that describe the progress of a deferred issuance.
+ * @param info The progress of the last issuance of the credential
+ */
+export const getIssuanceBadgeMessages = (
+  info: IssuanceInfo | undefined,
+): Pick<TestScenarioProp, "loadingMessage" | "successMessage"> => {
+  if (!info?.deferred) {
+    return {};
+  }
+  return info.status === "pending"
+    ? { loadingMessage: "DEFERRED" }
+    : { successMessage: "OBTAINED (DEFERRED)" };
+};

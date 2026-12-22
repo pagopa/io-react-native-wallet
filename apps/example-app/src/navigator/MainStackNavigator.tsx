@@ -3,10 +3,14 @@ import { DefaultTheme, type Theme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect } from "react";
 
-import type { SupportedCredentialsWithoutPid } from "../store/types";
+import type {
+  SupportedCredentials,
+  SupportedCredentialsWithoutPid,
+} from "../store/types";
 
 import { HeaderTitle } from "../components/HeaderTitle";
 import { useIoSessionCheck } from "../hooks/useIoSessionCheck";
+import { useIssuanceDetailsAutoOpen } from "../hooks/useIssuanceDetailsAutoOpen";
 import { CieAuthenticationScreen } from "../screens/cie/CieAuthenticationScreen";
 import { CieIdAuthenticationScreen } from "../screens/cie/CieIdAuthenticationScreen";
 import { CieInternalAuthenticationScreen } from "../screens/cie/CieInternalAuthenticationScreen";
@@ -14,6 +18,7 @@ import { CredentialsCatalogueScreen } from "../screens/CredentialsCatalogue";
 import { CredentialScreen } from "../screens/CredentialScreen";
 import { CredentialStatusScreen } from "../screens/CredentialStatusScreen";
 import HomeScreen from "../screens/HomeScreen";
+import { IssuanceDetailsScreen } from "../screens/IssuanceDetailsScreen";
 import { IntegrityScreen } from "../screens/libraries/IntegrityScreen";
 import { JwtScreen } from "../screens/libraries/JwtScreen";
 import { LibrariesScreen } from "../screens/libraries/LibrariesScreen";
@@ -65,6 +70,7 @@ export type MainStackNavParamList = {
   IdpLogin: { idp: string };
   IdpSelection: undefined;
   Integrity: undefined;
+  IssuanceDetails: { credentialType: SupportedCredentials };
   Jwt: undefined;
   Libraries: undefined;
   Login: undefined;
@@ -102,6 +108,7 @@ export const MainStackNavigator = () => {
   const dispatch = useAppDispatch();
 
   useIoSessionCheck();
+  useIssuanceDetailsAutoOpen();
 
   /**
    * Sets the logging environment when the selected environment changes.
@@ -246,6 +253,17 @@ export const MainStackNavigator = () => {
             component={SettingsScreen}
             name="Settings"
             options={{ title: "Settings" }}
+          />
+          <Stack.Screen
+            component={IssuanceDetailsScreen}
+            name="IssuanceDetails"
+            options={{
+              gestureEnabled: false,
+              headerShown: false,
+              presentation: "formSheet",
+              sheetAllowedDetents: "fitToContents",
+              sheetCornerRadius: 24,
+            }}
           />
         </Stack.Group>
       ) : (

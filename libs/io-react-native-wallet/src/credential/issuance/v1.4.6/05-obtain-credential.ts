@@ -1,17 +1,26 @@
 import { createTokenDPoP } from "@pagopa/io-wallet-oauth2";
 import {
   createCredentialRequest,
+  type CredentialResponse,
   fetchCredentialResponse,
+  fetchDeferredCredentialResponse,
+  DeferredCredentialError as SdkDeferredCredentialError,
 } from "@pagopa/io-wallet-oid4vci";
 import {
   type CallbackContext,
   type JwtSignerJwk,
   UnexpectedStatusCodeError as SdkUnexpectedStatusCodeError,
+  ValidationError as SdkValidationError,
 } from "@pagopa/io-wallet-utils";
 import { v4 as uuidv4 } from "uuid";
 
 import type { Signer } from "../../../utils/crypto";
-import type { IssuanceApi, IssuerConfig } from "../api";
+import type {
+  CredentialFormat,
+  IssuanceApi,
+  IssuerConfig,
+  ObtainCredentialResult,
+} from "../api";
 import type { AuthorizeAccessApi } from "../api/04-authorize-access";
 
 import {
@@ -40,6 +49,61 @@ interface CreateRequestParams {
   issuerConf: IssuerConfig;
   keyAttestationJwt: string;
 }
+
+/**
+ * Creates a DPoP proof bound to the Access Token (`ath` claim) for a POST request
+ * to a protected endpoint of the Credential Issuer.
+ */
+export const createAccessTokenDPoP = async (
+  dPopSigner: Signer,
+  accessToken: string,
+  url: string,
+) => {
+  const { jwt } = await createTokenDPoP({
+    accessToken,
+    callbacks: {
+      ...partialCallbacks,
+      signJwt: createSignJwtFromSigner(dPopSigner),
+    },
+    jti: uuidv4(),
+    signer: {
+      alg: "ES256",
+      method: "jwk",
+      publicJwk: await dPopSigner.getPublicKey(),
+    },
+    tokenRequest: { method: "POST", url },
+  });
+  return jwt;
+};
+
+/**
+ * Maps the SDK Credential Response, which can be immediate or deferred, to {@link ObtainCredentialResult}.
+ */
+const mapCredentialResponse = (
+  credentialRes: CredentialResponse,
+  format: CredentialFormat,
+): ObtainCredentialResult => {
+  if ("transaction_id" in credentialRes) {
+    if (!("interval" in credentialRes)) {
+      throw new ValidationFailed({
+        message: "The deferred Credential Response does not contain interval",
+      });
+    }
+    return {
+      interval: credentialRes.interval,
+      transactionId: credentialRes.transaction_id,
+      type: "deferred",
+    };
+  }
+  return {
+    credentials: credentialRes.credentials.map(({ credential }) => ({
+      credential,
+      format,
+    })),
+    notificationId: credentialRes.notification_id,
+    type: "immediate",
+  };
+};
 
 /**
  * Helper to create a credential request and fetch it from the issuer.
@@ -112,23 +176,11 @@ export const requestCredentials = async ({
     signers,
   });
 
-  const credentialDPoP = await createTokenDPoP({
-    accessToken: accessToken.access_token,
-    callbacks: {
-      ...partialCallbacks,
-      signJwt: createSignJwtFromSigner(dPopSigner),
-    },
-    jti: uuidv4(),
-    signer: {
-      alg: "ES256",
-      method: "jwk",
-      publicJwk: await dPopSigner.getPublicKey(),
-    },
-    tokenRequest: {
-      method: "POST",
-      url: issuerConf.credential_endpoint,
-    },
-  });
+  const credentialDPoP = await createAccessTokenDPoP(
+    dPopSigner,
+    accessToken.access_token,
+    issuerConf.credential_endpoint,
+  );
 
   return await fetchCredentialResponse({
     accessToken: accessToken.access_token,
@@ -137,7 +189,7 @@ export const requestCredentials = async ({
     },
     credentialEndpoint: issuerConf.credential_endpoint,
     credentialRequest: credentialRequest,
-    dPoP: credentialDPoP.jwt,
+    dPoP: credentialDPoP,
   }).catch(handleObtainCredentialError);
 };
 
@@ -204,17 +256,16 @@ export const obtainCredential: IssuanceApi["obtainCredential"] = async (
   const issuerCredentialConfig =
     issuerConf.credential_configurations_supported[credential_configuration_id];
 
-  if ("transaction_id" in credentialRes) {
-    throw new IoWalletError("Deferred issuance is not supported");
-  }
+  const result = mapCredentialResponse(
+    credentialRes,
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- value validated as defined above
+    issuerCredentialConfig!.format,
+  );
 
   // TODO: [SIW-2264] Handle multiple credentials
-  return {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- value validated as defined above
-    credential: credentialRes.credentials.at(0)!.credential,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- value validated as defined above
-    format: issuerCredentialConfig!.format,
-  };
+  return result.type === "immediate"
+    ? { ...result, credentials: result.credentials.slice(0, 1) }
+    : result;
 };
 
 export const obtainCredentialsBatch: IssuanceApi["obtainCredentialsBatch"] =
@@ -251,21 +302,68 @@ export const obtainCredentialsBatch: IssuanceApi["obtainCredentialsBatch"] =
         credential_configuration_id
       ];
 
-    if ("transaction_id" in credentialRes) {
-      throw new IoWalletError("Deferred issuance is not currently supported");
-    }
+    const result = mapCredentialResponse(
+      credentialRes,
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- value validated as defined above
+      issuerCredentialConfig!.format,
+    );
 
-    if (credentialRes.credentials.length !== credentialSigners.length) {
+    if (
+      result.type === "immediate" &&
+      result.credentials.length !== credentialSigners.length
+    ) {
       throw new IoWalletError(
-        `Batch size mismatch: expected ${credentialSigners.length} credentials, but got ${credentialRes.credentials.length}`,
+        `Batch size mismatch: expected ${credentialSigners.length} credentials, but got ${result.credentials.length}`,
       );
     }
 
-    return credentialRes.credentials.map(({ credential }) => ({
-      credential,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- value validated as defined above
-      format: issuerCredentialConfig!.format,
-    }));
+    return result;
+  };
+
+export const obtainDeferredCredential: IssuanceApi["obtainDeferredCredential"] =
+  async (issuerConf, accessToken, deferredCredential, context) => {
+    const { appFetch = fetch, dPopSigner } = context;
+    const { credential_configuration_id, transaction_id } = deferredCredential;
+    const deferredCredentialEndpoint = issuerConf.deferred_credential_endpoint;
+
+    if (!deferredCredentialEndpoint) {
+      throw new ValidationFailed({
+        message: "The Credential Issuer does not support the Deferred Endpoint",
+      });
+    }
+
+    const issuerCredentialConfig =
+      issuerConf.credential_configurations_supported[
+        credential_configuration_id
+      ];
+
+    if (!issuerCredentialConfig) {
+      throw new ValidationFailed({
+        message: `Credential configuration ${credential_configuration_id} not supported by the Credential Issuer`,
+      });
+    }
+
+    const dPoP = await createAccessTokenDPoP(
+      dPopSigner,
+      accessToken.access_token,
+      deferredCredentialEndpoint,
+    );
+
+    const credentialRes = await fetchDeferredCredentialResponse({
+      accessToken: accessToken.access_token,
+      callbacks: { fetch: appFetch },
+      config: sdkConfigV1_4,
+      deferredCredentialEndpoint,
+      dPoP,
+      transactionId: transaction_id,
+    }).catch(handleObtainDeferredCredentialError);
+
+    Logger.log(
+      LogLevel.DEBUG,
+      `Deferred Credential Response: ${JSON.stringify(credentialRes)}`,
+    );
+
+    return mapCredentialResponse(credentialRes, issuerCredentialConfig.format);
   };
 
 /**
@@ -274,7 +372,7 @@ export const obtainCredentialsBatch: IssuanceApi["obtainCredentialsBatch"] =
  * @param e - The error to be handled
  * @throws {IssuerResponseError} with a specific code for more context
  */
-const handleObtainCredentialError = (e: unknown) => {
+const handleObtainCredentialError = (e: unknown): never => {
   Logger.log(LogLevel.ERROR, `Error occurred while obtaining credential: ${e}`);
 
   if (!(e instanceof SdkUnexpectedStatusCodeError)) {
@@ -295,4 +393,34 @@ const handleObtainCredentialError = (e: unknown) => {
       message: "Unable to obtain the requested credential",
     })
     .buildFrom(e);
+};
+
+/**
+ * Handle the deferred credential error by mapping it to a custom exception.
+ * @param e - The error to be handled
+ * @throws {IssuerResponseError} with a specific code for more context
+ * @throws {ValidationFailed} if the response is invalid, e.g. the `transaction_id` does not match the request
+ */
+const handleObtainDeferredCredentialError = (e: unknown): never => {
+  if (
+    e instanceof SdkDeferredCredentialError &&
+    e.errorCode === "invalid_transaction_id"
+  ) {
+    Logger.log(LogLevel.ERROR, `Invalid deferred transaction ID: ${e}`);
+    throw new IssuerResponseError({
+      code: IssuerResponseErrorCodes.InvalidTransactionId,
+      message: "The transaction ID is invalid or expired",
+      reason: e.reason,
+      statusCode: e.statusCode,
+    });
+  }
+
+  if (e instanceof SdkValidationError) {
+    throw new ValidationFailed({
+      message: "Deferred Credential Response validation failed",
+      reason: e.message,
+    });
+  }
+
+  return handleObtainCredentialError(e);
 };

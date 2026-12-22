@@ -1,9 +1,19 @@
 import { fetchCredentialResponse } from "@pagopa/io-wallet-oid4vci";
 
 import type { Signer } from "../../../../utils/crypto";
-import type { IssuerConfig } from "../../api";
+import type { IssuerConfig, TokenResponse } from "../../api";
 
-import { requestCredentials } from "../05-obtain-credential";
+import {
+  obtainCredential,
+  obtainCredentialsBatch,
+  obtainDeferredCredential,
+  requestCredentials,
+} from "../05-obtain-credential";
+import {
+  IssuerResponseError,
+  IssuerResponseErrorCodes,
+  ValidationFailed,
+} from "../../../../utils/errors";
 
 jest.mock("@pagopa/io-wallet-oid4vci", () => ({
   ...jest.requireActual("@pagopa/io-wallet-oid4vci"),
@@ -75,5 +85,251 @@ describe("requestCredentials", () => {
         },
       }),
     );
+  });
+});
+
+const issuerConf = {
+  credential_configurations_supported: {
+    dc_sd_jwt_mDL: { format: "dc+sd-jwt" },
+  },
+  credential_endpoint: "https://issuer-example/credential",
+  deferred_credential_endpoint: "https://issuer-example/deferred",
+  nonce_endpoint: "https://issuer-example/nonce",
+} as unknown as IssuerConfig;
+
+const accessToken: TokenResponse = {
+  access_token: "mock-access-token",
+  authorization_details: [
+    {
+      credential_configuration_id: "dc_sd_jwt_mDL",
+      credential_identifiers: ["mDL-1"],
+      type: "openid_credential",
+    },
+  ],
+  token_type: "DPoP",
+};
+
+const credentialDefinition = {
+  credential_configuration_id: "dc_sd_jwt_mDL",
+  credential_identifier: "mDL-1",
+};
+
+const jsonResponse = (body: unknown, status: number) =>
+  new Response(JSON.stringify(body), {
+    headers: { "content-type": "application/json" },
+    status,
+  });
+
+const mockNonceFetch = () =>
+  jest.fn().mockResolvedValueOnce(jsonResponse({ c_nonce: "nonce" }, 200));
+
+describe("obtainCredential", () => {
+  it("returns the immediate result with the notification ID", async () => {
+    jest.mocked(fetchCredentialResponse).mockResolvedValueOnce({
+      credentials: [{ credential: "credential-1" }],
+      notification_id: "notification-1",
+    });
+
+    const result = await obtainCredential(
+      issuerConf,
+      accessToken,
+      "client-id",
+      credentialDefinition,
+      {
+        appFetch: mockNonceFetch(),
+        credentialSigner: createMockSigner("key-1", "1"),
+        dPopSigner: createMockSigner("dpop", "2"),
+        keyAttestation: "mock-key-attestation",
+      },
+    );
+
+    expect(result).toEqual({
+      credentials: [{ credential: "credential-1", format: "dc+sd-jwt" }],
+      notificationId: "notification-1",
+      type: "immediate",
+    });
+  });
+
+  it("returns the deferred result when the Credential Issuer responds with a transaction ID", async () => {
+    jest.mocked(fetchCredentialResponse).mockResolvedValueOnce({
+      interval: 3600,
+      transaction_id: "transaction-1",
+    });
+
+    const result = await obtainCredential(
+      issuerConf,
+      accessToken,
+      "client-id",
+      credentialDefinition,
+      {
+        appFetch: mockNonceFetch(),
+        credentialSigner: createMockSigner("key-1", "1"),
+        dPopSigner: createMockSigner("dpop", "2"),
+        keyAttestation: "mock-key-attestation",
+      },
+    );
+
+    expect(result).toEqual({
+      interval: 3600,
+      transactionId: "transaction-1",
+      type: "deferred",
+    });
+  });
+});
+
+describe("obtainCredentialsBatch", () => {
+  const batchContext = () => ({
+    appFetch: mockNonceFetch(),
+    credentialSigners: [
+      createMockSigner("key-1", "1"),
+      createMockSigner("key-2", "2"),
+    ],
+    dPopSigner: createMockSigner("dpop", "3"),
+    keyAttestation: "mock-key-attestation",
+  });
+
+  it("returns the deferred result for the whole batch", async () => {
+    jest.mocked(fetchCredentialResponse).mockResolvedValueOnce({
+      interval: 60,
+      transaction_id: "transaction-1",
+    });
+
+    const result = await obtainCredentialsBatch(
+      issuerConf,
+      accessToken,
+      "client-id",
+      credentialDefinition,
+      batchContext(),
+    );
+
+    expect(result).toEqual({
+      interval: 60,
+      transactionId: "transaction-1",
+      type: "deferred",
+    });
+  });
+
+  it("throws when the batch size does not match", async () => {
+    jest.mocked(fetchCredentialResponse).mockResolvedValueOnce({
+      credentials: [{ credential: "credential-1" }],
+    });
+
+    await expect(
+      obtainCredentialsBatch(
+        issuerConf,
+        accessToken,
+        "client-id",
+        credentialDefinition,
+        batchContext(),
+      ),
+    ).rejects.toThrow("Batch size mismatch");
+  });
+});
+
+describe("obtainDeferredCredential", () => {
+  const deferredCredential = {
+    credential_configuration_id: "dc_sd_jwt_mDL",
+    transaction_id: "transaction-1",
+  };
+
+  const callDeferred = (appFetch: jest.Mock, conf = issuerConf) =>
+    obtainDeferredCredential(conf, accessToken, deferredCredential, {
+      appFetch,
+      dPopSigner: createMockSigner("dpop", "1"),
+    });
+
+  it("returns all the issued credentials when the Credential Issuer responds with 200", async () => {
+    const appFetch = jest.fn().mockResolvedValueOnce(
+      jsonResponse(
+        {
+          credentials: [
+            { credential: "credential-1" },
+            { credential: "credential-2" },
+          ],
+          notification_id: "notification-1",
+        },
+        200,
+      ),
+    );
+
+    await expect(callDeferred(appFetch)).resolves.toEqual({
+      credentials: [
+        { credential: "credential-1", format: "dc+sd-jwt" },
+        { credential: "credential-2", format: "dc+sd-jwt" },
+      ],
+      notificationId: "notification-1",
+      type: "immediate",
+    });
+
+    const [url, { body, headers }] = appFetch.mock.lastCall;
+    expect(url).toBe("https://issuer-example/deferred");
+    expect(JSON.parse(body)).toEqual({ transaction_id: "transaction-1" });
+    expect(headers).toEqual(
+      expect.objectContaining({
+        Authorization: "DPoP mock-access-token",
+        DPoP: expect.any(String),
+      }),
+    );
+  });
+
+  it("returns a new deferred result when the Credential Issuer responds with 202", async () => {
+    const appFetch = jest
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ interval: 120, transaction_id: "transaction-1" }, 202),
+      );
+
+    await expect(callDeferred(appFetch)).resolves.toEqual({
+      interval: 120,
+      transactionId: "transaction-1",
+      type: "deferred",
+    });
+  });
+
+  it("throws ValidationFailed when the 202 transaction ID does not match the request", async () => {
+    const appFetch = jest
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ interval: 120, transaction_id: "other" }, 202),
+      );
+
+    await expect(callDeferred(appFetch)).rejects.toBeInstanceOf(
+      ValidationFailed,
+    );
+  });
+
+  it("throws InvalidTransactionId when the transaction ID is invalid", async () => {
+    const appFetch = jest
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ error: "invalid_transaction_id" }, 400),
+      );
+
+    await expect(callDeferred(appFetch)).rejects.toMatchObject({
+      code: IssuerResponseErrorCodes.InvalidTransactionId,
+      statusCode: 400,
+    });
+  });
+
+  it("throws CredentialRequestFailed for other errors", async () => {
+    const appFetch = jest
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ error: "invalid_token" }, 401));
+
+    const error = await callDeferred(appFetch).catch((e) => e);
+    expect(error).toBeInstanceOf(IssuerResponseError);
+    expect(error.code).toBe(IssuerResponseErrorCodes.CredentialRequestFailed);
+  });
+
+  it("throws ValidationFailed when the Credential Issuer has no Deferred Endpoint", async () => {
+    const appFetch = jest.fn();
+
+    await expect(
+      callDeferred(appFetch, {
+        ...issuerConf,
+        deferred_credential_endpoint: undefined,
+      }),
+    ).rejects.toBeInstanceOf(ValidationFailed);
+    expect(appFetch).not.toHaveBeenCalled();
   });
 });

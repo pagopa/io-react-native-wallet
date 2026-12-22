@@ -4,6 +4,7 @@ import { type CompleteUserAuthorizationApi } from "./03-complete-user-authorizat
 import { type AuthorizeAccessApi } from "./04-authorize-access";
 import { type ObtainCredentialApi } from "./05-obtain-credential";
 import { type VerifyAndParseCredentialApi } from "./06-verify-and-parse-credential";
+import { type SendNotificationApi } from "./07-send-notification";
 import { type MRTDPoPApi } from "./mrtd-pop";
 
 export interface IssuanceApi
@@ -11,6 +12,7 @@ export interface IssuanceApi
     CompleteUserAuthorizationApi,
     EvaluateIssuerTrustApi,
     ObtainCredentialApi,
+    SendNotificationApi,
     StartUserAuthorizationApi,
     VerifyAndParseCredentialApi {
   MRTDPoP: MRTDPoPApi;

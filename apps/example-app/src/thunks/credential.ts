@@ -31,6 +31,7 @@ import {
   getKeyAttestationThunk,
   getWalletInstanceAttestationThunk,
 } from "./attestation";
+import { trackIssuance } from "./issuance";
 import { createAppAsyncThunk } from "./utils";
 
 /**
@@ -94,6 +95,8 @@ export const getCredentialThunk = createAppAsyncThunk<
   CredentialResult,
   GetCredentialThunkInput
 >("credential/credentialGet", async (args, { dispatch, getState }) => {
+  const onIssuanceEvent = trackIssuance(dispatch, args.credentialType);
+
   // Checks if the wallet instance attestation needs to be reuqested
   if (shouldRequestWalletInstanceAttestationSelector(getState())) {
     await dispatch(getWalletInstanceAttestationThunk());
@@ -188,6 +191,7 @@ export const getCredentialThunk = createAppAsyncThunk<
     issuerConf,
     issuerState: authorizationCodeGrant?.issuerState,
     itwVersion,
+    onIssuanceEvent,
     pid: pid,
     redirectUri: REDIRECT_URI,
     scope: authorizationCodeGrant?.scope,
