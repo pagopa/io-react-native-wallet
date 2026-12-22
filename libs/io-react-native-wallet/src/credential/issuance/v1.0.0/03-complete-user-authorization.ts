@@ -1,5 +1,5 @@
-import { decode } from "@pagopa/io-react-native-jwt";
-import { JWT } from "@pagopa/io-react-native-jwt";
+import { decode } from "@pagopa/expo-jwt";
+import { JWT } from "@pagopa/expo-jwt";
 import parseUrl from "parse-url";
 
 import type { RemotePresentation } from "../../presentation";

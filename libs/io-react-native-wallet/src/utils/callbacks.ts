@@ -1,5 +1,5 @@
 import { hasher } from "@owf/crypto";
-import { EncryptJwe, getJwkFromHeader, JWT } from "@pagopa/io-react-native-jwt";
+import { EncryptJwe, getJwkFromHeader, JWT } from "@pagopa/expo-jwt";
 import { type CallbackContext, type JwtSigner } from "@pagopa/io-wallet-oauth2";
 import { X509 } from "jsrsasign";
 

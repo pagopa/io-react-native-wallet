@@ -1,4 +1,4 @@
-import { decode } from "@pagopa/io-react-native-jwt";
+import { decode } from "@pagopa/expo-jwt";
 
 import type { Signer } from "../../../utils/crypto";
 

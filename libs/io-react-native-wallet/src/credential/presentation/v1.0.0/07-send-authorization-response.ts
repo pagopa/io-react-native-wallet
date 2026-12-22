@@ -1,4 +1,4 @@
-import { EncryptJwe } from "@pagopa/io-react-native-jwt";
+import { EncryptJwe } from "@pagopa/expo-jwt";
 
 import type { JWK } from "../../../utils/jwk";
 import type { RelyingPartyConfig, RemotePresentationApi } from "../api";

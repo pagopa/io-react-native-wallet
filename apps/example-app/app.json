@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "IoReactNativeWalletExample",
-    "slug": "@io-app-it-wallet/example-app",
+    "slug": "@io-app-wallet/example-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",

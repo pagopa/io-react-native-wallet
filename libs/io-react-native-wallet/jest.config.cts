@@ -2,10 +2,13 @@
 /// <reference types="node" />
 module.exports = {
   coverageDirectory: "../../coverage/libs/io-react-native-wallet",
-  displayName: "@io-app-it-wallet/io-react-native-wallet",
+  displayName: "@pagopa/io-react-native-wallet",
   moduleFileExtensions: ["ts", "js", "mjs", "html", "tsx", "jsx"],
   moduleNameMapper: {
     "[.]svg$": "@nx/expo/plugins/jest/svg-mock",
+    // Workspace packages (e.g. expo-jwt) may resolve a different pnpm peer variant of `expo`:
+    // map them all to the same copy so the mock in `src/test-setup.ts` applies everywhere.
+    "^expo$": require.resolve("expo"),
   },
   modulePathIgnorePatterns: ["<rootDir>/lib/"],
   preset: "jest-expo",

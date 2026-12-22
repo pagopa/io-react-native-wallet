@@ -14,6 +14,9 @@
     },
     {
       "path": "./libs/expo-iso18013"
+    },
+    {
+      "path": "./libs/expo-jwt"
     }
   ]
 }

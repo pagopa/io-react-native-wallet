@@ -1,7 +1,7 @@
 import {
   IoWallet,
   type WalletInstanceAttestation as Wia,
-} from "@io-app-it-wallet/io-react-native-wallet";
+} from "@pagopa/io-react-native-wallet";
 import { createSelector, createSlice } from "@reduxjs/toolkit";
 import { type PersistConfig, persistReducer } from "redux-persist";
 
@@ -161,8 +161,6 @@ export const selectWalletInstanceAttestationAsJwt =
   makeSelectWalletInstanceAttestation("jwt");
 export const selectWalletInstanceAttestationAsSdJwt =
   makeSelectWalletInstanceAttestation("dc+sd-jwt");
-export const selectWalletInstanceAttestationAsMdoc =
-  makeSelectWalletInstanceAttestation("mso_mdoc");
 
 export const selectKeyAttestationAsyncState = (state: RootState) =>
   state.attestation.ka.asyncStatus;

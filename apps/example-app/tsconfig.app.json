@@ -39,6 +39,9 @@
   ],
   "references": [
     {
+      "path": "../../libs/expo-jwt/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/expo-integrity/tsconfig.lib.json"
     },
     {

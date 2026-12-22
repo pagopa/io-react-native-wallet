@@ -7,9 +7,17 @@ The workspace contains:
 
 | Project | Description |
 | --- | --- |
-| [`@io-app-it-wallet/io-react-native-wallet`](libs/io-react-native-wallet/README.md) | The React Native library containing the IT-Wallet domain logic and APIs. |
-| [`@io-app/expo-integrity`](libs/expo-integrity/README.md) | An Expo module for Android Play Integrity and iOS App Attest, usable to implement the `IntegrityContext`. |
-| [`@io-app-it-wallet/example-app`](apps/example-app/README.md) | An Expo React Native app used to develop and test the libraries in this monorepo. |
+| [`@pagopa/io-react-native-wallet`](libs/io-react-native-wallet/README.md) | The React Native library containing the IT-Wallet domain logic and APIs. |
+| [`@pagopa/expo-integrity`](libs/expo-integrity/README.md) | An Expo module for Android Play Integrity and iOS App Attest, usable to implement the `IntegrityContext`. |
+| [`@pagopa/expo-jwt`](libs/expo-jwt/README.md) | An Expo module to decode, sign, verify and encrypt JWTs, used by the wallet library. |
+| [`@io-app-wallet/example-app`](apps/example-app/README.md) | An Expo React Native app used to develop and test the libraries in this monorepo. |
+
+Publishable libraries keep their npm name (`@pagopa/...`) and are consumed inside
+the workspace by that same name through the `workspace:` protocol, for example
+`"@pagopa/expo-integrity": "workspace:*"`. Don't use pnpm aliases: Expo
+autolinking deduplicates native modules by package name, so a library reached
+both through an alias and through its published name (e.g. as a dependency of
+another library) would be linked twice.
 
 ## Set up the development environment
 
@@ -53,6 +61,6 @@ specific project:
 
 ```sh
 pnpm nx show projects
-pnpm nx show project @io-app-it-wallet/io-react-native-wallet
-pnpm nx show project @io-app-it-wallet/example-app
+pnpm nx show project @pagopa/io-react-native-wallet
+pnpm nx show project @io-app-wallet/example-app
 ```

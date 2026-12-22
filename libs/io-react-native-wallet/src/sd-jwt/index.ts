@@ -1,5 +1,5 @@
 import { hasher } from "@owf/crypto";
-import { JWT } from "@pagopa/io-react-native-jwt";
+import { JWT } from "@pagopa/expo-jwt";
 import { decodeSdJwtSync, present } from "@sd-jwt/core";
 
 import type { Presentation } from "../credential/presentation";
