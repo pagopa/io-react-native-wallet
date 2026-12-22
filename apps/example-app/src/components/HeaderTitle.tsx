@@ -1,4 +1,4 @@
-import { Badge, IOText } from "@pagopa/io-app-design-system";
+import { Badge, IoText, useIOColors } from "@pagopa/io-app-design-system";
 import React from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
@@ -19,17 +19,19 @@ export function HeaderTitle({ children }: Props) {
   const itwVersion = useAppSelector(selectItwVersion);
   const env = useAppSelector(selectEnv);
   const loginMethod = useAppSelector(selectLoginMethod);
+  const colors = useIOColors();
   return (
     <View style={styles.wrapper}>
-      <IOText
+      <IoText
         accessibilityRole="header"
+        color={colors.text.heading.default}
         lineHeight={18}
         numberOfLines={1}
         size={15}
         weight="Bold"
       >
         {children}
-      </IOText>
+      </IoText>
       <View style={styles.badges}>
         <Badge text={itwVersion} variant="default" />
         <Badge

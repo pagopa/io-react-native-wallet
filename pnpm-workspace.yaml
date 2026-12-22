@@ -20,3 +20,4 @@ minimumReleaseAgeExclude:
   - '@pagopa/io-wallet-oid4vci@2.1.0'
   - '@pagopa/io-wallet-oid4vp@2.1.0'
   - '@pagopa/io-wallet-utils@2.1.0'
+  - '@pagopa/io-app-design-system@10.2.0'

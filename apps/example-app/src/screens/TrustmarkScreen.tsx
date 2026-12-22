@@ -2,7 +2,8 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import {
   H3,
-  IOVisualCostants,
+  IoDimensions,
+  useIOColors,
   useIOToast,
   VSpacer,
 } from "@pagopa/io-app-design-system";
@@ -63,7 +64,7 @@ export const TrustmarkScreen = () => {
     <View style={styles.container}>
       <FlatList
         contentContainerStyle={{
-          margin: IOVisualCostants.appMarginDefault,
+          margin: IoDimensions.padding.screen.default,
         }}
         data={scenarios}
         keyExtractor={(item, index) => `${item?.title}-${index}`}
@@ -167,6 +168,7 @@ const getCredentialDocumentNumber = (
  * @param time timestamp in seconds for the expiration
  */
 const ExpirationTimer = ({ time }: { time: number }) => {
+  const colors = useIOColors();
   const [timeLeft, setTimeLeft] = React.useState(time - Date.now() / 1000);
 
   React.useEffect(() => {
@@ -184,7 +186,7 @@ const ExpirationTimer = ({ time }: { time: number }) => {
   }, []);
 
   if (timeLeft <= 0) {
-    <H3 color="error-600">Expired</H3>;
+    return <H3 color={colors.text.helper.error}>Expired</H3>;
   }
 
   return (
@@ -210,6 +212,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexGrow: 2,
     justifyContent: "center",
-    paddingBottom: IOVisualCostants.appMarginDefault,
+    paddingBottom: IoDimensions.padding.screen.default,
   },
 });

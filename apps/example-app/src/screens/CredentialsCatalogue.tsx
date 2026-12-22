@@ -1,4 +1,4 @@
-import { IOVisualCostants, VSpacer } from "@pagopa/io-app-design-system";
+import { IoDimensions, VSpacer } from "@pagopa/io-app-design-system";
 import React, { useCallback, useMemo } from "react";
 import { FlatList, type ListRenderItemInfo, View } from "react-native";
 
@@ -81,7 +81,7 @@ export const CredentialsCatalogueScreen = () => {
     <View>
       <FlatList
         contentContainerStyle={{
-          margin: IOVisualCostants.appMarginDefault,
+          margin: IoDimensions.padding.screen.default,
         }}
         data={scenarios}
         ItemSeparatorComponent={VSpacer}

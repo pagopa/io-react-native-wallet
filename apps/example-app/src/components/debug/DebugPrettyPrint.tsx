@@ -6,8 +6,8 @@ import {
   BodySmall,
   HStack,
   IconButton,
-  IOColors,
-  IOText,
+  IoText,
+  useIOColors,
 } from "@pagopa/io-app-design-system";
 import React, { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -43,6 +43,7 @@ export const DebugPrettyPrint = ({
   isExpanded = false,
   title,
 }: Props) => {
+  const colors = useIOColors();
   const [expanded, setExpanded] = useState(isExpanded);
 
   const content = useMemo(() => {
@@ -51,9 +52,12 @@ export const DebugPrettyPrint = ({
     }
 
     return (
-      <View pointerEvents="box-only" style={styles.content}>
-        <IOText
-          color={"grey-700"}
+      <View
+        pointerEvents="box-only"
+        style={[styles.content, { backgroundColor: colors.surface.secondary }]}
+      >
+        <IoText
+          color={colors.text.content.secondary}
           font="FiraCode"
           lineHeight={18}
           size={12}
@@ -64,15 +68,20 @@ export const DebugPrettyPrint = ({
             null,
             2,
           )}
-        </IOText>
+        </IoText>
       </View>
     );
-  }, [data, expandable, expanded]);
+  }, [colors, data, expandable, expanded]);
 
   return (
     <View style={styles.container} testID="DebugPrettyPrintTestID">
-      <View style={styles.header}>
-        <BodySmall color="white" weight="Semibold">
+      <View
+        style={[
+          styles.header,
+          { backgroundColor: colors.surface.action.danger.default },
+        ]}
+      >
+        <BodySmall color={colors.foreground.onAction.danger} weight="Semibold">
           {title}
         </BodySmall>
         <HStack space={16}>
@@ -108,11 +117,9 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   content: {
-    backgroundColor: IOColors["grey-50"],
     padding: 8,
   },
   header: {
-    backgroundColor: IOColors["error-600"],
     flex: 1,
     flexDirection: "row",
     justifyContent: "space-between",

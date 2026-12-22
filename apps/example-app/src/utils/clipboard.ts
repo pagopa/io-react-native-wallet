@@ -1,4 +1,4 @@
-import { IOToast } from "@pagopa/io-app-design-system";
+import { IoToast } from "@pagopa/io-app-design-system";
 import Clipboard from "@react-native-clipboard/clipboard";
 
 /**
@@ -7,5 +7,5 @@ import Clipboard from "@react-native-clipboard/clipboard";
 export const clipboardSetStringWithFeedback = (text: string) => {
   Clipboard.setString(text);
 
-  IOToast.success("Copied to clipboard");
+  IoToast.success("Copied to clipboard");
 };

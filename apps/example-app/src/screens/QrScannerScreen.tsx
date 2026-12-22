@@ -1,9 +1,9 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import { IOColors } from "@pagopa/io-app-design-system";
+import { Body, IoColors } from "@pagopa/io-app-design-system";
 import { useNavigation } from "@react-navigation/native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import {
   Camera,
   type Code,
@@ -107,7 +107,7 @@ export const QrScannerScreen = ({ route }: Props) => {
   if (!backCameraDevice) {
     return (
       <View>
-        <Text>Camera not available!</Text>
+        <Body>Camera not available!</Body>
       </View>
     );
   }
@@ -123,7 +123,7 @@ export const QrScannerScreen = ({ route }: Props) => {
           style={style.camera}
         />
       ) : (
-        <Text>Camera permission not granted!</Text>
+        <Body>Camera permission not granted!</Body>
       )}
     </View>
   );
@@ -131,7 +131,7 @@ export const QrScannerScreen = ({ route }: Props) => {
 
 const style = StyleSheet.create({
   camera: {
-    backgroundColor: IOColors.black,
+    backgroundColor: IoColors.palette.greyscale.black,
     height: "100%",
     position: "relative",
     width: "100%",

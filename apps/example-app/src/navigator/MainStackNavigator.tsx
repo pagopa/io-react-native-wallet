@@ -1,7 +1,7 @@
-import { IconButton, IOThemeLight } from "@pagopa/io-app-design-system";
-import { DefaultTheme, type Theme } from "@react-navigation/native";
+import { IconButton, useIOThemeContext } from "@pagopa/io-app-design-system";
+import { DarkTheme, DefaultTheme, type Theme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 
 import type { SupportedCredentialsWithoutPid } from "../store/types";
 
@@ -87,13 +87,25 @@ export type MainStackNavParamList = {
 
 const Stack = createNativeStackNavigator<MainStackNavParamList>();
 
-export const lightTheme: Theme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: IOThemeLight["appBackground-primary"],
-    card: IOThemeLight["appBackground-primary"],
-  },
+/**
+ * Maps the current DS theme to the React Navigation theme, so screens and
+ * headers follow the light/dark mode.
+ */
+export const useNavigationTheme = (): Theme => {
+  const { colors, themeType } = useIOThemeContext();
+  return useMemo(() => {
+    const baseTheme = themeType === "dark" ? DarkTheme : DefaultTheme;
+    return {
+      ...baseTheme,
+      colors: {
+        ...baseTheme.colors,
+        background: colors.background.default,
+        border: colors.stroke.divider,
+        card: colors.background.default,
+        text: colors.text.heading.default,
+      },
+    };
+  }, [colors, themeType]);
 };
 
 export const MainStackNavigator = () => {
