@@ -3,9 +3,11 @@ import type { IntegrityContext } from "@pagopa/io-react-native-wallet";
 import {
   generateHardwareKey,
   generateHardwareSignatureWithAssertion,
+  getAttestationAssertion,
   getAttestation as getAttestationIntegrity,
+  getHardwareAttestationCapabilities,
+  type HardwareAttestationCapabilities,
   isAttestationServiceAvailable,
-  isPlayServicesAvailable,
   prepareIntegrityToken,
   requestIntegrityToken,
 } from "@pagopa/expo-integrity";
@@ -20,10 +22,12 @@ import { base64ToBase64Url, base64UrlToBase64 } from "./base64";
 
 /**
  * Type returned by the getHardwareSignatureWithAuthData function of {@link IntegrityContext}.
- * It contains the signature and the authenticator data.
+ * It contains the signature and the integrity proofs: the authenticator data, i.e. the iOS assertion
+ * or the Android Play Integrity token, and on Android the fresh hardware key attestation.
  */
 export interface HardwareSignatureWithAuthData {
-  authenticatorData: string;
+  authenticatorData?: string;
+  hardwareKeyAttestation?: string;
   signature: string;
 }
 
@@ -47,6 +51,53 @@ const decodeAssertion = async (
   DecodedAssertion.parseAsync(await CBOR.decode(assertion));
 
 /**
+ * ANDROID ONLY. Checks whether the device can produce a fresh hardware key attestation which the Wallet
+ * Provider accepts in place of Play Integrity: the device must support hardware key attestation and app
+ * attest keys, as only an attestation signed by the attest key pinned at registration can replace it.
+ * @param capabilities - the hardware attestation capabilities of the device.
+ * @returns true if the hardware integrity proof is supported, false otherwise.
+ */
+const isHardwareIntegrityProofSupported = ({
+  hasAttestKey,
+  isHardwareAttestationSupported,
+}: HardwareAttestationCapabilities) =>
+  isHardwareAttestationSupported && hasAttestKey;
+
+/**
+ * ANDROID ONLY. Requests in parallel the Play Integrity token and, when supported, a fresh hardware key
+ * attestation signed by the attest key of the hardware key. Both use the SHA-256 hex digest of the client
+ * data. The Wallet Provider verifies the attestation when the token is missing or not valid.
+ * @param hardwareKeyTag - the hardware key tag.
+ * @param clientData - the client data as a string.
+ * @returns a promise that resolves with the available proofs, or rejects with the Play Integrity error
+ * when both fail.
+ */
+const getAndroidIntegrityProofs = async (
+  hardwareKeyTag: string,
+  clientData: string,
+) => {
+  const clientDataHash = sha256(clientData);
+  const capabilities = await getHardwareAttestationCapabilities();
+  const [token, keyAttestation] = await Promise.allSettled([
+    requestIntegrityToken(clientDataHash),
+    isHardwareIntegrityProofSupported(capabilities)
+      ? getAttestationAssertion(clientDataHash, hardwareKeyTag)
+      : Promise.resolve(undefined),
+  ]);
+  const authenticatorData =
+    token.status === "fulfilled" ? token.value : undefined;
+  const hardwareKeyAttestation =
+    keyAttestation.status === "fulfilled" ? keyAttestation.value : undefined;
+  if (token.status === "rejected" && !hardwareKeyAttestation) {
+    throw token.reason;
+  }
+  return {
+    ...(authenticatorData && { authenticatorData }),
+    ...(hardwareKeyAttestation && { hardwareKeyAttestation }),
+  };
+};
+
+/**
  * Generates the hardware signature with the authentication data. The implementation differs between iOS and Android.
  * This will later be used to verify the signature on the server side.
  * @param hardwareKeyTag - the hardware key tag to use for the signature.
@@ -60,9 +111,11 @@ const getHardwareSignatureWithAuthData = (
   Platform.select({
     android: async () => {
       const signature = await sign(clientData, hardwareKeyTag);
-      const clientDataHash = sha256(clientData);
-      const authenticatorData = await requestIntegrityToken(clientDataHash);
-      return { authenticatorData, signature };
+      const proofs = await getAndroidIntegrityProofs(
+        hardwareKeyTag,
+        clientData,
+      );
+      return { ...proofs, signature };
     },
     default: async () => Promise.reject(new Error("Unsupported platform")),
     ios: async () => {
@@ -93,20 +146,32 @@ const generateIntegrityHardwareKeyTag = () =>
 
 /**
  * Ensures the integrity service is ready on the device.
+ * On Android it is ready when Google Play Services is available, or when the device supports the hardware
+ * integrity proof (see {@link isHardwareIntegrityProofSupported}), e.g. GrapheneOS or iodéOS without Google
+ * Play Services. The failure of the Play Integrity token preparation is propagated only when the hardware
+ * integrity proof is not supported.
  * @param googleCloudProjectNumber - the Google Cloud Project Number to use for the integrity service on Android.
  * @returns a promise with resolves with a boolean value indicating wheter or not the integrity service is available.
  */
 const ensureIntegrityServiceIsReady = (googleCloudProjectNumber?: string) =>
   Platform.select({
     android: async () => {
-      const res = await isPlayServicesAvailable();
-      if (!res) {
-        return false;
+      const capabilities = await getHardwareAttestationCapabilities();
+      const isHardwareProofSupported =
+        isHardwareIntegrityProofSupported(capabilities);
+      if (!capabilities.isPlayServicesAvailable) {
+        return isHardwareProofSupported;
       }
       if (!googleCloudProjectNumber) {
         throw new Error("Google Cloud Project Number is required for Android");
       }
-      await prepareIntegrityToken(googleCloudProjectNumber);
+      try {
+        await prepareIntegrityToken(googleCloudProjectNumber);
+      } catch (error) {
+        if (!isHardwareProofSupported) {
+          throw error;
+        }
+      }
       return true;
     },
     default: () => Promise.reject(new Error("Unsupported platform")),
@@ -114,11 +179,16 @@ const ensureIntegrityServiceIsReady = (googleCloudProjectNumber?: string) =>
   })();
 
 /**
- * Ensures that the hardwareKeyTag as padding added before calling {@link getAttestationIntegrity}
+ * Ensures that the hardwareKeyTag as padding added before calling {@link getAttestationIntegrity}.
+ * On Android the hardware key is attested by an app attest key when supported, which the Wallet Provider
+ * pins to recognize the fresh hardware key attestations of the device.
  */
 const getAttestation = (challenge: string, hardwareKeyTag: string) =>
   Platform.select({
-    android: () => getAttestationIntegrity(challenge, hardwareKeyTag),
+    android: () =>
+      getAttestationIntegrity(challenge, hardwareKeyTag, {
+        useAttestKey: true,
+      }),
     default: () => Promise.reject(new Error("Unsupported platform")),
     ios: () =>
       getAttestationIntegrity(challenge, base64UrlToBase64(hardwareKeyTag)),

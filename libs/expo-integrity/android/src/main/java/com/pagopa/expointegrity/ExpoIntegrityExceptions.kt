@@ -63,3 +63,14 @@ internal class KeyIsNotHardwareBackedException :
 internal class RequestAttestationFailedException(
   cause: Throwable,
 ) : CodedException("REQUEST_ATTESTATION_FAILED", messageOf("Unable to generate the key attestation", cause), cause)
+
+internal class HardwareAttestationNotSupportedException :
+  CodedException(
+    "HARDWARE_ATTESTATION_NOT_SUPPORTED",
+    "Hardware key attestation requires a device launched with Android 8.0 (API 26) or later",
+    null,
+  )
+
+internal class AttestationAssertionFailedException(
+  cause: Throwable,
+) : CodedException("ATTESTATION_ASSERTION_FAILED", messageOf("Unable to generate the fresh key attestation", cause), cause)
