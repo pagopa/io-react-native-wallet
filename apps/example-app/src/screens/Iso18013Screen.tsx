@@ -1,10 +1,5 @@
-import {
-  CBOR,
-  COSE,
-  ISO18013_5,
-  ISO18013_7,
-} from "@pagopa/expo-iso18013";
-import React, { useEffect, useRef, useState } from "react";
+import { CBOR, COSE, ISO18013_5, ISO18013_7 } from "@pagopa/expo-iso18013";
+import { useEffect, useRef, useState } from "react";
 import { Button, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { z } from "zod";
 
