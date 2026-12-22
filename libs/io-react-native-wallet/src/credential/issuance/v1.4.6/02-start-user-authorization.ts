@@ -1,4 +1,4 @@
-import type { JwtSignerJwk } from "@pagopa/io-wallet-oauth2";
+import type { JwtSignerJwk } from "@pagopa/io-wallet-utils";
 
 import {
   createClientAttestationPopJwt,
@@ -42,6 +42,20 @@ export const startUserAuthorization: IssuanceApi["startUserAuthorization"] =
     const credentialDefinition = credentialIds.map((c) =>
       selectCredentialDefinition(issuerConf, c),
     );
+
+    // IT-Wallet 1.4.7 requires `scope` in the PAR: when it is not provided by a
+    // Credential Offer, use the scopes of the requested credential configurations.
+    const parScope =
+      scope ??
+      [
+        ...new Set(
+          credentialIds.map(
+            (id) => issuerConf.credential_configurations_supported[id]?.scope,
+          ),
+        ),
+      ]
+        .filter(Boolean)
+        .join(" ");
 
     if (proof.proofType === "mrtd-pop") {
       /**
@@ -87,8 +101,8 @@ export const startUserAuthorization: IssuanceApi["startUserAuthorization"] =
       redirectUri,
       // When the issuance is started from a Credential Offer, the `scope` and
       // `issuer_state` carried by the authorization_code grant are forwarded to
-      // the PAR. They are `undefined` (and thus omitted) for the regular flow.
-      scope,
+      // the PAR. `issuer_state` is `undefined` (and thus omitted) for the regular flow.
+      scope: parScope,
     });
 
     const clientAttestationPoP = await createClientAttestationPopJwt({

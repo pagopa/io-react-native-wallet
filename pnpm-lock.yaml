@@ -196,8 +196,8 @@ importers:
         specifier: workspace:*
         version: link:../../libs/io-react-native-wallet
       '@pagopa/io-wallet-oid4vp':
-        specifier: 1.5.8
-        version: 1.5.8
+        specifier: 2.1.0
+        version: 2.1.0
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))
@@ -406,20 +406,20 @@ importers:
         specifier: ^1.2.5
         version: 1.2.5(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
       '@pagopa/io-wallet-oauth2':
-        specifier: 1.5.8
-        version: 1.5.8
+        specifier: 2.1.0
+        version: 2.1.0
       '@pagopa/io-wallet-oid-federation':
-        specifier: 1.5.8
-        version: 1.5.8
+        specifier: 2.1.0
+        version: 2.1.0
       '@pagopa/io-wallet-oid4vci':
-        specifier: 1.5.8
-        version: 1.5.8
+        specifier: 2.1.0
+        version: 2.1.0
       '@pagopa/io-wallet-oid4vp':
-        specifier: 1.5.8
-        version: 1.5.8
+        specifier: 2.1.0
+        version: 2.1.0
       '@pagopa/io-wallet-utils':
-        specifier: 1.5.8
-        version: 1.5.8
+        specifier: 2.1.0
+        version: 2.1.0
       '@sd-jwt/core':
         specifier: ^0.22.0
         version: 0.22.0
@@ -457,8 +457,8 @@ importers:
         specifier: 1.5.0
         version: 1.5.0(typescript@6.0.3)
       zod:
-        specifier: 4.3.6
-        version: 4.3.6
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@pagopa/expo-jwt':
         specifier: workspace:*
@@ -2280,18 +2280,6 @@ packages:
   '@octokit/types@16.0.0':
     resolution: {integrity: sha512-sKq+9r1Mm4efXW1FCk7hFSeJo4QKreL/tTbR0rz/qx/r1Oa2VV83LTA/H/MuCOX7uCIJmQVRKBcbmWoySjAnSg==}
 
-  '@openid4vc/oauth2@0.4.3':
-    resolution: {integrity: sha512-XIcb6TayV7TJkkpUvEVdY1rqtz6etXje0pRcJqV0H2FdXlU/TfMkcrZOniS9lmjUBQXDShHerMgVHxLREIiYrA==}
-
-  '@openid4vc/openid4vci@0.4.3':
-    resolution: {integrity: sha512-/r3l5rAaMBs76UEjl5rg68yzLaBvQqx173/VZa8VZy751YDlcJiTbhyXyWz4GmmxyTt0blitAkMvTeDSn1DPaw==}
-
-  '@openid4vc/openid4vp@0.4.3':
-    resolution: {integrity: sha512-f9KKgeVekqpBwhHFmNc5V9n0kb0HvnmHcbMsqfWfMuJSc1VH8sibfYq2i7mUTdzdkCroO7iHrktI6CXGAkB4RA==}
-
-  '@openid4vc/utils@0.4.3':
-    resolution: {integrity: sha512-5HVZ30yWvZJk6k7cmIGuXlqdwzyVb23wosjLa7PDbjg3cU917zgAxgr/5ksiA3ny3huy3TEF3dTrfyTC5sjvYg==}
-
   '@owf/cose@0.4.2':
     resolution: {integrity: sha512-ISjH/NFxgI2p0jiCY462JdL5m2bHg850iehvYj8sL9dHra06sJy0RTO1dwx78xqpCkFc/4h9Oo8XXLQD1eyLMg==}
 
@@ -2370,20 +2358,20 @@ packages:
       react: '*'
       react-native: '*'
 
-  '@pagopa/io-wallet-oauth2@1.5.8':
-    resolution: {integrity: sha512-blmvmF6FV8Pb2OUa1uwBaCs0UNuZlFVLMy7VPTjHBK+T9a3nPzopyeol55mR5KBNyu8yK/yv3efs0xpypBN/Hg==}
+  '@pagopa/io-wallet-oauth2@2.1.0':
+    resolution: {integrity: sha512-xeX4ZGdLe19elrVZcrERKmWdR69r70f//J5cQhNG0PaY014uh6ADYhzboQxCyJ9aiTP1PUbaowxbGoyg3OKgVA==}
 
-  '@pagopa/io-wallet-oid-federation@1.5.8':
-    resolution: {integrity: sha512-GAsz3deQ5s3S0SAX82rl5nxx45E5ptiVDu3Scvno3IEZqkAYFGZQQmzznimHWJ0Xcao6qGXT+DJ6MGfa+puQ8g==}
+  '@pagopa/io-wallet-oid-federation@2.1.0':
+    resolution: {integrity: sha512-enWj1mEj0qB2vSmTrhZKKUpbZS/gnhg7GU61JJATYxGQm+ebREC3VKEGo+FwfXF7z13H81xkt/zF00rB4ix4+w==}
 
-  '@pagopa/io-wallet-oid4vci@1.5.8':
-    resolution: {integrity: sha512-XVCU7I6kNgJ1fH2zpwM4G84pOBqtAxu4WLrwWtOJjyutMGypx7pW8uNMPPebCWWtABdBaSSHpancOfcZmdfRjQ==}
+  '@pagopa/io-wallet-oid4vci@2.1.0':
+    resolution: {integrity: sha512-WlwohxMOGPtVD00qgiGpNgyLJKcHScKUGPb/c49hGrilV55nbNCYsgqaZJS0661ThYs6tBqbG0TbCncweUoPUg==}
 
-  '@pagopa/io-wallet-oid4vp@1.5.8':
-    resolution: {integrity: sha512-FDPFh9u2QWKFD6Kmf7N1/vXhDmP1x+J8XMcLpRkryrTPQU/9kTltQBzjKt9MneLa2LKAsSq4jgAUapN3ZnSZbg==}
+  '@pagopa/io-wallet-oid4vp@2.1.0':
+    resolution: {integrity: sha512-QG9ozZnzuvYlzJLTyoabT94qzUycFm7iUIy+69zIE8CWdQKGUOU+rqqAljE1QI6flx14HNERPAlSTOI1GgqGCg==}
 
-  '@pagopa/io-wallet-utils@1.5.8':
-    resolution: {integrity: sha512-GdL9uegVxJ10Zsk+8aRCgwaiBkPpYeUsOeda1MyQUiwFfjjaz+O1Rr1m9JKCgF1copWLlRgkA1P1I2IoQZekjQ==}
+  '@pagopa/io-wallet-utils@2.1.0':
+    resolution: {integrity: sha512-vfnHnJTsUplsSpRROF7OjkxCCp1j7DJuCidxYzm1glMhZbgJt1Rh3436b/uBZ6OEs/pR+VuLkh10rxwwPBa6HQ==}
 
   '@phenomnomnominal/tsquery@6.2.0':
     resolution: {integrity: sha512-Vo9nkhfZxDB/sBiqIY3pjDC4mOSyure+AFlEW5hcy/tRE82MqCXjRN4InnVNMldinRt0dLYqg4HAU2XPq5e1LA==}
@@ -8426,8 +8414,8 @@ packages:
   zod@4.3.6:
     resolution: {integrity: sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg==}
 
-  zod@4.6.5:
-    resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
@@ -12509,34 +12497,12 @@ snapshots:
     dependencies:
       '@octokit/openapi-types': 27.0.0
 
-  '@openid4vc/oauth2@0.4.3':
-    dependencies:
-      '@openid4vc/utils': 0.4.3
-      zod: 4.3.6
-
-  '@openid4vc/openid4vci@0.4.3':
-    dependencies:
-      '@openid4vc/oauth2': 0.4.3
-      '@openid4vc/utils': 0.4.3
-      zod: 4.3.6
-
-  '@openid4vc/openid4vp@0.4.3':
-    dependencies:
-      '@openid4vc/oauth2': 0.4.3
-      '@openid4vc/utils': 0.4.3
-      zod: 4.3.6
-
-  '@openid4vc/utils@0.4.3':
-    dependencies:
-      buffer: 6.0.3
-      zod: 4.3.6
-
   '@owf/cose@0.4.2':
     dependencies:
       '@owf/identity-common': 0.4.2
       cbor-x: 1.6.6
-      zod: 4.6.5
-      zod-validation-error: 5.0.0(zod@4.6.5)
+      zod: 4.6.7
+      zod-validation-error: 5.0.0(zod@4.6.7)
 
   '@owf/crypto@0.4.2':
     dependencies:
@@ -12551,7 +12517,7 @@ snapshots:
       '@owf/identity-common': 0.4.2
       cbor-x: 1.6.6
       pako: 3.0.2
-      zod: 4.6.5
+      zod: 4.6.7
 
   '@oxc-project/types@0.139.0':
     optional: true
@@ -12622,47 +12588,36 @@ snapshots:
       react: 19.2.3
       react-native: 0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1)
 
-  '@pagopa/io-wallet-oauth2@1.5.8':
+  '@pagopa/io-wallet-oauth2@2.1.0':
     dependencies:
-      '@openid4vc/oauth2': 0.4.3
-      '@openid4vc/utils': 0.4.3
-      '@pagopa/io-wallet-oid-federation': 1.5.8
-      '@pagopa/io-wallet-utils': 1.5.8
+      '@pagopa/io-wallet-utils': 2.1.0
       js-base64: 3.9.4
-      zod: 4.3.6
+      zod: 4.6.7
 
-  '@pagopa/io-wallet-oid-federation@1.5.8':
+  '@pagopa/io-wallet-oid-federation@2.1.0':
     dependencies:
-      '@pagopa/io-wallet-utils': 1.5.8
+      '@pagopa/io-wallet-utils': 2.1.0
       buffer: 6.0.3
-      zod: 4.3.6
+      zod: 4.6.7
 
-  '@pagopa/io-wallet-oid4vci@1.5.8':
+  '@pagopa/io-wallet-oid4vci@2.1.0':
     dependencies:
-      '@openid4vc/oauth2': 0.4.3
-      '@openid4vc/openid4vci': 0.4.3
-      '@openid4vc/utils': 0.4.3
-      '@pagopa/io-wallet-oauth2': 1.5.8
-      '@pagopa/io-wallet-oid-federation': 1.5.8
-      '@pagopa/io-wallet-oid4vp': 1.5.8
-      '@pagopa/io-wallet-utils': 1.5.8
-      zod: 4.3.6
+      '@pagopa/io-wallet-oauth2': 2.1.0
+      '@pagopa/io-wallet-oid-federation': 2.1.0
+      '@pagopa/io-wallet-oid4vp': 2.1.0
+      '@pagopa/io-wallet-utils': 2.1.0
+      zod: 4.6.7
 
-  '@pagopa/io-wallet-oid4vp@1.5.8':
+  '@pagopa/io-wallet-oid4vp@2.1.0':
     dependencies:
-      '@openid4vc/oauth2': 0.4.3
-      '@openid4vc/openid4vp': 0.4.3
-      '@openid4vc/utils': 0.4.3
-      '@pagopa/io-wallet-oauth2': 1.5.8
-      '@pagopa/io-wallet-oid-federation': 1.5.8
-      '@pagopa/io-wallet-utils': 1.5.8
-      zod: 4.3.6
+      '@pagopa/io-wallet-oauth2': 2.1.0
+      '@pagopa/io-wallet-oid-federation': 2.1.0
+      '@pagopa/io-wallet-utils': 2.1.0
+      zod: 4.6.7
 
-  '@pagopa/io-wallet-utils@1.5.8':
+  '@pagopa/io-wallet-utils@2.1.0':
     dependencies:
-      '@openid4vc/oauth2': 0.4.3
-      '@openid4vc/utils': 0.4.3
-      zod: 4.3.6
+      zod: 4.6.7
 
   '@phenomnomnominal/tsquery@6.2.0(typescript@6.0.3)':
     dependencies:
@@ -21252,12 +21207,12 @@ snapshots:
 
   yoctocolors@2.2.0: {}
 
-  zod-validation-error@5.0.0(zod@4.6.5):
+  zod-validation-error@5.0.0(zod@4.6.7):
     dependencies:
-      zod: 4.6.5
+      zod: 4.6.7
 
   zod@3.25.76: {}
 
   zod@4.3.6: {}
 
-  zod@4.6.5: {}
+  zod@4.6.7: {}
