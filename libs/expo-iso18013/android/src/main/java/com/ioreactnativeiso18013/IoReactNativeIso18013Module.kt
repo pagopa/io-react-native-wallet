@@ -1,5 +1,6 @@
 package com.ioreactnativeiso18013
 
+import android.app.Activity
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -28,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.lang.ref.WeakReference
 
 class IoReactNativeIso18013Module(
   reactContext: ReactApplicationContext,
@@ -37,6 +39,8 @@ class IoReactNativeIso18013Module(
 
   private var qrEngagement: QrEngagement? = null
   private var deviceRetrievalHelper: DeviceRetrievalHelperWrapper? = null
+  private var engagementActive = false
+  private var nfcActivity: WeakReference<Activity>? = null
 
   private var nfcEventJob: Job? = null
   private val nfcScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
@@ -54,9 +58,13 @@ class IoReactNativeIso18013Module(
     return NAME
   }
 
+  @Synchronized
   override fun invalidate() {
-    this.dispose()
-    super.invalidate()
+    try {
+      this.dispose()
+    } finally {
+      super.invalidate()
+    }
   }
 
   /**
@@ -72,6 +80,7 @@ class IoReactNativeIso18013Module(
    * @param promise the promise which will be resolved in case of success or rejected in case of failure.
    */
   @ReactMethod
+  @Synchronized
   fun startEngagement(
     peripheralMode: Boolean,
     centralClientMode: Boolean,
@@ -81,7 +90,9 @@ class IoReactNativeIso18013Module(
     retrievalMethods: ReadableArray,
     promise: Promise
   ) {
+    val wasActive = engagementActive
     try {
+      check(!wasActive) { "Engagement already active. Call close() before starting again." }
       val activity = checkNotNull(reactApplicationContext.currentActivity) { "No activity available" }
 
       val certificatesList = parseCertificates(certificates)
@@ -103,9 +114,12 @@ class IoReactNativeIso18013Module(
         }
       }
 
+      engagementActive = true
+
       // NFC engagement
 
       if (parsedEngagementModes.any { it == EngagementMode.NFC }) {
+        nfcActivity = WeakReference(activity)
         val readerTrustStore = certificatesList.map { chain -> chain.map<ByteArray, Any> { it } }
 
         check(
@@ -125,9 +139,8 @@ class IoReactNativeIso18013Module(
       // QR Code engagement
 
       if (parsedEngagementModes.any { it == EngagementMode.QR_CODE }) {
-        qrEngagement = QrEngagement.build(reactApplicationContext, methods).apply {
-          withReaderTrustStore(certificatesList)
-        }
+        qrEngagement = QrEngagement.build(reactApplicationContext, methods)
+        qrEngagement?.withReaderTrustStore(certificatesList)
         qrEngagement?.configure()
         setupProximityHandler()
         emitQrCodeString()
@@ -135,7 +148,17 @@ class IoReactNativeIso18013Module(
 
       promise.resolve(true)
     } catch (e: Exception) {
-      promise.reject(ModuleErrorCodes.START_ERROR, e.message, e)
+      val message = if (!wasActive && engagementActive) {
+        try {
+          dispose()
+          e.message
+        } catch (cleanupError: Exception) {
+          e.addSuppressed(cleanupError)
+          "${e.message ?: e.javaClass.simpleName}; cleanup failed: " +
+            (cleanupError.message ?: cleanupError.javaClass.simpleName)
+        }
+      } else e.message
+      promise.reject(ModuleErrorCodes.START_ERROR, message, e)
     }
   }
 
@@ -159,6 +182,7 @@ class IoReactNativeIso18013Module(
    * in case of failure.
    */
   @ReactMethod
+  @Synchronized
   fun close(promise: Promise) {
     try {
       this.dispose()
@@ -522,15 +546,40 @@ class IoReactNativeIso18013Module(
    * Disposes the resources
    */
   private fun dispose() {
-    qrEngagement?.close()
-    qrEngagement = null
-    deviceRetrievalHelper?.disconnect()
-    deviceRetrievalHelper = null
+    val qrCleanupError = try {
+      qrEngagement?.close()
+      qrEngagement = null
+      null
+    } catch (error: Exception) {
+      error
+    }
     sessionRetrievalMethod = null
     sessionTranscript = null
     nfcEventJob?.cancel()
     nfcEventJob = null
-    reactApplicationContext.currentActivity?.let { NfcEngagementService.disable(it) }
+    val cleanupError = try {
+      nfcActivity?.let { activityRef ->
+        val activity = activityRef.get() ?: reactApplicationContext.currentActivity
+        if (activity == null) {
+          NfcEngagementService.shutdownEngagement()
+          error("No activity available to stop NFC engagement")
+        }
+        NfcEngagementService.disable(activity)
+        nfcActivity = null
+      }
+      qrCleanupError
+    } catch (error: Exception) {
+      if (qrCleanupError == null) error else {
+        IllegalStateException(
+          "${qrCleanupError.message ?: qrCleanupError.javaClass.simpleName}; NFC cleanup failed: " +
+            (error.message ?: error.javaClass.simpleName),
+          qrCleanupError
+        ).apply { addSuppressed(error) }
+      }
+    }
+    cleanupError?.let { throw it }
+    deviceRetrievalHelper = null
+    engagementActive = false
   }
 
   /**
