@@ -161,8 +161,6 @@ export const selectWalletInstanceAttestationAsJwt =
   makeSelectWalletInstanceAttestation("jwt");
 export const selectWalletInstanceAttestationAsSdJwt =
   makeSelectWalletInstanceAttestation("dc+sd-jwt");
-export const selectWalletInstanceAttestationAsMdoc =
-  makeSelectWalletInstanceAttestation("mso_mdoc");
 
 export const selectKeyAttestationAsyncState = (state: RootState) =>
   state.attestation.ka.asyncStatus;
