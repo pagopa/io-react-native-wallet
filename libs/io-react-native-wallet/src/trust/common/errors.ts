@@ -1,4 +1,4 @@
-import type { CertificateValidationStatus } from "@pagopa/io-react-native-crypto"; // Ensure this path is correct
+import type { CertificateValidationStatus } from "@pagopa/expo-hardware-crypto";
 
 import { IoWalletError, serializeAttrs } from "../../utils/errors";
 

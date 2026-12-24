@@ -19,6 +19,14 @@ export default [
                 'Import from "@pagopa/io-react-native-wallet" to use the wallet library.',
             },
             {
+              group: [
+                "@pagopa/expo-hardware-crypto/**",
+                "**/libs/expo-hardware-crypto/**",
+              ],
+              message:
+                'Import from "@pagopa/expo-hardware-crypto" to use hardware-backed keys.',
+            },
+            {
               group: ["@pagopa/expo-integrity/**", "**/libs/expo-integrity/**"],
               message:
                 'Import from "@pagopa/expo-integrity" to use the integrity module.',

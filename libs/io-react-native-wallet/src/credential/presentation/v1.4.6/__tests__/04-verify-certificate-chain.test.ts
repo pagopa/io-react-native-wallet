@@ -1,5 +1,5 @@
+import { verifyCertificateChain } from "@pagopa/expo-hardware-crypto";
 import { decode } from "@pagopa/expo-jwt";
-import { verifyCertificateChain } from "@pagopa/io-react-native-crypto";
 
 import { verifyAuthRequestCertificateChain as verifyOptional } from "../04-verify-certificate-chain";
 

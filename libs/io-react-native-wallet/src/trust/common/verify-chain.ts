@@ -2,7 +2,7 @@ import {
   type CertificateValidationResult,
   verifyCertificateChain,
   type X509CertificateOptions,
-} from "@pagopa/io-react-native-crypto";
+} from "@pagopa/expo-hardware-crypto";
 import * as z from "zod";
 
 import type { TrustApi } from "../api";

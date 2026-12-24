@@ -1,4 +1,4 @@
-import { generate } from "@pagopa/io-react-native-crypto";
+import { generate } from "@pagopa/expo-hardware-crypto";
 import {
   CredentialIssuance,
   CredentialOffer,

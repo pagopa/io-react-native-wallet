@@ -10,6 +10,9 @@
       "path": "./libs/io-react-native-wallet"
     },
     {
+      "path": "./libs/expo-hardware-crypto"
+    },
+    {
       "path": "./libs/expo-integrity"
     },
     {

@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ExpoHardwareCryptoModule"]
+  },
+  "android": {
+    "modules": ["com.pagopa.expohardwarecrypto.ExpoHardwareCryptoModule"]
+  }
+}

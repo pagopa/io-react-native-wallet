@@ -39,6 +39,9 @@
   ],
   "references": [
     {
+      "path": "../../libs/expo-hardware-crypto/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/expo-jwt/tsconfig.lib.json"
     },
     {

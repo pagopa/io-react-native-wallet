@@ -1,5 +1,5 @@
+import { generate } from "@pagopa/expo-hardware-crypto";
 import { getAttestation } from "@pagopa/expo-integrity";
-import { generate } from "@pagopa/io-react-native-crypto";
 import {
   IoWallet,
   type KeyAttestation as Ka,

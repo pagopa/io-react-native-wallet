@@ -147,13 +147,12 @@ const result = await wallet.Trust.verifyTrustChain(trustAnchorEntityConfiguratio
 If you're testing in Node (not in React Native), you need to mock X.509 and crypto-native dependencies:
 
 ```ts
-jest.mock("@pagopa/io-react-native-crypto", () => ({
+jest.mock("@pagopa/expo-hardware-crypto", () => ({
     verifyCertificateChain: jest.fn().mockResolvedValue({
         isValid: true,
         validationStatus: "VALID",
-        errorMessage: undefined,
+        errorMessage: "",
     }),
-    generate: jest.fn().mockResolvedValue({ ... }),
 }));
 ```
 

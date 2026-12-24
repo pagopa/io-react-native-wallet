@@ -1,4 +1,3 @@
-import { type PublicKey as CryptoPublicKey } from "@pagopa/io-react-native-crypto";
 import { CBOR, COSE } from "@pagopa/io-react-native-iso18013";
 import { b64utob64 } from "jsrsasign";
 
@@ -69,7 +68,10 @@ const verifyMdocSignature = async (coseSign1: string, cert: string) => {
   jwk.x = b64utob64(jwk.x);
   jwk.y = b64utob64(jwk.y);
 
-  const signatureCorrect = await COSE.verify(coseSign1, jwk as CryptoPublicKey);
+  const signatureCorrect = await COSE.verify(
+    coseSign1,
+    jwk as Parameters<typeof COSE.verify>[1],
+  );
 
   if (!signatureCorrect) throw new Error("Invalid mDoc signature");
 };

@@ -53,8 +53,8 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
+    "@pagopa/expo-hardware-crypto": "^1.0.0",
     "@pagopa/expo-jwt": "^3.0.0",
-    "@pagopa/io-react-native-crypto": "^1.2.5",
     "@pagopa/io-react-native-iso18013": "^0.9.0",
     "react": "19.2.3",
     "react-native": "0.86.3",
@@ -80,6 +80,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@pagopa/expo-hardware-crypto": "workspace:*",
     "@pagopa/expo-jwt": "workspace:*",
     "@pagopa/io-react-native-iso18013": "^0.9.0",
     "@types/jsrsasign": "^10.5.15",

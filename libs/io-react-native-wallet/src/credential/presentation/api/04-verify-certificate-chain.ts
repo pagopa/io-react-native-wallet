@@ -1,4 +1,4 @@
-import type { CertificateValidationResult } from "@pagopa/io-react-native-crypto";
+import type { CertificateValidationResult } from "@pagopa/expo-hardware-crypto";
 
 export interface VerifyAuthRequestCertificateChainApi {
   /**

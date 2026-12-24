@@ -1,4 +1,4 @@
-import { type X509CertificateOptions } from "@pagopa/io-react-native-crypto";
+import type { X509CertificateOptions } from "@pagopa/expo-hardware-crypto";
 
 import type { ParsedToken } from "../common/utils";
 import type { TrustAnchorConfig } from "./TrustAnchorConfig";

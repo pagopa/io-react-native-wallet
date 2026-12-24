@@ -1,5 +1,6 @@
 import type { IntegrityContext } from "@pagopa/io-react-native-wallet";
 
+import { sign } from "@pagopa/expo-hardware-crypto";
 import {
   generateHardwareKey,
   generateHardwareSignatureWithAssertion,
@@ -9,7 +10,6 @@ import {
   prepareIntegrityToken,
   requestIntegrityToken,
 } from "@pagopa/expo-integrity";
-import { sign } from "@pagopa/io-react-native-crypto";
 import { CBOR } from "@pagopa/io-react-native-iso18013";
 import { sha256 } from "js-sha256";
 import { Platform } from "react-native";
