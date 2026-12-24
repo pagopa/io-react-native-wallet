@@ -1,5 +1,3 @@
-import type { JwtSignerJwk } from "@pagopa/io-wallet-oauth2";
-
 import {
   createClientAttestationPopJwt,
   createPushedAuthorizationRequest,
@@ -10,6 +8,7 @@ import { v4 as uuidv4 } from "uuid";
 import type { IssuanceApi } from "../api";
 
 import {
+  createES256Signer,
   createSignJwtFromSigner,
   partialCallbacks,
 } from "../../../utils/callbacks";
@@ -29,7 +28,8 @@ export const startUserAuthorization: IssuanceApi["startUserAuthorization"] =
       wiaSigner,
     } = ctx;
 
-    const clientId = await wiaSigner.getPublicKey().then((_) => _.kid);
+    const wiaJwtSigner = createES256Signer(await wiaSigner.getPublicKey());
+    const clientId = wiaJwtSigner.publicJwk.kid;
 
     if (!clientId) {
       Logger.log(
@@ -57,12 +57,6 @@ export const startUserAuthorization: IssuanceApi["startUserAuthorization"] =
         type: "it_l2+document_proof",
       });
     }
-
-    const wiaJwtSigner: JwtSignerJwk = {
-      alg: "ES256",
-      method: "jwk",
-      publicJwk: await wiaSigner.getPublicKey(),
-    };
 
     const signJwt = createSignJwtFromSigner(wiaSigner);
 

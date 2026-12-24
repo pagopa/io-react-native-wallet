@@ -12,6 +12,15 @@ export default [
           patterns: [
             {
               group: [
+                "@pagopa/io-wallet-common/**",
+                "**/libs/common",
+                "**/libs/common/**",
+              ],
+              message:
+                'Import from "@pagopa/io-wallet-common" to use shared definitions.',
+            },
+            {
+              group: [
                 "@pagopa/io-react-native-wallet/**",
                 "**/libs/io-react-native-wallet/**",
               ],

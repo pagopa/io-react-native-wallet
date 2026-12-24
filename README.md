@@ -7,6 +7,7 @@ The workspace contains:
 
 | Project | Description |
 | --- | --- |
+| [`@pagopa/io-wallet-common`](libs/common/README.md) | Shared TypeScript definitions, key schemas and native error guards. |
 | [`@pagopa/io-react-native-wallet`](libs/io-react-native-wallet/README.md) | The React Native library containing the IT-Wallet domain logic and APIs. |
 | [`@pagopa/expo-integrity`](libs/expo-integrity/README.md) | An Expo module for Android Play Integrity and iOS App Attest, usable to implement the `IntegrityContext`. |
 | [`@pagopa/expo-jwt`](libs/expo-jwt/README.md) | An Expo module to decode, sign, verify and encrypt JWTs, used by the wallet library. |
@@ -18,6 +19,11 @@ the workspace by that same name through the `workspace:` protocol, for example
 autolinking deduplicates native modules by package name, so a library reached
 both through an alias and through its published name (e.g. as a dependency of
 another library) would be linked twice.
+
+Release `@pagopa/io-wallet-common` before libraries that depend on its new
+version. Use a GitHub release tagged `io-wallet-common-v<version>` for the
+common package and `v<version>` for the wallet. Use `pnpm pack` to build
+tarballs so that `workspace:^` becomes a semver dependency for npm consumers.
 
 ## Set up the development environment
 

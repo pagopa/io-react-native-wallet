@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from "uuid";
 import type { IssuanceApi, TokenResponse } from "../api";
 
 import {
+  createES256Signer,
   createSignJwtFromSigner,
   partialCallbacks,
 } from "../../../utils/callbacks";
@@ -34,11 +35,7 @@ export const authorizeAccess: IssuanceApi["authorizeAccess"] = async (
       signJwt: createSignJwtFromSigner(dPopSigner),
     },
     jti: uuidv4(),
-    signer: {
-      alg: "ES256",
-      method: "jwk",
-      publicJwk: await dPopSigner.getPublicKey(),
-    },
+    signer: createES256Signer(await dPopSigner.getPublicKey()),
     tokenRequest: {
       method: "POST",
       url: issuerConf.token_endpoint,
@@ -53,11 +50,7 @@ export const authorizeAccess: IssuanceApi["authorizeAccess"] = async (
     },
     clientAttestation: walletInstanceAttestation,
     config: sdkConfigV1_4,
-    signer: {
-      alg: "ES256",
-      method: "jwk",
-      publicJwk: await wiaSigner.getPublicKey(),
-    },
+    signer: createES256Signer(await wiaSigner.getPublicKey()),
   });
 
   const tokenResponse = await fetchTokenResponse({

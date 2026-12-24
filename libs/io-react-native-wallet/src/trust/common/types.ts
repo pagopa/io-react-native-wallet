@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { JWK } from "../../utils/jwk";
+import { JWKS } from "../../utils/jwk";
 import { UnixTime } from "../../utils/zod";
 
 export const TrustMark = z.object({ id: z.string(), trust_mark: z.string() });
@@ -17,7 +17,7 @@ export const EntityStatement = z.object({
     exp: z.number(),
     iat: z.number(),
     iss: z.string(),
-    jwks: z.object({ keys: z.array(JWK) }),
+    jwks: JWKS,
     sub: z.string(),
     trust_marks: z.array(TrustMark).optional(),
   }),
@@ -63,9 +63,7 @@ export const BaseEntityConfiguration = z.object({
       exp: UnixTime,
       iat: UnixTime,
       iss: z.string(),
-      jwks: z.object({
-        keys: z.array(JWK),
-      }),
+      jwks: JWKS,
       metadata: z
         .object({
           federation_entity: FederationEntityMetadata,

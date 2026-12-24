@@ -19,11 +19,13 @@ import {
   AuthorizationResultShape,
 } from "../../../utils/auth";
 import {
+  createES256Signer,
   createVerifyJwtFromJwks,
   partialCallbacks,
 } from "../../../utils/callbacks";
 import { sdkConfigV1_4 } from "../../../utils/config";
 import { IoWalletError, IssuerResponseError } from "../../../utils/errors";
+import { ES256PublicJWK } from "../../../utils/jwk";
 import { Logger, LogLevel } from "../../../utils/logging";
 import { hasStatusOrThrow } from "../../../utils/misc";
 import { RemotePresentation as RemotePresentationFlow } from "../../presentation/v1.4.6";
@@ -138,7 +140,9 @@ export const completeUserAuthorizationWithFormPostJwtMode: IssuanceApi["complete
 
     Logger.log(LogLevel.DEBUG, `Authz response: ${authzResponse}`);
 
-    const issuerSigKey = issuerConfig.keys.find((key) => key.use === "sig");
+    const issuerSigKey = issuerConfig.keys.find(
+      (key) => key.use === "sig" && ES256PublicJWK.safeParse(key).success,
+    );
     if (!issuerSigKey) {
       const errorMessage = "No signature key found in Issuer Metadata JWKS";
       Logger.log(LogLevel.ERROR, errorMessage);
@@ -153,11 +157,7 @@ export const completeUserAuthorizationWithFormPostJwtMode: IssuanceApi["complete
       },
       iss: requestObject.iss,
       presentationResponseUri: requestObject.response_uri,
-      signer: {
-        alg: "ES256",
-        method: "jwk",
-        publicJwk: issuerSigKey,
-      },
+      signer: createES256Signer(issuerSigKey),
       state: requestObject.state ?? "",
     });
   };

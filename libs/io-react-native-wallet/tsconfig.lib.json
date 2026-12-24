@@ -34,7 +34,7 @@
   "include": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"],
   "references": [
     {
-      "path": "../expo-iso18013/tsconfig.lib.json"
+      "path": "../common/tsconfig.lib.json"
     },
     {
       "path": "../expo-jwt/tsconfig.lib.json"

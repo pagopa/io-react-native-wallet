@@ -7,7 +7,13 @@ jest.mock("@pagopa/expo-jwt", () => ({
 }));
 jest.mock("@pagopa/io-wallet-oid4vp", () => ({
   ...jest.requireActual("@pagopa/io-wallet-oid4vp"),
-  extractEncryptionJwkFromJwks: jest.fn(() => ({ kid: "enc-key" })),
+  extractEncryptionJwkFromJwks: jest.fn(() => ({
+    crv: "P-256",
+    kid: "enc-key",
+    kty: "EC",
+    x: "x",
+    y: "y",
+  })),
 }));
 
 const authRequestObject = {

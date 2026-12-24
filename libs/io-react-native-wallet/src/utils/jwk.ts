@@ -1,55 +1,48 @@
 import { decode, thumbprint } from "@pagopa/expo-jwt";
+import { ECPublicKey, JWK, RSAPublicKey } from "@pagopa/io-wallet-common";
 import { z } from "zod";
 
 import { base64ToBase64Url } from "./base64";
 
-export type JWK = z.infer<typeof JWK>;
-export const JWK = z.object({
-  /** JWK "alg" (Algorithm) Parameter. */
-  alg: z.string().optional(),
-  crv: z.string().optional(),
-  d: z.string().optional(),
-  dp: z.string().optional(),
-  dq: z.string().optional(),
-  e: z.string().optional(),
-  /** JWK "ext" (Extractable) Parameter. */
-  ext: z.boolean().optional(),
-  k: z.string().optional(),
-  /** JWK "key_ops" (Key Operations) Parameter. */
-  key_ops: z.array(z.string()).optional(),
-  /** JWK "kid" (Key ID) Parameter. */
-  kid: z.string().optional(),
-  /** JWK "kty" (Key Type) Parameter.
-   * This attribute is required to discriminate the
-   * type of EC/RSA algorithm */
-  kty: z.enum(["RSA", "EC"]),
-  n: z.string().optional(),
-  p: z.string().optional(),
-  q: z.string().optional(),
-  qi: z.string().optional(),
-  /** JWK "use" (Public Key Use) Parameter. */
-  use: z.string().optional(),
-  x: z.string().optional(),
-  /** JWK "x5c" (X.509 Certificate Chain) Parameter. */
-  x5c: z.array(z.string()).optional(),
-  /** JWK "x5t" (X.509 Certificate SHA-1 Thumbprint) Parameter. */
-  x5t: z.string().optional(),
-  /** "x5t#S256" (X.509 Certificate SHA-256 Thumbprint) Parameter. */
-  "x5t#S256": z.string().optional(),
-  /** JWK "x5u" (X.509 URL) Parameter. */
-  x5u: z.string().optional(),
-  y: z.string().optional(),
-});
+export { JWK, JWKS } from "@pagopa/io-wallet-common";
 
-export type JWKS = z.infer<typeof JWKS>;
+// Strip private and symmetric key material from attestations and proofs (RFC 7517, section 9.2).
+const publicJwk = JWK.omit({
+  d: true,
+  dp: true,
+  dq: true,
+  k: true,
+  oth: true,
+  p: true,
+  q: true,
+  qi: true,
+});
+const ecJwk = publicJwk.extend(ECPublicKey.shape);
+// Unlike our ISO device-key schema, RFC 7517 section 4.4 makes `alg` optional.
+const rsaJwk = publicJwk.extend(RSAPublicKey.omit({ alg: true }).shape);
 
 /**
- * Ensure key values are encoded using base64url and not just base64, as defined in https://datatracker.ietf.org/doc/html/rfc7517
- *
- * @see https://datatracker.ietf.org/doc/html/rfc7517
- *
- * @param key The key to fix
- * @returns THe same input key with fixed values
+ * Public EC and RSA parameters with optional JWK metadata.
+ * @see {@link https://www.rfc-editor.org/rfc/rfc7518#section-6 | RFC 7518, sections 6.2.1 and 6.3.1}
+ */
+export const WalletPublicJWK = z.discriminatedUnion("kty", [ecJwk, rsaJwk]);
+
+/**
+ * ES256 requires an EC key on P-256, even when the JWK omits `alg`.
+ * @see {@link https://www.rfc-editor.org/rfc/rfc7518#section-3.4 | RFC 7518, section 3.4: ECDSA}
+ */
+export const ES256PublicJWK = ecJwk.extend({
+  alg: z.literal("ES256").optional(),
+  crv: z.literal("P-256"),
+  use: z.literal("sig").optional(),
+});
+
+/** The protected header and payload returned by {@link decode}, without signature verification. */
+export type JWTDecodeResult = ReturnType<typeof decode>;
+
+/**
+ * Normalize EC coordinates and RSA public parameters from base64 to base64url.
+ * @see {@link https://www.rfc-editor.org/rfc/rfc7518#section-6 | RFC 7518, sections 6.2.1 and 6.3.1}
  */
 export function fixBase64EncodingOnKey(key: JWK): JWK {
   const { e, n, x, y, ...pk } = key;
@@ -62,14 +55,60 @@ export function fixBase64EncodingOnKey(key: JWK): JWK {
     ...(n ? { n: base64ToBase64Url(n) } : {}),
   };
 }
-export const JWKS = z.object({
-  keys: z.array(JWK),
-});
-
-export type JWTDecodeResult = ReturnType<typeof decode>;
 
 /**
- * Utility function that checks if two JWKs have the same thumbprint.
+ * Match the JWE key management algorithm to the key type and declared `use` and `alg`.
+ * @see {@link https://www.rfc-editor.org/rfc/rfc7518#section-4.3 | RFC 7518, section 4.3: RSA-OAEP}
+ * @see {@link https://www.rfc-editor.org/rfc/rfc7518#section-4.6 | RFC 7518, section 4.6: ECDH-ES}
+ */
+export function isEncryptionKey(key: JWK, alg: string): boolean {
+  if (
+    (key.use !== undefined && key.use !== "enc") ||
+    (key.alg !== undefined && key.alg !== alg)
+  ) {
+    return false;
+  }
+
+  switch (alg) {
+    case "ECDH-ES":
+      return ecJwk.safeParse(key).success;
+    case "RSA-OAEP":
+    case "RSA-OAEP-256":
+      return rsaJwk.safeParse(key).success;
+    default:
+      return false;
+  }
+}
+
+/**
+ * Match the JWS signature algorithm to the key type, curve and declared `use` and `alg`.
+ * @see {@link https://www.rfc-editor.org/rfc/rfc7518#section-3 | RFC 7518, sections 3.3-3.5: RSA and ECDSA signatures}
+ */
+export function isSigningKey(key: JWK, alg: unknown): boolean {
+  if (
+    typeof alg !== "string" ||
+    (key.use !== undefined && key.use !== "sig") ||
+    (key.alg !== undefined && key.alg !== alg)
+  ) {
+    return false;
+  }
+  switch (alg) {
+    case "ES256":
+      return ES256PublicJWK.safeParse(key).success;
+    case "ES384":
+      return key.crv === "P-384" && ecJwk.safeParse(key).success;
+    case "ES512":
+      return key.crv === "P-521" && ecJwk.safeParse(key).success;
+    default:
+      return (
+        /^(RS|PS)(256|384|512)$/.test(alg) && rsaJwk.safeParse(key).success
+      );
+  }
+}
+
+/**
+ * Compare JWK thumbprints, which exclude optional metadata such as `kid`.
+ * @see {@link https://www.rfc-editor.org/rfc/rfc7638#section-3.2 | RFC 7638, section 3.2: thumbprint members}
  * @param jwkA The first JWK
  * @param jwkB The second JWK
  * @returns Whether the thumbprints match

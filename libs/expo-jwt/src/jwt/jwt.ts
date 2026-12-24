@@ -1,5 +1,6 @@
+import type { KeySigner } from "@pagopa/io-wallet-common";
 import { JOSENotSupported, JWTInvalid } from "../utils/errors";
-import type { JWK, JWSHeaderParameters, JWTDecodeResult } from "../types";
+import type { JWSHeaderParameters, JWTDecodeResult } from "../types";
 import { ProduceJWT } from "./produce";
 import {
   decodeBase64Url,
@@ -17,14 +18,7 @@ import { derToJose } from "../utils/asn1";
 /**
  * A key pair abstraction: it exposes the public key and signs with the paired private key.
  */
-export type JWTSigner = {
-  getPublicKey: () => Promise<JWK>;
-  /**
-   * Signs the given value with the private key paired with the public key returned by {@link JWTSigner.getPublicKey}.
-   * For EC keys the signature MUST be DER encoded, for RSA keys base64 encoded.
-   */
-  sign: (value: string) => Promise<string>;
-};
+export type JWTSigner = KeySigner;
 
 /**
  * The JWT class is used to build and sign Compact JWS formatted JSON Web Tokens.

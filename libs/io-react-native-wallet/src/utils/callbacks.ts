@@ -1,9 +1,11 @@
 import { hasher } from "@owf/crypto";
 import { EncryptJwe, getJwkFromHeader, JWT } from "@pagopa/expo-jwt";
-import { type CallbackContext, type JwtSigner } from "@pagopa/io-wallet-oauth2";
+import {
+  type CallbackContext,
+  type JwtSigner,
+  type JwtSignerJwk,
+} from "@pagopa/io-wallet-oauth2";
 import { X509 } from "jsrsasign";
-
-import type { JWK } from "./jwk";
 
 import {
   getJwkFromCertificateChain,
@@ -11,6 +13,7 @@ import {
   type Signer,
 } from "./crypto";
 import { IoWalletError } from "./errors";
+import { ES256PublicJWK, isEncryptionKey, isSigningKey, type JWK } from "./jwk";
 import { verifyJwt as verify } from "./jwt";
 import { assert, generateRandomBytes } from "./misc";
 
@@ -41,7 +44,7 @@ const getJwkFromSigner = async (signer: JwtSigner): Promise<JWK> => {
       return getJwkFromTrustChain(signer.trustChain, signer.kid);
     }
     case "jwk":
-      return signer.publicJwk as JWK;
+      return signer.publicJwk;
     case "x5c":
       return getJwkFromCertificateChain(signer.x5c);
     default:
@@ -58,11 +61,16 @@ export const partialCallbacks: PartialCallbackContext = {
   decryptJwe: () => {
     throw new IoWalletError("decryptJwe is not implemented");
   },
-  encryptJwe: async ({ alg, enc, kid, publicJwk }, data) => ({
-    encryptionJwk: publicJwk,
-    // @ts-expect-error `alg` and `enc` are strings, but EncryptJwe expects specific string literals
-    jwe: await new EncryptJwe(data, { alg, enc, kid }).encrypt(publicJwk),
-  }),
+  encryptJwe: async ({ alg, enc, kid, publicJwk }, data) => {
+    if (!isEncryptionKey(publicJwk, alg)) {
+      throw new IoWalletError(`Invalid encryption key for ${alg}`);
+    }
+    return {
+      encryptionJwk: publicJwk,
+      // @ts-expect-error `alg` and `enc` are strings, but EncryptJwe expects specific string literals
+      jwe: await new EncryptJwe(data, { alg, enc, kid }).encrypt(publicJwk),
+    };
+  },
   generateRandom: generateRandomBytes,
   getX509CertificateMetadata: (certificate) => {
     const x509 = new X509();
@@ -84,6 +92,9 @@ export const partialCallbacks: PartialCallbackContext = {
   verifyJwt: async (jwtSigner, jwt) => {
     try {
       const signerJwk = await getJwkFromSigner(jwtSigner);
+      if (!isSigningKey(signerJwk, jwt.header.alg)) {
+        return { verified: false };
+      }
       await verify(jwt.compact, signerJwk);
       return { signerJwk, verified: true };
     } catch {
@@ -93,6 +104,15 @@ export const partialCallbacks: PartialCallbackContext = {
 };
 
 type JWSHeader = Parameters<typeof getJwkFromHeader>[0];
+
+/** Bind an SDK signer to a public key compatible with the required ES256 algorithm. */
+export function createES256Signer(key: JWK): JwtSignerJwk {
+  const parsed = ES256PublicJWK.safeParse(key);
+  if (!parsed.success) {
+    throw new IoWalletError("ES256 requires a P-256 public signing key");
+  }
+  return { alg: "ES256", method: "jwk", publicJwk: parsed.data };
+}
 
 /**
  * Create a verifyJwt implementation that extracts the JWK for signature verification
@@ -108,7 +128,10 @@ export const createVerifyJwtFromJwks = (
 ): CallbackContext["verifyJwt"] =>
   async function verifyJwt(_, jwt) {
     try {
-      const signerJwk = getJwkFromHeader(jwt.header as JWSHeader, jwks);
+      const signerJwk = getJwkFromHeader(
+        jwt.header as JWSHeader,
+        jwks.filter((key) => isSigningKey(key, jwt.header.alg)),
+      );
       await verify(jwt.compact, signerJwk);
       return { signerJwk, verified: true };
     } catch {

@@ -10,6 +10,7 @@ module.exports = {
   passWithNoTests: true,
   preset: "jest-expo",
   setupFilesAfterEnv: ["<rootDir>/src/test-setup.ts"],
+  testPathIgnorePatterns: ["<rootDir>/out-tsc/", "<rootDir>/dist/"],
   transform: {
     "[.][jt]sx?$": [
       "babel-jest",

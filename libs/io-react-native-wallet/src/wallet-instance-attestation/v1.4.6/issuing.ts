@@ -8,7 +8,7 @@ import type { WalletAttestationRequestParams } from "../api/types";
 
 import { getWalletProviderClient } from "../../client";
 import { type Signer } from "../../utils/crypto";
-import { fixBase64EncodingOnKey, JWK } from "../../utils/jwk";
+import { fixBase64EncodingOnKey, WalletPublicJWK } from "../../utils/jwk";
 import { Logger, LogLevel } from "../../utils/logging";
 import { handleAttestationCreationError } from "../common/errors";
 import { WalletInstanceAttestationResponse } from "./types";
@@ -23,7 +23,7 @@ async function getAttestationRequest(
   integrityContext: IntegrityContext,
 ): Promise<string> {
   const jwk = await wiaSigner.getPublicKey();
-  const parsedJwk = JWK.parse(jwk);
+  const parsedJwk = WalletPublicJWK.parse(jwk);
   const keyThumbprint = await thumbprint(parsedJwk);
   const publicKey = { ...parsedJwk, kid: keyThumbprint };
 

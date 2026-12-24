@@ -32,7 +32,7 @@
   "scripts": {
     "generate": "pnpm run generate-wallet-provider-client",
     "generate-wallet-provider-client": "typed-openapi openapi/wallet-provider.yaml -o src/client/generated/wallet-provider.ts -r zod",
-    "tsc": "tsc -p tsconfig.lib.json --noEmit",
+    "tsc": "tsc --build tsconfig.lib.json",
     "prepack": "bob build",
     "release": "release-it"
   },
@@ -61,6 +61,7 @@
     "react-native-quick-crypto": "*"
   },
   "dependencies": {
+    "@pagopa/io-wallet-common": "workspace:^",
     "@pagopa/io-wallet-oauth2": "1.5.8",
     "@pagopa/io-wallet-oid-federation": "1.5.8",
     "@pagopa/io-wallet-oid4vci": "1.5.8",

@@ -1,3 +1,5 @@
+import type { KeySigner } from "@pagopa/io-wallet-common";
+
 import { decode } from "@pagopa/expo-jwt";
 import { KEYUTIL, KJUR, RSAKey, X509 } from "jsrsasign";
 
@@ -6,15 +8,11 @@ import type { BaseEntityConfiguration } from "../trust/common/types";
 import { IoWalletError, UnimplementedFeatureError } from "./errors";
 import { JWK, JWKS } from "./jwk";
 
-/**
- * The JWK of an EC public key
- */
-export interface ECPublicKey {
-  crv: string;
-  kty: "EC";
-  x: string;
-  y: string;
-}
+export type {
+  ECPublicKey,
+  PublicKey,
+  RSAPublicKey,
+} from "@pagopa/io-wallet-common";
 
 /**
  * A local {@link Signer} that also exposes the alias of its key, needed by native implementations that sign by alias.
@@ -22,33 +20,12 @@ export interface ECPublicKey {
 export type LocalKeySigner = Signer & { keyTag: string };
 
 /**
- * The public key type. It could be either an EC or an RSA key.
- */
-export type PublicKey = ECPublicKey | RSAPublicKey;
-
-/**
- * The JWK of an RSA public key
- */
-export interface RSAPublicKey {
-  alg: string;
-  e: string;
-  kty: "RSA";
-  n: string;
-}
-
-/**
  * A signer bound to a single key pair, provided by the consumer.
  * The consumer owns the whole lifecycle of the key (generation, persistence, deletion)
  * and decides where it lives (device keystore or remote HSM).
  * The library only reads the public key and asks for signatures.
  */
-export interface Signer {
-  /**
-   * Get the public key of the key pair.
-   * The returned JWK is expected to include the `kid`, conventionally the key thumbprint.
-   */
-  getPublicKey: () => Promise<JWK>;
-
+export interface Signer extends KeySigner<JWK> {
   /**
    * Where the key lives: the device keystore (`LOCAL`) or a remote HSM (`REMOTE`).
    * Flows that do not support remote keys throw an {@link UnimplementedFeatureError}.
@@ -62,14 +39,6 @@ export interface Signer {
    * @returns The signatures, in the same order as the values
    */
   multisign?: (values: string[]) => Promise<string[]>;
-
-  /**
-   * Sign a value with the private key.
-   * The value is provided as is: any transformation (e.g. hashing) is up to the implementation.
-   * @param value The value to sign
-   * @returns The signature: DER encoded for EC keys, base64 for RSA keys.
-   */
-  sign: (value: string) => Promise<string>;
 }
 
 /**

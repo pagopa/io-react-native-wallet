@@ -362,8 +362,21 @@ importers:
         specifier: ^5.0.2
         version: 5.0.3
 
+  libs/common:
+    dependencies:
+      zod:
+        specifier: 4.3.6
+        version: 4.3.6
+    devDependencies:
+      react-native-builder-bob:
+        specifier: ^0.43.0
+        version: 0.43.0(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
+
   libs/expo-integrity:
     dependencies:
+      '@pagopa/io-wallet-common':
+        specifier: workspace:^
+        version: link:../common
       expo:
         specifier: '>=55.0.0'
         version: 57.0.31(2e2955e4dc476aeeb9f88eb62002c9c8)
@@ -377,6 +390,9 @@ importers:
 
   libs/expo-iso18013:
     dependencies:
+      '@pagopa/io-wallet-common':
+        specifier: workspace:^
+        version: link:../common
       expo:
         specifier: '*'
         version: 57.0.31(2e2955e4dc476aeeb9f88eb62002c9c8)
@@ -399,6 +415,9 @@ importers:
 
   libs/expo-jwt:
     dependencies:
+      '@pagopa/io-wallet-common':
+        specifier: workspace:^
+        version: link:../common
       expo:
         specifier: '>=55.0.0'
         version: 57.0.31(2e2955e4dc476aeeb9f88eb62002c9c8)
@@ -427,6 +446,9 @@ importers:
       '@pagopa/io-react-native-crypto':
         specifier: ^1.2.5
         version: 1.2.5(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
+      '@pagopa/io-wallet-common':
+        specifier: workspace:^
+        version: link:../common
       '@pagopa/io-wallet-oauth2':
         specifier: 1.5.8
         version: 1.5.8

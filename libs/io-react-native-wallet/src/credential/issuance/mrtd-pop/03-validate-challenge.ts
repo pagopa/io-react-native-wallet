@@ -9,6 +9,7 @@ import {
 import type { MRTDPoPApi } from "../api/mrtd-pop";
 
 import {
+  createES256Signer,
   createSignJwtFromSigner,
   partialCallbacks,
 } from "../../../utils/callbacks";
@@ -50,11 +51,7 @@ export function createValidateChallenge(
       },
       clientAttestation: walletInstanceAttestation,
       config: config.sdkConfig,
-      signer: {
-        alg: "ES256",
-        method: "jwk",
-        publicJwk: wiaPublicJwk,
-      },
+      signer: createES256Signer(wiaPublicJwk),
     });
 
     const mrtdValidationJwt = await new JWT(wiaSigner)

@@ -6,7 +6,7 @@ import {
 } from "@pagopa/io-wallet-oid-federation";
 import * as z from "zod";
 
-import { JWK } from "../../utils/jwk";
+import { JWKS } from "../../utils/jwk";
 import { BaseEntityConfiguration } from "../common/types";
 
 // Entity configuration for a Credential Issuer
@@ -16,7 +16,7 @@ export type CredentialIssuerEntityConfiguration = z.infer<
 export const CredentialIssuerEntityConfiguration = BaseEntityConfiguration.and(
   z.object({
     payload: z.object({
-      jwks: z.object({ keys: z.array(JWK) }),
+      jwks: JWKS,
       metadata: z.object({
         oauth_authorization_server: itWalletAuthorizationServerMetadataV1_3,
         openid_credential_issuer: itWalletCredentialIssuerMetadataV1_3,

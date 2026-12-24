@@ -1,3 +1,4 @@
+import { type NativeError, nativeErrorGuard } from "@pagopa/io-wallet-common";
 import { requireNativeModule } from "expo";
 import { Platform } from "react-native";
 
@@ -17,15 +18,12 @@ const integrityErrorCodes = [
   "UNSUPPORTED_SERVICE",
   "WRONG_GOOGLE_CLOUD_PROJECT_NUMBER_FORMAT",
 ] as const;
-const integrityErrorCodeSet: ReadonlySet<string> = new Set(integrityErrorCodes);
 
 /**
  * Error which rejects the promises of the module functions. Its `code` is one
  * of the {@link IntegrityErrorCodes}.
  */
-export interface IntegrityError extends Error {
-  code: IntegrityErrorCodes;
-}
+export type IntegrityError = NativeError<IntegrityErrorCodes>;
 /**
  * Error codes returned by the module. `PLATFORM_NOT_SUPPORTED` is returned on
  * both platforms when a function is not available on the current one.
@@ -138,15 +136,8 @@ export function isAttestationServiceAvailable(): Promise<boolean> {
  * @param error The caught value.
  * @returns true if the value is an {@link IntegrityError}, false otherwise.
  */
-export function isIntegrityError(error: unknown): error is IntegrityError {
-  if (!(error instanceof Error) || !("code" in error)) {
-    return false;
-  }
-
-  return (
-    typeof error.code === "string" && integrityErrorCodeSet.has(error.code)
-  );
-}
+export const isIntegrityError: (error: unknown) => error is IntegrityError =
+  nativeErrorGuard(integrityErrorCodes);
 
 /**
  * ANDROID ONLY. Checks whether Google Play Services is available on the device.

@@ -1,3 +1,4 @@
+import { ECPublicKey, RSAPublicKey } from "@pagopa/io-wallet-common";
 import { z } from "zod";
 
 import { coerceToJSON } from "./schema.utils";
@@ -49,27 +50,11 @@ export type IssuerAuthPayloadValidityInfo = z.infer<
   typeof IssuerAuthPayloadValidityInfo
 >;
 
-/**
- * EC KEY
- */
-const ECKey = z.object({
+const ECKey = ECPublicKey.extend({
   crv: z.enum(["P-256", "P-384", "P-521"]),
-  kty: z.enum(["EC"]),
-  x: z.string(),
-  y: z.string(),
 });
 
-/**
- * RSA KEY
- */
-const RSAKEY = z.object({
-  alg: z.string(),
-  e: z.string(),
-  kty: z.enum(["RSA"]),
-  n: z.string(),
-});
-
-const PublicKey = z.union([RSAKEY, ECKey]);
+const PublicKey = z.union([RSAPublicKey, ECKey]);
 
 /**
  * Issuer Auth Payload Device Key Info

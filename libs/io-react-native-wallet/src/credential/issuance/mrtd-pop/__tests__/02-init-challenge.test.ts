@@ -27,7 +27,7 @@ const mockChallengeJwt =
   "eyJ0eXAiOiJtcnRkLWlhcy1wb3Arand0IiwiYWxnIjoiRVMyNTYiLCJraWQiOiJraWQifQ.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlIiwiYXVkIjoiaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZS9jcmVkZW50aWFsX2lzc3VlciIsImlhdCI6MTExMTExMTExMSwiZXhwIjoyMjIyMjIyMjIyLCJjaGFsbGVuZ2UiOiJjaGFsbGVuZ2UtdmFsdWUiLCJtcnRkX3BvcF9ub25jZSI6Im5vbmNlLXZhbHVlIiwiaHR1IjoiaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZS9tcnRkL2luaXQiLCJodG0iOiJQT1NUIn0.8Gr0wvvmE3lF4sTUT8hj4csZe_tWpbVRqgf4-lwDStm325AtsqYRpgLLb43bKlgUrV4Z9H_mWciu7peW7UVhhg";
 
 jest.mock("@pagopa/expo-jwt", () => ({
-  getJwkFromHeader: jest.fn(),
+  getJwkFromHeader: jest.requireActual("@pagopa/expo-jwt").getJwkFromHeader,
   JWT: jest.fn().mockImplementation(() => {
     const builder: Record<string, jest.Mock> = {
       setPayload: jest.fn(() => builder),
@@ -39,13 +39,18 @@ jest.mock("@pagopa/expo-jwt", () => ({
   verify: jest.fn(),
 }));
 
-// Minimal issuer configuration used to compute aud inside the function
 const issuerConf = {
   credential_issuer: mockDecodedJwt.payload.aud,
+  keys: [{ crv: "P-256", kid: "kid", kty: "EC", x: "x", y: "y" }],
 } as unknown as IssuerConfig;
 
 const wiaSigner = {
-  getPublicKey: jest.fn(),
+  getPublicKey: jest.fn().mockResolvedValue({
+    crv: "P-256",
+    kty: "EC",
+    x: "x",
+    y: "y",
+  }),
   kind: "LOCAL",
   sign: jest.fn(),
 } as Signer;
@@ -98,6 +103,23 @@ describe("initChallenge", () => {
       mrtd_auth_session,
       mrtd_pop_jwt_nonce,
     });
+  });
+
+  it("rejects a matching kid on the wrong curve for the ES256 response", async () => {
+    const appFetch = jest
+      .fn()
+      .mockResolvedValue(new Response(mockChallengeJwt, { status: 202 }));
+    const keys = issuerConf.keys.map((key) => ({ ...key, crv: "P-384" }));
+
+    await expect(
+      initChallenge(
+        { ...issuerConf, keys },
+        initUrl,
+        mrtd_auth_session,
+        mrtd_pop_jwt_nonce,
+        { appFetch, walletInstanceAttestation, wiaSigner },
+      ),
+    ).rejects.toThrow("Error verifying MRTD PoP init response JWT");
   });
 
   it("throws IssuerResponseError when status code is not 202", async () => {

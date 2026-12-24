@@ -62,9 +62,13 @@ const iasPayload: IasPayload = {
 
 // Mock WIA signer with getPublicKey method
 const wiaSigner = {
-  getPublicKey: jest
-    .fn()
-    .mockResolvedValue({ kid: "Zvp6EBCMcTKGOCeEhb3BfSMPJh__bGgg5meBO03lfVo" }),
+  getPublicKey: jest.fn().mockResolvedValue({
+    crv: "P-256",
+    kid: "Zvp6EBCMcTKGOCeEhb3BfSMPJh__bGgg5meBO03lfVo",
+    kty: "EC",
+    x: "x",
+    y: "y",
+  }),
   kind: "LOCAL",
   sign: jest.fn(),
 } as Signer;

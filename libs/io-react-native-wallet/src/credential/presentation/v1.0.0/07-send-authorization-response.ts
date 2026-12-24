@@ -12,22 +12,34 @@ import {
   ResponseErrorBuilder,
   UnexpectedStatusCodeError,
 } from "../../../utils/errors";
+import { isEncryptionKey } from "../../../utils/jwk";
 import { hasStatusOrThrow } from "../../../utils/misc";
 import { NoSuitableKeysFoundInEntityConfiguration } from "../common/errors";
 import { buildDirectPostBody } from "../common/utils/http";
 import { AuthorizationResponse, DirectAuthorizationBodyPayload } from "./types";
 import { getJwksFromRpConfig } from "./utils.jwks";
 
+const defaultEncryptionAlg = (key: JWK) =>
+  key.kty === "EC" ? "ECDH-ES" : "RSA-OAEP-256";
+
 /**
  * Selects a public key (with `use = enc`) from the set of JWK keys
  * offered by the Relying Party (RP) for encryption.
  *
  * @param rpJwkKeys - The array of JWKs retrieved from the RP entity configuration.
+ * @param alg - The encryption algorithm requested by the RP, if specified.
  * @returns The first suitable public key found in the list.
  * @throws {NoSuitableKeysFoundInEntityConfiguration} If no suitable encryption key is found.
  */
-export const choosePublicKeyToEncrypt = (rpJwkKeys: JWK[]): JWK => {
-  const encKey = rpJwkKeys.find((jwk) => jwk.use === "enc");
+export const choosePublicKeyToEncrypt = (
+  rpJwkKeys: JWK[],
+  alg?: string,
+): JWK => {
+  const encKey = rpJwkKeys.find(
+    (jwk) =>
+      jwk.use === "enc" &&
+      isEncryptionKey(jwk, alg ?? defaultEncryptionAlg(jwk)),
+  );
 
   if (encKey) {
     return encKey;
@@ -61,7 +73,10 @@ export const buildDirectPostJwtBody = async (
   });
   // Choose a suitable public key for encryption
   const { keys } = getJwksFromRpConfig(rpConf);
-  const encPublicJwk = choosePublicKeyToEncrypt(keys);
+  const encPublicJwk = choosePublicKeyToEncrypt(
+    keys,
+    rpConf.authorization_encrypted_response_alg,
+  );
 
   // Encrypt the authorization payload
   const {
@@ -69,11 +84,10 @@ export const buildDirectPostJwtBody = async (
     authorization_encrypted_response_enc,
   } = rpConf;
 
-  const defaultAlg: Jwe["alg"] =
-    encPublicJwk.kty === "EC" ? "ECDH-ES" : "RSA-OAEP-256";
-
   const encryptedResponse = await new EncryptJwe(authzResponsePayload, {
-    alg: (authorization_encrypted_response_alg as Jwe["alg"]) || defaultAlg,
+    alg:
+      (authorization_encrypted_response_alg as Jwe["alg"]) ??
+      defaultEncryptionAlg(encPublicJwk),
     enc:
       (authorization_encrypted_response_enc as Jwe["enc"]) || "A256CBC-HS512",
     kid: encPublicJwk.kid,

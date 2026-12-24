@@ -1,5 +1,5 @@
-import type { JWK } from "../types";
 import { getJwkFromHeader } from "..";
+import { type JWK, WithJWKS } from "../types";
 import { JWKNotFound } from "../utils/errors";
 
 const jwks: JWK[] = [
@@ -26,6 +26,15 @@ const jwks: JWK[] = [
     n: "gwZ0FqSsW18PufbHZBXijW4nEdIo5FLAt9MjDjzwCL9VXP4f9qs0c1mhzlgQtQ5GssqxkY1-APa1DA4LdhCaYzI5rKpRRPIqqgiTUErVtf2P36d0ZmjBdOQXumyGZjYSkQYSuMeTLVu_WZ9wg9O2V37DEcAqFwsbLVse1dvjv1Rz9nI_DoiXKMY7RozL560SK3V1gitPN1rx56Uc02t5eC6inmxSpZgs9Dhs61ntm0r6LVgRHmL0Mq8Q7waGqP9LSnA9t1E4Nn5CWvAkaqb2X6VsRJZBdkoxkPXwxi-PETfenVQk8A11Ppd9QFTlST8Tu5i5vZZkbuMDgNyH3ooAhQ",
   },
 ];
+
+describe("WithJWKS", () => {
+  it("preserves other key types and multi-prime RSA parameters", () => {
+    const payload = {
+      jwks: { keys: [{ kty: "OKP" }, { kty: "RSA", oth: [{ r: "prime" }] }] },
+    };
+    expect(WithJWKS.parse(payload)).toEqual(payload);
+  });
+});
 
 describe("getJwkFromHeader", function () {
   it("should return the correct JWK with ES256", async () => {

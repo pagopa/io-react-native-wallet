@@ -1,7 +1,6 @@
 import {
   type CallbackContext,
   createTokenDPoP,
-  type JwtSignerJwk,
 } from "@pagopa/io-wallet-oauth2";
 import {
   createCredentialRequest,
@@ -15,6 +14,7 @@ import type { IssuanceApi, IssuerConfig } from "../api";
 import type { AuthorizeAccessApi } from "../api/04-authorize-access";
 
 import {
+  createES256Signer,
   createSignJwtFromSigner,
   partialCallbacks,
 } from "../../../utils/callbacks";
@@ -91,11 +91,7 @@ export const requestCredentials = async ({
     return createSignJwtFromSigner(signer)(jwtSigner, jwt);
   };
 
-  const signers = keys.map<JwtSignerJwk>(({ publicJwk }) => ({
-    alg: "ES256",
-    method: "jwk",
-    publicJwk,
-  }));
+  const signers = keys.map(({ publicJwk }) => createES256Signer(publicJwk));
 
   const credentialRequest = await createCredentialRequest({
     callbacks: {
@@ -119,11 +115,7 @@ export const requestCredentials = async ({
       signJwt: createSignJwtFromSigner(dPopSigner),
     },
     jti: uuidv4(),
-    signer: {
-      alg: "ES256",
-      method: "jwk",
-      publicJwk: await dPopSigner.getPublicKey(),
-    },
+    signer: createES256Signer(await dPopSigner.getPublicKey()),
     tokenRequest: {
       method: "POST",
       url: issuerConf.credential_endpoint,

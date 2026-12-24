@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { JWK } from "../../utils/jwk";
+import { WalletPublicJWK } from "../../utils/jwk";
 import { UnixTime } from "../../utils/zod";
 
 /**
@@ -13,7 +13,7 @@ export type DecodedWalletInstanceAttestation = z.infer<
 export const DecodedWalletInstanceAttestation = z.object({
   /** @deprecated */
   aal: z.string().optional(),
-  cnf: z.object({ jwk: JWK }),
+  cnf: z.object({ jwk: WalletPublicJWK }),
   exp: UnixTime,
   iat: UnixTime,
   iss: z.string(),

@@ -1,7 +1,7 @@
 import { jsonWebKeySchema } from "@pagopa/io-wallet-oid-federation";
 import * as z from "zod";
 
-import { JWK } from "../../utils/jwk";
+import { JWKS } from "../../utils/jwk";
 import { BaseEntityConfiguration } from "../common/types";
 
 const RelyingPartyMetadata = z.object({
@@ -85,7 +85,7 @@ export type CredentialIssuerEntityConfiguration = z.infer<
 export const CredentialIssuerEntityConfiguration = BaseEntityConfiguration.and(
   z.object({
     payload: z.object({
-      jwks: z.object({ keys: z.array(JWK) }),
+      jwks: JWKS,
       metadata: z.object({
         oauth_authorization_server: z.object({
           acr_values_supported: z.array(z.string()),
@@ -94,7 +94,7 @@ export const CredentialIssuerEntityConfiguration = BaseEntityConfiguration.and(
           code_challenge_methods_supported: z.array(z.string()),
           grant_types_supported: z.array(z.string()),
           issuer: z.string(),
-          jwks: z.object({ keys: z.array(JWK) }),
+          jwks: JWKS,
           pushed_authorization_request_endpoint: z.string(),
           request_object_signing_alg_values_supported: z.array(z.string()),
           response_modes_supported: z.array(z.string()),
@@ -112,7 +112,7 @@ export const CredentialIssuerEntityConfiguration = BaseEntityConfiguration.and(
           credential_issuer: z.string(),
           display: z.array(CredentialIssuerDisplayMetadata),
           evidence_supported: z.array(z.string()),
-          jwks: z.object({ keys: z.array(JWK) }),
+          jwks: JWKS,
           nonce_endpoint: z.string(),
           revocation_endpoint: z.string().optional(),
           status_attestation_endpoint: z.string(),
@@ -154,7 +154,7 @@ export const WalletProviderEntityConfiguration = BaseEntityConfiguration.and(
           .object({
             aal_values_supported: z.array(z.string()).optional(),
             grant_types_supported: z.array(z.string()),
-            jwks: z.object({ keys: z.array(JWK) }),
+            jwks: JWKS,
             token_endpoint: z.string(),
             token_endpoint_auth_methods_supported: z.array(z.string()),
             token_endpoint_auth_signing_alg_values_supported: z.array(

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { JWK } from "../utils/jwk";
+import { WalletPublicJWK } from "../utils/jwk";
 import { UnixTime } from "../utils/zod";
 
 /**
@@ -37,7 +37,7 @@ export const SdJwt4VCBase = z.object({
     _sd: z.array(z.string()),
     _sd_alg: z.literal("sha-256"),
     cnf: z.object({
-      jwk: JWK,
+      jwk: WalletPublicJWK,
     }),
     exp: UnixTime,
     iat: UnixTime.optional(),

@@ -11,7 +11,7 @@ import {
   WalletProviderResponseError,
   WalletProviderResponseErrorCodes,
 } from "../../utils/errors";
-import { fixBase64EncodingOnKey, JWK } from "../../utils/jwk";
+import { fixBase64EncodingOnKey, WalletPublicJWK } from "../../utils/jwk";
 import { Logger, LogLevel } from "../../utils/logging";
 import { KeyAttestationResponse } from "./types";
 
@@ -30,7 +30,7 @@ const createKeyAttestationRequest = async ({
     );
   }
 
-  const publicKey = JWK.parse(await signer.getPublicKey());
+  const publicKey = WalletPublicJWK.parse(await signer.getPublicKey());
 
   const requestJwt = await new JWT(signer)
     .setProtectedHeader({

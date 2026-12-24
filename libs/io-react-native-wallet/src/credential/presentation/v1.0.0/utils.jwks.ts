@@ -18,9 +18,7 @@ export const getJwksFromRpConfig = (
 
   const parsed = JWKS.safeParse({ keys: jwks });
   if (!parsed.success) {
-    throw new Error(
-      "JWKS contains unsupported or invalid keys (only RSA/EC JWK supported)",
-    );
+    throw new Error("JWKS contains invalid keys");
   }
 
   return parsed.data;

@@ -40,6 +40,9 @@
     "expo": ">=55.0.0",
     "react-native": ">=0.83.0"
   },
+  "dependencies": {
+    "@pagopa/io-wallet-common": "workspace:^"
+  },
   "devDependencies": {
     "react-native-builder-bob": "^0.43.0"
   },

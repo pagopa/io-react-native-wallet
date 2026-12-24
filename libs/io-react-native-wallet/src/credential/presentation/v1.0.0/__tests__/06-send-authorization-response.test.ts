@@ -3,6 +3,7 @@ import type { RemotePresentation, RequestObject } from "../../api/types";
 
 import {
   buildDirectPostJwtBody,
+  choosePublicKeyToEncrypt,
   sendAuthorizationErrorResponse,
   sendAuthorizationResponse,
 } from "../07-send-authorization-response";
@@ -46,12 +47,31 @@ const mockRpConf: RelyingPartyConfig = {
   federation_entity: {},
   jwks: {
     keys: [
-      { kid: "rsa-key-1", kty: "RSA", use: "enc" },
+      { e: "AQAB", kid: "rsa-key-1", kty: "RSA", n: "n", use: "enc" },
       { kid: "something-else", kty: "EC", use: "sig" },
     ],
   },
   subject: "mock_client_id",
 };
+
+describe("choosePublicKeyToEncrypt", () => {
+  const ec = { crv: "P-256", kty: "EC", use: "enc", x: "x", y: "y" };
+  const rsa = { e: "AQAB", kty: "RSA", n: "n", use: "enc" };
+
+  it("selects the key matching the requested algorithm from a mixed set", () => {
+    expect(choosePublicKeyToEncrypt([rsa, ec], "ECDH-ES")).toBe(ec);
+    expect(choosePublicKeyToEncrypt([ec, rsa], "RSA-OAEP-256")).toBe(rsa);
+  });
+
+  it("does not fall back to RSA for unsupported or incomplete keys", () => {
+    expect(() =>
+      choosePublicKeyToEncrypt([
+        { kty: "OKP", use: "enc" },
+        { kty: "RSA", use: "enc" },
+      ]),
+    ).toThrow("No suitable public key");
+  });
+});
 
 describe("buildDirectPostBody", () => {
   it("should build the correct formBody string", async () => {

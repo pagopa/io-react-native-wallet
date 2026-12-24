@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { JWK } from "../../utils/jwk";
+import { WalletPublicJWK } from "../../utils/jwk";
 import { UnixTime } from "../../utils/zod";
 
 export const Jwt = z.object({
@@ -14,7 +14,7 @@ export const Jwt = z.object({
   payload: z.object({
     cnf: z.object({
       jwk: z.intersection(
-        JWK,
+        WalletPublicJWK,
         // this key requires a kid because it must be referenced for DPoP
         z.object({ kid: z.string() }),
       ),

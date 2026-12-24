@@ -4,6 +4,7 @@ import { type z } from "zod";
 import type { RelyingPartyConfig, RemotePresentationApi } from "../api";
 
 import { IoWalletError } from "../../../utils/errors";
+import { isSigningKey } from "../../../utils/jwk";
 import { verifyJwt as verify } from "../../../utils/jwt";
 import { InvalidRequestObjectError } from "../common/errors";
 import { mapToRequestObject } from "./mappers";
@@ -23,6 +24,7 @@ export const verifyRequestObject: RemotePresentationApi["verifyRequestObject"] =
     const pubKey = getSigPublicKey(
       rpConf,
       requestObjectJwt.protectedHeader.kid,
+      requestObjectJwt.protectedHeader.alg,
     );
 
     try {
@@ -85,17 +87,19 @@ const validateRequestObjectShape = (payload: unknown): RawRequestObject => {
  *
  * @param rpConf The Relying Party's EC
  * @param kid The identifier of the key to find
+ * @param alg The signature algorithm from the request object's protected header
  * @returns The corresponding public key to verify the signature
  * @throws {InvalidRequestObjectError} when the key cannot be found
  */
 const getSigPublicKey = (
   rpConf: RelyingPartyConfig,
   kid: string | undefined,
+  alg: string | undefined,
 ) => {
   try {
     const { keys } = getJwksFromRpConfig(rpConf);
 
-    const pubKey = keys.find((k) => k.kid === kid);
+    const pubKey = keys.find((k) => k.kid === kid && isSigningKey(k, alg));
 
     if (!pubKey) throw new Error();
 

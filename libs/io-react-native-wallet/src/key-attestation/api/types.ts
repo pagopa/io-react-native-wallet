@@ -2,7 +2,7 @@ import * as z from "zod";
 
 import type { Signer } from "../../utils/crypto";
 
-import { JWK } from "../../utils/jwk";
+import { WalletPublicJWK } from "../../utils/jwk";
 import { UnixTime } from "../../utils/zod";
 
 const Status = z.object({
@@ -18,7 +18,7 @@ const Status = z.object({
  */
 export type DecodedKeyAttestation = z.infer<typeof DecodedKeyAttestation>;
 export const DecodedKeyAttestation = z.object({
-  attested_keys: z.array(JWK),
+  attested_keys: z.array(WalletPublicJWK),
   exp: UnixTime,
   iat: UnixTime,
   iss: z.string(),

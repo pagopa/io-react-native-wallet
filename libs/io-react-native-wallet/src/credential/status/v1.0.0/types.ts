@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { JWK } from "../../../utils/jwk";
+import { WalletPublicJWK } from "../../../utils/jwk";
 import { UnixTime } from "../../../utils/zod";
 
 /**
@@ -29,7 +29,7 @@ export const ParsedStatusAssertionJwt = z.object({
   }),
   payload: z.object({
     cnf: z.object({
-      jwk: JWK,
+      jwk: WalletPublicJWK,
     }),
     credential_hash: z.string(),
     credential_hash_alg: z.string(),

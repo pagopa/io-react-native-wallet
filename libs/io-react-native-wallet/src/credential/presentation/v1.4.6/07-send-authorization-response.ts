@@ -6,7 +6,6 @@ import {
 } from "@pagopa/io-wallet-oid4vp";
 import { b64utob64 } from "jsrsasign";
 
-import type { JWK } from "../../../utils/jwk";
 import type { RelyingPartyConfig, RemotePresentationApi } from "../api";
 import type { RequestObject } from "../api/types";
 
@@ -18,6 +17,7 @@ import {
   IoWalletError,
   RelyingPartyResponseError,
 } from "../../../utils/errors";
+import { isEncryptionKey } from "../../../utils/jwk";
 import { hasStatusOrThrow } from "../../../utils/misc";
 import { buildDirectPostBody } from "../common/utils/http";
 import { mapSdkAuthorizationResponseError } from "./sdkErrorMapper";
@@ -57,10 +57,13 @@ const getResponseEncryptionJwkThumbprint = async (
     getResponseEncryptionJwks(requestObject, rpConf),
     { supportedAlgValues: [RESPONSE_ENCRYPTION_ALG] },
   );
-  if (!encryptionJwk) {
+  if (
+    !encryptionJwk ||
+    !isEncryptionKey(encryptionJwk, RESPONSE_ENCRYPTION_ALG)
+  ) {
     throw new IoWalletError("No encryption JWK found in metadata");
   }
-  return thumbprint(encryptionJwk as JWK);
+  return thumbprint(encryptionJwk);
 };
 
 /**
