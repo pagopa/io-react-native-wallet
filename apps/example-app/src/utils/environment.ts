@@ -10,10 +10,16 @@ const CIE_UAT_BASE_URL =
   "https://collaudo.idserver.servizicie.interno.gov.it/idp/";
 
 /**
+ * PID Provider of the PRE environment which adopts the EUDIW trust model (IT-Wallet 1.5.0).
+ */
+const IPZS_PRE_PID_PROVIDER_BASE_URL = "https://pre.pid.eudiwallet.ipzs.it";
+
+/**
  * Environment type definition for both the pre and prod environments.
  */
 export interface Env {
   CIE_CUSTOM_IDP_URL: string | undefined;
+  environment: EnvType;
   GOOGLE_CLOUD_PROJECT_NUMBER: string;
   REDIRECT_URI: string;
   VERIFIER_BASE_URL: string;
@@ -55,17 +61,18 @@ export const getEnv = (selectedEnv: EnvType): Env => {
           default: CIE_UAT_BASE_URL,
           ios: `${CIE_UAT_BASE_URL}Authn/SSL/Login2?`,
         }),
+        environment: selectedEnv,
         GOOGLE_CLOUD_PROJECT_NUMBER:
           env.EXPO_PUBLIC_PRE_GOOGLE_CLOUD_PROJECT_NUMBER,
         REDIRECT_URI: env.EXPO_PUBLIC_PRE_REDIRECT_URI,
         VERIFIER_BASE_URL: env.EXPO_PUBLIC_PRE_VERIFIER_BASE_URL,
         WALLET_EAA_PROVIDER_BASE_URL: new ItwSpecsEnvVar({
           "1.0.0": env.EXPO_PUBLIC_PRE_WALLET_EAA_PROVIDER_BASE_URL_V1_0,
-          "1.4.6": env.EXPO_PUBLIC_PRE_WALLET_EAA_PROVIDER_BASE_URL_V1_4,
+          "1.5.0": env.EXPO_PUBLIC_PRE_WALLET_EAA_PROVIDER_BASE_URL_V1_4,
         }),
         WALLET_PID_PROVIDER_BASE_URL: new ItwSpecsEnvVar({
           "1.0.0": env.EXPO_PUBLIC_PRE_WALLET_PID_PROVIDER_BASE_URL_V1_0,
-          "1.4.6": env.EXPO_PUBLIC_PRE_WALLET_PID_PROVIDER_BASE_URL_V1_4,
+          "1.5.0": IPZS_PRE_PID_PROVIDER_BASE_URL,
         }),
         WALLET_PROVIDER_BASE_URL: env.EXPO_PUBLIC_PRE_WALLET_PROVIDER_BASE_URL,
         WALLET_TA_BASE_URL: env.EXPO_PUBLIC_PRE_WALLET_TA_BASE_URL,
@@ -74,17 +81,18 @@ export const getEnv = (selectedEnv: EnvType): Env => {
     case "prod":
       return {
         CIE_CUSTOM_IDP_URL: undefined, // No override in prod,
+        environment: selectedEnv,
         GOOGLE_CLOUD_PROJECT_NUMBER:
           env.EXPO_PUBLIC_PROD_GOOGLE_CLOUD_PROJECT_NUMBER,
         REDIRECT_URI: env.EXPO_PUBLIC_PROD_REDIRECT_URI,
         VERIFIER_BASE_URL: env.EXPO_PUBLIC_PROD_VERIFIER_BASE_URL,
         WALLET_EAA_PROVIDER_BASE_URL: new ItwSpecsEnvVar({
           "1.0.0": env.EXPO_PUBLIC_PROD_WALLET_EAA_PROVIDER_BASE_URL_V1_0,
-          "1.4.6": env.EXPO_PUBLIC_PROD_WALLET_EAA_PROVIDER_BASE_URL_V1_4,
+          "1.5.0": env.EXPO_PUBLIC_PROD_WALLET_EAA_PROVIDER_BASE_URL_V1_4,
         }),
         WALLET_PID_PROVIDER_BASE_URL: new ItwSpecsEnvVar({
           "1.0.0": env.EXPO_PUBLIC_PROD_WALLET_PID_PROVIDER_BASE_URL_V1_0,
-          "1.4.6": env.EXPO_PUBLIC_PROD_WALLET_PID_PROVIDER_BASE_URL_V1_4,
+          "1.5.0": env.EXPO_PUBLIC_PROD_WALLET_PID_PROVIDER_BASE_URL_V1_4,
         }),
         WALLET_PROVIDER_BASE_URL: env.EXPO_PUBLIC_PROD_WALLET_PROVIDER_BASE_URL,
         WALLET_TA_BASE_URL: env.EXPO_PUBLIC_PROD_WALLET_TA_BASE_URL,

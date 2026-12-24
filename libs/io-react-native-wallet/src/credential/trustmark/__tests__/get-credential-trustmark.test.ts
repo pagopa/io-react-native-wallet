@@ -129,8 +129,8 @@ describe("getCredentialTrustmarkJwt", () => {
     ).rejects.toThrow();
   });
 
-  it("throws UnimplementedFeatureError for version 1.4.6", async () => {
-    const wallet = new IoWallet({ version: "1.4.6" });
+  it("throws UnimplementedFeatureError for version 1.5.0", async () => {
+    const wallet = new IoWallet({ version: "1.5.0" });
 
     await expect(
       wallet.Trustmark.getCredentialTrustmark({

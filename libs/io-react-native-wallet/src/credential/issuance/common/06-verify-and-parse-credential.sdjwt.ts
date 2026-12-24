@@ -1,14 +1,17 @@
 import type { Verifier } from "@sd-jwt/core";
 
 import { hasher } from "@owf/crypto";
+import { decode as decodeJwt } from "@pagopa/expo-jwt";
 import { type SDJwt, SDJwtInstance, type VerifierOptions } from "@sd-jwt/core";
 
 import type { SdJwt4VCBase } from "../../../sd-jwt/types";
 import type { Signer } from "../../../utils/crypto";
+import type { CertificateChainVerifier } from "../../../utils/x509";
 import type { IssuanceApi, IssuerConfig, ParsedCredential } from "../api";
 
 import { MissingX509CertsError } from "../../../trust/common/errors";
 import { fixLegacyCredentialSdJwt } from "../../../utils/credentials";
+import { getJwkFromCertificateChain } from "../../../utils/crypto";
 import { IoWalletError } from "../../../utils/errors";
 import { isSameThumbprint, type JWK } from "../../../utils/jwk";
 import { JWT_CLOCK_TOLERANCE_SECONDS, verifyJwt } from "../../../utils/jwt";
@@ -164,7 +167,9 @@ const parseCredentialSdJwt = (
   return processLevel(parsedCredentialRaw, []) as ParsedCredential;
 };
 
-type SdJwtInstanceVerifier = Verifier<VerifierOptions & { issuerKeys: JWK[] }>;
+type SdJwtInstanceVerifier = Verifier<
+  VerifierOptions & { issuerKeys: JWK | JWK[] }
+>;
 
 /**
  * JWT verifier implementing the interface expected by the SD-JWT library.
@@ -206,7 +211,7 @@ const sdJwtInstanceVerifier: SdJwtInstanceVerifier = async (
  */
 async function verifyCredentialSdJwt(
   rawCredential: string,
-  issuerKeys: JWK[],
+  issuerKeys: JWK | JWK[],
   holderBindingSigner: Signer,
 ): Promise<SDJwt> {
   const sdJwtInstance = new SDJwtInstance({
@@ -232,82 +237,145 @@ async function verifyCredentialSdJwt(
   return await sdJwtInstance.decode(fixLegacyCredentialSdJwt(rawCredential));
 }
 
-export const verifyAndParseCredentialSdJwt: IssuanceApi["verifyAndParseCredential"] =
-  async (
-    issuerConf,
-    credential,
-    credentialConfigurationId,
-    {
-      credentialSigner,
-      ignoreMissingAttributes,
-      includeUndefinedAttributes,
-      validateCertificateChain,
-    },
-    x509CertRoot,
-  ) => {
+/**
+ * Extract the signer certificate chain from the header of a SD-JWT.
+ * @throws {MissingX509CertsError} If the chain is missing
+ */
+const getCredentialX5c = (rawCredential: string): string[] => {
+  const [jwt = ""] = rawCredential.split("~");
+  const x5c = decodeJwt(jwt).protectedHeader.x5c;
+  if (!x5c || !Array.isArray(x5c) || x5c.length === 0) {
+    throw new MissingX509CertsError("Missing x509 certificates");
+  }
+  return x5c;
+};
+
+/**
+ * Verify and parse a SD-JWT VC credential.
+ *
+ * @param x509CertRoot Either the root certificate to validate the signer certificate chain against,
+ * using the Issuer keys to verify the signature, or a function that validates the signer certificate chain:
+ * in that case the signature is verified with the key in the signer certificate.
+ */
+export const verifyAndParseCredentialSdJwt = async (
+  issuerConf: Parameters<IssuanceApi["verifyAndParseCredential"]>[0],
+  credential: string,
+  credentialConfigurationId: string,
+  {
+    credentialSigner,
+    ignoreMissingAttributes,
+    includeUndefinedAttributes,
+    validateCertificateChain,
+  }: Parameters<IssuanceApi["verifyAndParseCredential"]>[3],
+  x509CertRoot?: CertificateChainVerifier | string,
+): ReturnType<IssuanceApi["verifyAndParseCredential"]> => {
+  if (typeof x509CertRoot === "function") {
+    const x5c = getCredentialX5c(credential);
+    await x509CertRoot(x5c);
+    const signerKey = await getJwkFromCertificateChain(x5c);
     const decoded = await verifyCredentialSdJwt(
       credential,
-      issuerConf.keys,
+      signerKey,
       credentialSigner,
     );
-
-    Logger.log(
-      LogLevel.DEBUG,
-      `Decoded credential: ${JSON.stringify(decoded)}`,
-    );
-
-    if (validateCertificateChain) {
-      if (!x509CertRoot) {
-        throw new IoWalletError("Missing x509CertRoot");
-      }
-      const x5c = decoded.jwt?.header?.x5c as string[] | undefined;
-      if (!x5c || !Array.isArray(x5c) || x5c.length === 0) {
-        throw new MissingX509CertsError("Missing x509 certificates");
-      }
-      await verifyX509Chain(x5c, x509CertRoot);
-    }
-
-    const credentialConfig =
+    const config =
       issuerConf.credential_configurations_supported[credentialConfigurationId];
-
-    if (!credentialConfig) {
-      Logger.log(
-        LogLevel.ERROR,
-        `Credential type not supported by the issuer: ${credentialConfigurationId}`,
+    if (
+      config?.format !== "dc+sd-jwt" ||
+      decoded.jwt?.payload?.vct !== config.vct
+    ) {
+      throw new IoWalletError(
+        "SD-JWT type does not match the authorized configuration",
       );
-      throw new IoWalletError("Credential type not supported by the issuer");
     }
-
-    const parsedCredentialRaw = (await decoded.getClaims(hasher)) as Record<
-      string,
-      unknown
-    >;
-
-    const parsedCredential = parseCredentialSdJwt(
-      credentialConfig,
-      parsedCredentialRaw,
-      ignoreMissingAttributes,
-      includeUndefinedAttributes,
+    return parseVerifiedCredentialSdJwt(
+      issuerConf,
+      decoded,
+      credentialConfigurationId,
+      { ignoreMissingAttributes, includeUndefinedAttributes },
     );
+  }
 
-    const issuedAt =
-      typeof parsedCredentialRaw.iat === "number"
-        ? new Date(parsedCredentialRaw.iat * 1000)
-        : undefined;
+  const decoded = await verifyCredentialSdJwt(
+    credential,
+    issuerConf.keys,
+    credentialSigner,
+  );
 
-    if (typeof parsedCredentialRaw.exp !== "number") {
-      throw new IoWalletError("Invalid or missing expiration claim (exp)");
+  if (validateCertificateChain) {
+    if (!x509CertRoot) {
+      throw new IoWalletError("Missing x509CertRoot");
     }
-    const expiration = new Date(parsedCredentialRaw.exp * 1000);
+    const x5c = decoded.jwt?.header?.x5c as string[] | undefined;
+    if (!x5c || !Array.isArray(x5c) || x5c.length === 0) {
+      throw new MissingX509CertsError("Missing x509 certificates");
+    }
+    await verifyX509Chain(x5c, x509CertRoot);
+  }
 
+  return parseVerifiedCredentialSdJwt(
+    issuerConf,
+    decoded,
+    credentialConfigurationId,
+    { ignoreMissingAttributes, includeUndefinedAttributes },
+  );
+};
+
+const parseVerifiedCredentialSdJwt = async (
+  issuerConf: IssuerConfig,
+  decoded: SDJwt,
+  credentialConfigurationId: string,
+  {
+    ignoreMissingAttributes,
+    includeUndefinedAttributes,
+  }: {
+    ignoreMissingAttributes?: boolean;
+    includeUndefinedAttributes?: boolean;
+  },
+) => {
+  Logger.log(LogLevel.DEBUG, `Decoded credential: ${JSON.stringify(decoded)}`);
+
+  const credentialConfig =
+    issuerConf.credential_configurations_supported[credentialConfigurationId];
+
+  if (!credentialConfig) {
     Logger.log(
-      LogLevel.DEBUG,
-      `Parsed credential: ${JSON.stringify(parsedCredential)}\nIssued at: ${issuedAt}`,
+      LogLevel.ERROR,
+      `Credential type not supported by the issuer: ${credentialConfigurationId}`,
     );
+    throw new IoWalletError("Credential type not supported by the issuer");
+  }
 
-    return {
-      expiration,
-      issuedAt,
-      parsedCredential,
-    };
+  const parsedCredentialRaw = (await decoded.getClaims(hasher)) as Record<
+    string,
+    unknown
+  >;
+
+  const parsedCredential = parseCredentialSdJwt(
+    credentialConfig,
+    parsedCredentialRaw,
+    ignoreMissingAttributes,
+    includeUndefinedAttributes,
+  );
+
+  const issuedAt =
+    typeof parsedCredentialRaw.iat === "number"
+      ? new Date(parsedCredentialRaw.iat * 1000)
+      : undefined;
+
+  if (typeof parsedCredentialRaw.exp !== "number") {
+    throw new IoWalletError("Invalid or missing expiration claim (exp)");
+  }
+  const expiration = new Date(parsedCredentialRaw.exp * 1000);
+
+  Logger.log(
+    LogLevel.DEBUG,
+    `Parsed credential: ${JSON.stringify(parsedCredential)}\nIssued at: ${issuedAt}`,
+  );
+
+  return {
+    expiration,
+    issuedAt,
+    parsedCredential,
   };
+};

@@ -24,6 +24,40 @@ import {
   DPOP_KEYTAG,
   regenerateCryptoKey,
 } from "./crypto";
+import { getLoTEs } from "./eudiTrust";
+import { confirmDisclosure } from "./presentationConsent";
+
+const requestPidPresentation = async (
+  wallet: IoWallet,
+  pid: PidResult,
+  issuerRequestUri: string,
+  clientId: string,
+  issuerConf: CredentialIssuance.IssuerConfig,
+  lotes?: Trust.LoTEs,
+) => {
+  const requestObject =
+    await wallet.CredentialIssuance.getRequestedCredentialToBePresented(
+      issuerRequestUri,
+      clientId,
+      issuerConf,
+      appFetch,
+      lotes,
+    );
+  const evaluatedDcqlQuery = await wallet.RemotePresentation.evaluateDcqlQuery(
+    requestObject.dcql_query as RemotePresentation.DcqlQuery,
+    [[createLocalSignerFor(pid.keyTag), pid.credential]],
+  );
+  if (
+    !(await confirmDisclosure(
+      requestObject.verifierTrust,
+      evaluatedDcqlQuery,
+      [],
+    ))
+  ) {
+    throw new Error("PID presentation cancelled");
+  }
+  return { evaluatedDcqlQuery, requestObject };
+};
 
 /**
  * Implements a flow to obtain a generic credential.
@@ -37,6 +71,7 @@ import {
  * @param wiaSigner - The Wallet Instance Attestation signer
  * @param scope - (optional) OAuth 2.0 scope forwarded to the PAR, from a credential offer
  * @param issuerState - (optional) issuer state forwarded to the PAR, from a credential offer
+ * @param lotes - (optional) The LoTEs used to validate the credential signer, from IT-Wallet 1.5.0
  * @returns The obtained credential result
  */
 
@@ -47,6 +82,7 @@ export const getCredential = async ({
   issuerConf,
   issuerState,
   itwVersion,
+  lotes,
   pid,
   redirectUri,
   scope,
@@ -62,6 +98,7 @@ export const getCredential = async ({
   issuerConf: CredentialIssuance.IssuerConfig;
   issuerState?: string;
   itwVersion: ItwVersion;
+  lotes?: Trust.LoTEs;
   pid: PidResult;
   redirectUri: string;
   scope?: string;
@@ -87,17 +124,13 @@ export const getCredential = async ({
       },
     );
 
-  const requestObject =
-    await wallet.CredentialIssuance.getRequestedCredentialToBePresented(
-      issuerRequestUri,
-      clientId,
-      issuerConf,
-      appFetch,
-    );
-
-  const evaluatedDcqlQuery = await wallet.RemotePresentation.evaluateDcqlQuery(
-    requestObject.dcql_query as RemotePresentation.DcqlQuery,
-    [[createLocalSignerFor(pid.keyTag), pid.credential]],
+  const { evaluatedDcqlQuery, requestObject } = await requestPidPresentation(
+    wallet,
+    pid,
+    issuerRequestUri,
+    clientId,
+    issuerConf,
+    lotes,
   );
 
   let code: string;
@@ -205,8 +238,9 @@ export const getCredential = async ({
   }
   const { credential, format } = firstCredentialResult;
 
+  // With the EUDIW trust model the credential signer is validated against the LoTEs instead
   const x509CertRoot =
-    format === "mso_mdoc" || itwVersion !== "1.0.0"
+    !lotes && (format === "mso_mdoc" || itwVersion !== "1.0.0")
       ? await getTrustAnchorX509Certificate(itwVersion, trustAnchorUrl)
       : undefined;
 
@@ -222,10 +256,7 @@ export const getCredential = async ({
       issuerConf,
       credential,
       credential_configuration_id,
-      {
-        credentialSigner,
-        ignoreMissingAttributes: true,
-      },
+      { credentialSigner, ignoreMissingAttributes: true, lotes },
       x509CertRoot,
     );
 
@@ -234,6 +265,10 @@ export const getCredential = async ({
     credentialConfigurationId: credential_configuration_id,
     credentialType:
       credential_configuration_id as SupportedCredentialsWithoutPid,
+    disclosurePolicy:
+      issuerConf.credential_configurations_supported[
+        credential_configuration_id
+      ]?.embedded_disclosure_policy,
     format,
     keyTag: credentialKeyTag,
     parsedCredential,
@@ -421,6 +456,7 @@ const getKeysForStatusListVerification = async (
 
   const { issuerConf } = await wallet.CredentialIssuance.evaluateIssuerTrust(
     issuerUrl.value(itwVersion),
+    { lotes: await getLoTEs(itwVersion, env.environment) },
   );
   return issuerConf.keys;
 };

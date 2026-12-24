@@ -69,6 +69,31 @@ The following errors are mapped to a `IssuerResponseError` with specific codes.
 | `404 Not Found` | `ERR_CREDENTIAL_INVALID_STATUS`          | This response is returned by the credential issuer when the authenticated user is not entitled to receive the requested credential. It might contain more details in the `reason` property.                                                                                                                                                                                                                                                                                                           |
 | `*`             | `ERR_ISSUER_GENERIC_ERROR`               | This is a generic error code to map unexpected errors that occurred when interacting with the Issuer.                                                                                                                                                                                                                                                                                                                                                                                                 |
 
+## Issuer trust with the EUDI Wallet trust model - v1.5.0
+
+From IT-Wallet specifications v1.5.0 the Issuer trust is evaluated with the EUDI Wallet trust model instead of OpenID Federation. The Lists of Trusted Entities (LoTE) must be loaded with `Trust.bootstrapLoTEs` (see [Trust](../../trust/README.md)) and passed as `lotes` to:
+
+- `evaluateIssuerTrust`: the signed Credential Issuer metadata is fetched from `/.well-known/openid-credential-issuer`. Its access certificate (WRPAC, `x5c` header) and registration certificate (WRPRC, `issuer_info`) are validated against the WRPAC and WRPRC LoTEs, and the `registrar_dataset` must identify the same entity. Only the credential configurations the Issuer is registered to provide (`provides_attestations` of the WRPRC) are included in the returned `IssuerConfig`.
+- `getRequestedCredentialToBePresented`: pass `lotes` after `appFetch` for an `x509_hash` PID presentation. Obtain user consent using the returned `verifierTrust` before completing authorization.
+- `verifyAndParseCredential`: the signer certificate chain is checked against the PID or PuB-EAA Providers LoTE selected during issuer authorization. The `x509CertRoot` parameter is ignored. For PuB-EAAs, the caller must also supply `verifyPubEaaQualification` to establish the provider and signer qualification against the validated Member State Trusted List. Without it, verification fails. QEAA and non-qualified EAA entitlements are not substitutes for a PuB-EAA entitlement.
+
+Store the configuration's `embedded_disclosure_policy` with each EAA. `evaluateIssuerTrust` resolves the policy from the signed issuer metadata or an exact URI match in `preloadedPolicies`. It never downloads policy data from `policy_uri`.
+
+```ts
+const { lotes } = await Trust.bootstrapLoTEs({ loteUrls, trustedCertificates });
+
+const { issuerConf } = await wallet.CredentialIssuance.evaluateIssuerTrust(issuerUrl, { appFetch, lotes });
+// ...
+const { parsedCredential } = await wallet.CredentialIssuance.verifyAndParseCredential(
+  issuerConf,
+  credential,
+  credential_configuration_id,
+  { credentialSigner, lotes },
+);
+```
+
+The metadata and the trust artifacts are validated strictly: any non-compliance makes the Issuer untrusted. A failed trust evaluation throws an `EudiTrustError`.
+
 ## Strong authentication for eID issuance (Query Mode)
 
 The eID issuance requires a strong authentication method. Currently SPID (L2), CieID (L2) and CIE+PIN (L3) are supported. The strong authentication method is determined by the IDP hint which is passed to the `completeUserAuthorizationWithQueryMode` function.

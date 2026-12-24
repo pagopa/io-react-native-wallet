@@ -51,5 +51,6 @@ export interface EvaluateDcqlQueryApi {
 export interface EvaluatedDisclosure {
   name: string;
   namespace?: string;
+  path?: (null | number | string)[];
   value: unknown;
 }

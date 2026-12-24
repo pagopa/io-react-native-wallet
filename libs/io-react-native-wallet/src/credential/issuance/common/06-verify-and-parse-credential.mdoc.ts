@@ -2,6 +2,7 @@ import type { CBOR } from "@pagopa/io-react-native-iso18013";
 
 import type { PublicKey, Signer } from "../../../utils/crypto";
 import type { Out } from "../../../utils/misc";
+import type { CertificateChainVerifier } from "../../../utils/x509";
 import type { IssuanceApi, IssuerConfig, ParsedCredential } from "../api";
 
 import {
@@ -30,7 +31,7 @@ type DisplayableClaim = Omit<ClaimConfig, "display"> & {
  * and it's bound to the given key
  *
  * @param rawCredential The received credential
- * @param x509CertRoot The root certificate of the issuer, which will be used to verify the signature
+ * @param x509CertRoot The root certificate of the issuer, or a function that validates the signer certificate chain
  * @param holderBindingSigner The access to the holder's key
  *
  * @throws If the signature verification fails
@@ -40,7 +41,7 @@ type DisplayableClaim = Omit<ClaimConfig, "display"> & {
  */
 async function verifyCredentialMDoc(
   rawCredential: string,
-  x509CertRoot: string,
+  x509CertRoot: CertificateChainVerifier | string,
   holderBindingSigner: Signer,
 ): Promise<DecodedMDocCredential> {
   const [decodedCredential, holderBindingKey] =
@@ -191,46 +192,59 @@ const parseCredentialMDoc = (
   return definedValues;
 };
 
-export const verifyAndParseCredentialMDoc: IssuanceApi["verifyAndParseCredential"] =
-  async (
-    issuerConf,
+export const verifyAndParseCredentialMDoc = async (
+  issuerConf: Parameters<IssuanceApi["verifyAndParseCredential"]>[0],
+  credential: string,
+  credentialConfigurationId: string,
+  {
+    credentialSigner,
+    ignoreMissingAttributes,
+    includeUndefinedAttributes,
+  }: Parameters<IssuanceApi["verifyAndParseCredential"]>[3],
+  x509CertRoot?: CertificateChainVerifier | string,
+) => {
+  if (!x509CertRoot) {
+    throw new IoWalletError("Missing x509CertRoot");
+  }
+
+  const decoded = await verifyCredentialMDoc(
+    credential,
+    x509CertRoot,
+    credentialSigner,
+  );
+
+  const credentialConfig =
+    issuerConf.credential_configurations_supported[credentialConfigurationId];
+  if (!credentialConfig) {
+    throw new IoWalletError(
+      `Missing credential configuration for ${credentialConfigurationId}`,
+    );
+  }
+  if (
+    typeof x509CertRoot === "function" &&
+    (credentialConfig.format !== "mso_mdoc" ||
+      decoded.issuerSigned.issuerAuth.payload.docType !==
+        credentialConfig.doctype)
+  ) {
+    throw new IoWalletError(
+      "mdoc type does not match the authorized configuration",
+    );
+  }
+  const parsedCredential = parseCredentialMDoc(
+    credentialConfig,
+    decoded,
+    ignoreMissingAttributes,
+    includeUndefinedAttributes,
+  );
+
+  const { signed, validUntil } =
+    decoded.issuerSigned.issuerAuth.payload.validityInfo;
+
+  return {
     credential,
     credentialConfigurationId,
-    { credentialSigner, ignoreMissingAttributes, includeUndefinedAttributes },
-    x509CertRoot,
-  ) => {
-    if (!x509CertRoot) {
-      throw new IoWalletError("Missing x509CertRoot");
-    }
-
-    const decoded = await verifyCredentialMDoc(
-      credential,
-      x509CertRoot,
-      credentialSigner,
-    );
-
-    const credentialConfig =
-      issuerConf.credential_configurations_supported[credentialConfigurationId];
-    if (!credentialConfig) {
-      throw new IoWalletError(
-        `Missing credential configuration for ${credentialConfigurationId}`,
-      );
-    }
-    const parsedCredential = parseCredentialMDoc(
-      credentialConfig,
-      decoded,
-      ignoreMissingAttributes,
-      includeUndefinedAttributes,
-    );
-
-    const { signed, validUntil } =
-      decoded.issuerSigned.issuerAuth.payload.validityInfo;
-
-    return {
-      credential,
-      credentialConfigurationId,
-      expiration: validUntil,
-      issuedAt: signed,
-      parsedCredential,
-    };
+    expiration: validUntil,
+    issuedAt: signed,
+    parsedCredential,
   };
+};

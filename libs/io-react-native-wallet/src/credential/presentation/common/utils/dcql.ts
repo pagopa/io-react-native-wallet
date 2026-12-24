@@ -87,10 +87,19 @@ export const extractFailedCredentialsDetails = (
  */
 export const getClaimsFromDcqlMatch = (
   match: DcqlQueryResult.CredentialMatch,
+  query?: DcqlQuery,
 ): EvaluatedDisclosure[] =>
-  getValidDcqlClaims(match).flatMap((c) =>
-    Object.entries(c.output).map(([name, value]) => ({ name, value })),
-  );
+  getValidDcqlClaims(match).flatMap((c) => {
+    const claim = query?.credentials.find(
+      ({ id }) => id === match.credential_query_id,
+    )?.claims?.[c.claim_index];
+    const path = claim && "path" in claim ? claim.path : undefined;
+    return Object.entries(c.output).map(([name, value]) => ({
+      name,
+      ...(path && { path }),
+      value,
+    }));
+  });
 
 /**
  * Recursively convert a claim path to a {@link PresentationFrame} for `@sd-jwt/core`

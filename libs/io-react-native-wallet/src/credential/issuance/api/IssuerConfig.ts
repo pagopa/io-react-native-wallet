@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { FederationEntityMetadata } from "../../../trust/common/types";
+import { DisclosurePolicy } from "../../../trust/eudi/disclosure-policy";
 import { JWK } from "../../../utils/jwk";
 
 const DisplayConfig = z.object({
@@ -33,12 +34,15 @@ const CredentialConfig = z.intersection(
     z.object({ doctype: z.string(), format: z.literal("mso_mdoc") }),
   ]),
   z.object({
+    /** Trust profile selected during issuer authorization, not supplied by the issuer. */
+    attestationKind: z.enum(["pid", "pub-eaa"]).optional(),
     /**
      * @deprecated Use the Credentials Catalogue to get the Auth Source
      */
     authentic_source: z.string().optional(),
     claims: z.array(ClaimConfig),
     display: z.array(DisplayConfig),
+    embedded_disclosure_policy: DisclosurePolicy.optional(),
     /**
      * @deprecated Use `error_description` in the Issuer response: https://italia.github.io/eid-wallet-it-docs/versione-corrente/en/credential-issuer-endpoint.html#credential-response
      *

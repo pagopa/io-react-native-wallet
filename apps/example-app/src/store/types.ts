@@ -1,4 +1,4 @@
-import type { CredentialIssuance } from "@pagopa/io-react-native-wallet";
+import type { CredentialIssuance, Trust } from "@pagopa/io-react-native-wallet";
 import type { SerializedError } from "@reduxjs/toolkit";
 
 import type { store } from "./store";
@@ -29,6 +29,7 @@ export interface AsyncStatus {
  */
 export type CredentialResult = CredentialResultBase & {
   credentialType: SupportedCredentialsWithoutPid;
+  disclosurePolicy?: Trust.DisclosurePolicy;
 };
 
 /**

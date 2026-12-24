@@ -64,5 +64,12 @@ test-output
 # example-app native folders (generated via expo prebuild)
 /apps/example-app/android/
 /apps/example-app/ios/
+
+# Native build output of the libraries
+**/android/build/
+**/android/.gradle/
+**/android/.cxx/
+**/ios/build/
+
 # TypeScript incremental build info
 *.tsbuildinfo

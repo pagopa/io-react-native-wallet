@@ -1,3 +1,5 @@
+import type { RemotePresentation } from "@pagopa/io-react-native-wallet";
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createSlice } from "@reduxjs/toolkit";
 import { type PersistConfig, persistReducer } from "redux-persist";
@@ -31,12 +33,14 @@ export type PresentationStateKeys = keyof PresentationState;
  * State type definition for a single presentaion scenario
  * the state contains:
  * - async state: isLoading, isDone, hasError as defined in {@link AsyncStatus}
+ * - verifierTrust: the Relying Party trust evaluated with the EUDIW trust model, when applicable
  */
 export interface SinglePresentationState {
   asyncStatus: AsyncStatus;
   redirectUri: string | undefined;
   requestedClaims: string[] | undefined;
   requestObject: RequestObject | undefined;
+  verifierTrust: RemotePresentation.VerifierTrust | undefined;
 }
 
 // Initial state for the presentation slice
@@ -46,12 +50,14 @@ const initialState: PresentationState = {
     redirectUri: undefined,
     requestedClaims: undefined,
     requestObject: undefined,
+    verifierTrust: undefined,
   },
   refusalState: {
     asyncStatus: { ...asyncStatusInitial },
     redirectUri: undefined,
     requestedClaims: undefined,
     requestObject: undefined,
+    verifierTrust: undefined,
   },
 };
 
@@ -70,6 +76,8 @@ const presentationSlice = createSlice({
           action.payload.requestObject;
         state[action.meta.arg.allowed].requestedClaims =
           action.payload.requestedClaims;
+        state[action.meta.arg.allowed].verifierTrust =
+          action.payload.verifierTrust;
         state[action.meta.arg.allowed].asyncStatus.isDone = true;
         state[action.meta.arg.allowed].asyncStatus.isLoading =
           initialState[action.meta.arg.allowed].asyncStatus.isLoading;

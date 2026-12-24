@@ -196,8 +196,8 @@ importers:
         specifier: workspace:*
         version: link:../../libs/io-react-native-wallet
       '@pagopa/io-wallet-oid4vp':
-        specifier: 2.1.0
-        version: 2.1.0
+        specifier: 2.1.1
+        version: 2.1.1
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))
@@ -349,8 +349,8 @@ importers:
         specifier: ^14.0.2
         version: 14.0.2
       zod:
-        specifier: 4.3.6
-        version: 4.3.6
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@types/lodash':
         specifier: ^4.17.7
@@ -405,21 +405,24 @@ importers:
       '@pagopa/io-react-native-crypto':
         specifier: ^1.2.5
         version: 1.2.5(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
+      '@pagopa/io-wallet-eudi-trust':
+        specifier: 2.1.1
+        version: 2.1.1
       '@pagopa/io-wallet-oauth2':
-        specifier: 2.1.0
-        version: 2.1.0
+        specifier: 2.1.1
+        version: 2.1.1
       '@pagopa/io-wallet-oid-federation':
-        specifier: 2.1.0
-        version: 2.1.0
+        specifier: 2.1.1
+        version: 2.1.1
       '@pagopa/io-wallet-oid4vci':
-        specifier: 2.1.0
-        version: 2.1.0
+        specifier: 2.1.1
+        version: 2.1.1
       '@pagopa/io-wallet-oid4vp':
-        specifier: 2.1.0
-        version: 2.1.0
+        specifier: 2.1.1
+        version: 2.1.1
       '@pagopa/io-wallet-utils':
-        specifier: 2.1.0
-        version: 2.1.0
+        specifier: 2.1.1
+        version: 2.1.1
       '@sd-jwt/core':
         specifier: ^0.22.0
         version: 0.22.0
@@ -2358,20 +2361,23 @@ packages:
       react: '*'
       react-native: '*'
 
-  '@pagopa/io-wallet-oauth2@2.1.0':
-    resolution: {integrity: sha512-xeX4ZGdLe19elrVZcrERKmWdR69r70f//J5cQhNG0PaY014uh6ADYhzboQxCyJ9aiTP1PUbaowxbGoyg3OKgVA==}
+  '@pagopa/io-wallet-eudi-trust@2.1.1':
+    resolution: {integrity: sha512-nJLhzBRIq613+ExLblE2hVF8KS8pTKsSvE+Jn1zcv3Z8IWlSeNhFGpsMeqJFeXyGp9APquTCn7XuTKwpo5A+3Q==}
 
-  '@pagopa/io-wallet-oid-federation@2.1.0':
-    resolution: {integrity: sha512-enWj1mEj0qB2vSmTrhZKKUpbZS/gnhg7GU61JJATYxGQm+ebREC3VKEGo+FwfXF7z13H81xkt/zF00rB4ix4+w==}
+  '@pagopa/io-wallet-oauth2@2.1.1':
+    resolution: {integrity: sha512-OGOJmoWqjFTqg3pc4LtQVy0mwn948dA0WajR+WhS4p5k/mbmXk1rdCU6aanpLNZlQzchRF9z//bJ4nvOB7M/zg==}
 
-  '@pagopa/io-wallet-oid4vci@2.1.0':
-    resolution: {integrity: sha512-WlwohxMOGPtVD00qgiGpNgyLJKcHScKUGPb/c49hGrilV55nbNCYsgqaZJS0661ThYs6tBqbG0TbCncweUoPUg==}
+  '@pagopa/io-wallet-oid-federation@2.1.1':
+    resolution: {integrity: sha512-F7zxv84IwjsdeJQyw6nEq2yFBWb6xYdPIPkbEs0x2pw2ls+0SvZeyAxYG0h6yu7ZhYsiyKTSekSLmpSyQod69g==}
 
-  '@pagopa/io-wallet-oid4vp@2.1.0':
-    resolution: {integrity: sha512-QG9ozZnzuvYlzJLTyoabT94qzUycFm7iUIy+69zIE8CWdQKGUOU+rqqAljE1QI6flx14HNERPAlSTOI1GgqGCg==}
+  '@pagopa/io-wallet-oid4vci@2.1.1':
+    resolution: {integrity: sha512-gQ9fwhGj0fDvjrz9LB2PdIkUszo2h5Q0MKCO7ASMIDUKkclsO41uMz9TGqm8K5u0BaZmA7FjkyGU2F9ZSLKPIQ==}
 
-  '@pagopa/io-wallet-utils@2.1.0':
-    resolution: {integrity: sha512-vfnHnJTsUplsSpRROF7OjkxCCp1j7DJuCidxYzm1glMhZbgJt1Rh3436b/uBZ6OEs/pR+VuLkh10rxwwPBa6HQ==}
+  '@pagopa/io-wallet-oid4vp@2.1.1':
+    resolution: {integrity: sha512-dTaZ/G1hVnnRVVsOBV1UJ2nYoqH+5HprP81WoZ0updWLNyUH+V1TVKp6Ue1jQvibKAGRuH3KeCn+VEKcQ2QyZQ==}
+
+  '@pagopa/io-wallet-utils@2.1.1':
+    resolution: {integrity: sha512-M7/Ro+bPfp9FrF7T82h1pxTUUTFeY8Sm3TZcRH3ahhMN48k8z54oMAZUbPZ/kFmIAIBCOQZ6qMPIB8u5rYKkDQ==}
 
   '@phenomnomnominal/tsquery@6.2.0':
     resolution: {integrity: sha512-Vo9nkhfZxDB/sBiqIY3pjDC4mOSyure+AFlEW5hcy/tRE82MqCXjRN4InnVNMldinRt0dLYqg4HAU2XPq5e1LA==}
@@ -12588,34 +12594,39 @@ snapshots:
       react: 19.2.3
       react-native: 0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.17)(react@19.2.3)(supports-color@8.1.1)
 
-  '@pagopa/io-wallet-oauth2@2.1.0':
+  '@pagopa/io-wallet-eudi-trust@2.1.1':
     dependencies:
-      '@pagopa/io-wallet-utils': 2.1.0
+      '@pagopa/io-wallet-utils': 2.1.1
+      zod: 4.6.7
+
+  '@pagopa/io-wallet-oauth2@2.1.1':
+    dependencies:
+      '@pagopa/io-wallet-utils': 2.1.1
       js-base64: 3.9.4
       zod: 4.6.7
 
-  '@pagopa/io-wallet-oid-federation@2.1.0':
+  '@pagopa/io-wallet-oid-federation@2.1.1':
     dependencies:
-      '@pagopa/io-wallet-utils': 2.1.0
+      '@pagopa/io-wallet-utils': 2.1.1
       buffer: 6.0.3
       zod: 4.6.7
 
-  '@pagopa/io-wallet-oid4vci@2.1.0':
+  '@pagopa/io-wallet-oid4vci@2.1.1':
     dependencies:
-      '@pagopa/io-wallet-oauth2': 2.1.0
-      '@pagopa/io-wallet-oid-federation': 2.1.0
-      '@pagopa/io-wallet-oid4vp': 2.1.0
-      '@pagopa/io-wallet-utils': 2.1.0
+      '@pagopa/io-wallet-oauth2': 2.1.1
+      '@pagopa/io-wallet-oid-federation': 2.1.1
+      '@pagopa/io-wallet-oid4vp': 2.1.1
+      '@pagopa/io-wallet-utils': 2.1.1
       zod: 4.6.7
 
-  '@pagopa/io-wallet-oid4vp@2.1.0':
+  '@pagopa/io-wallet-oid4vp@2.1.1':
     dependencies:
-      '@pagopa/io-wallet-oauth2': 2.1.0
-      '@pagopa/io-wallet-oid-federation': 2.1.0
-      '@pagopa/io-wallet-utils': 2.1.0
+      '@pagopa/io-wallet-oauth2': 2.1.1
+      '@pagopa/io-wallet-oid-federation': 2.1.1
+      '@pagopa/io-wallet-utils': 2.1.1
       zod: 4.6.7
 
-  '@pagopa/io-wallet-utils@2.1.0':
+  '@pagopa/io-wallet-utils@2.1.1':
     dependencies:
       zod: 4.6.7
 

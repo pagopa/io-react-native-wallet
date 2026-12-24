@@ -26,6 +26,7 @@ import {
 } from "../utils/credential";
 import { createLocalSignerFor, WIA_KEYTAG } from "../utils/crypto";
 import { getEnv } from "../utils/environment";
+import { getLoTEs } from "../utils/eudiTrust";
 import appFetch from "../utils/fetch";
 import {
   getKeyAttestationThunk,
@@ -159,12 +160,14 @@ export const getCredentialThunk = createAppAsyncThunk<
       : undefined;
 
   // Evaluate issuer trust, selecting the authorization server from the offer
-  // when present.
+  // when present. From IT-Wallet 1.5.0 the LoTEs are required.
+  const lotes = await getLoTEs(itwVersion, env);
   const { issuerConf } = await wallet.CredentialIssuance.evaluateIssuerTrust(
     issuerUrl,
     {
       appFetch,
       authorizationServer: authorizationCodeGrant?.authorizationServer,
+      lotes,
     },
   );
 
@@ -188,6 +191,7 @@ export const getCredentialThunk = createAppAsyncThunk<
     issuerConf,
     issuerState: authorizationCodeGrant?.issuerState,
     itwVersion,
+    lotes,
     pid: pid,
     redirectUri: REDIRECT_URI,
     scope: authorizationCodeGrant?.scope,

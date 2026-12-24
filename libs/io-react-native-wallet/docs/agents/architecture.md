@@ -14,18 +14,23 @@ wallet.WalletInstance.createWalletInstance(...)
 
 ## Versioning
 
-The library supports multiple IT-Wallet specification versions (`1.0.0`, `1.4.6`). Each feature module provides per-version implementations:
+The library supports multiple IT-Wallet specification versions (`1.0.0`, `1.5.0`). Each feature module provides per-version implementations:
 
 ```
 src/<feature>/
 ├── api/            # Shared API types and contracts
 ├── common/         # Shared logic across versions
 ├── v1.0.0/         # v1.0.0 implementation
-├── v1.4.6/         # v1.4.6 implementation
-└── index.ts        # Exports V1_0_0 and V1_4_6 named implementations
+├── v1.5.0/         # v1.5.0 implementation
+└── index.ts        # Exports V1_0_0 and V1_5_0 named implementations
 ```
 
 Version dispatch happens in `src/api/index.ts` via `ioWalletApiByVersion`.
+
+### Trust models
+
+- `1.0.0` uses the **OpenID Federation** trust model: Issuers and Relying Parties are trusted through a Trust Chain up to the Trust Anchor (`src/trust/v1.0.0`).
+- `1.5.0` uses the **EUDI Wallet** trust model for Issuers and for `x509_hash` Relying Parties: the access certificate (WRPAC), the registration certificate (WRPRC) and the credential signer are validated against the Lists of Trusted Entities (LoTE) published by the European Commission. The shared logic lives in `src/trust/eudi` and builds on `@pagopa/io-wallet-eudi-trust`. The LoTEs are loaded by the consumer with `Trust.bootstrapLoTEs` and passed to the steps that need them (`lotes` context parameter).
 
 ## Feature Modules
 

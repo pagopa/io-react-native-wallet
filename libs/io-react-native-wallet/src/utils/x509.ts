@@ -7,6 +7,12 @@ import {
 import { X509ValidationError } from "../trust/common/errors";
 
 /**
+ * A function that validates a certificate chain (DER encoded in base64, leaf first)
+ * against a set of Trust Anchors, throwing when the chain is not valid.
+ */
+export type CertificateChainVerifier = (x5chain: string[]) => Promise<unknown>;
+
+/**
  * This function checks whether the x509 certificate chain is valid against a specified Certificate Authority (CA)
  *
  * @param x5chain The mdoc's x509 certificate chain

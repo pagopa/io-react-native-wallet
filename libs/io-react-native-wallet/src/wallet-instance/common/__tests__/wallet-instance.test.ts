@@ -1,9 +1,9 @@
 import { WalletInstance as WalletInstanceV1_0_0 } from "../../v1.0.0";
-import { WalletInstance as WalletInstanceV1_4_6 } from "../../v1.4.6";
+import { WalletInstance as WalletInstanceV1_5_0 } from "../../v1.5.0";
 
 const protocols = [
   ["1.0.0", WalletInstanceV1_0_0],
-  ["1.4.6", WalletInstanceV1_4_6],
+  ["1.5.0", WalletInstanceV1_5_0],
 ] as const;
 
 describe.each(protocols)("WalletInstance %s", (_version, walletInstance) => {

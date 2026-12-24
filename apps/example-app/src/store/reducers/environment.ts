@@ -56,6 +56,10 @@ export const { envReset, envSet, loggingAddressSet, setItwVersion } =
  */
 const persistConfig: PersistConfig<EnvironmentState> = {
   key: "environment",
+  migrate: async (state) =>
+    state && "itwVersion" in state && state.itwVersion === "1.4.6"
+      ? { ...state, itwVersion: "1.5.0" }
+      : state,
   storage: AsyncStorage,
 };
 

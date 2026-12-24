@@ -17,6 +17,7 @@ import {
   WIA_KEYTAG,
 } from "../utils/crypto";
 import { getEnv } from "../utils/environment";
+import { getLoTEs } from "../utils/eudiTrust";
 import appFetch from "../utils/fetch";
 import {
   getKeyAttestationThunk,
@@ -105,10 +106,11 @@ export const preparePidFlowParamsThunk = createAppAsyncThunk<
   const redirectUri =
     args.authMethod === "cieL3" ? CIE_L3_REDIRECT_URI : REDIRECT_URI;
 
-  // Evaluate issuer trust
+  // Evaluate issuer trust. From IT-Wallet 1.5.0 the LoTEs are required to evaluate the trust of the Issuer.
+  const lotes = await getLoTEs(itwVersion, env);
   const { issuerConf } = await wallet.CredentialIssuance.evaluateIssuerTrust(
     WALLET_PID_PROVIDER_BASE_URL.value(itwVersion),
-    { appFetch },
+    { appFetch, lotes },
   );
 
   // Start user authorization
@@ -260,15 +262,14 @@ export const continuePidFlowThunk = createAppAsyncThunk<
       },
     );
 
+  // From IT-Wallet 1.5.0 the credential signer is validated against the LoTEs instead of X509_CERT_ROOT
+  const lotes = await getLoTEs(itwVersion, env);
   const { parsedCredential } =
     await wallet.CredentialIssuance.verifyAndParseCredential(
       issuerConf,
       credential,
       credential_configuration_id,
-      {
-        credentialSigner,
-        ignoreMissingAttributes: true,
-      },
+      { credentialSigner, ignoreMissingAttributes: true, lotes },
       X509_CERT_ROOT,
     );
 
@@ -296,7 +297,10 @@ function getPidSdJwtConfigurationId(
   ).find(
     ([, c]) =>
       c.format === "dc+sd-jwt" &&
-      /PersonIdentificationData|pid|eid/i.test(c.scope),
+      (c.attestationKind === undefined
+        ? /PersonIdentificationData|pid|eid/i.test(c.scope)
+        : c.attestationKind === "pid"),
   );
-  return result?.at(0) as string;
+  if (!result) throw new Error("No authorized SD-JWT PID configuration");
+  return result[0];
 }

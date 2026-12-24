@@ -6,6 +6,7 @@ import { X509 } from "jsrsasign";
 import type { JWK } from "./jwk";
 
 import {
+  convertBase64DerToPem,
   getJwkFromCertificateChain,
   getJwkFromTrustChain,
   type Signer,
@@ -24,7 +25,8 @@ type HasherFixed = (
 type PartialCallbackContext = Omit<
   CallbackContext,
   "clientAuthentication" | "signJwt"
->;
+> &
+  Required<Pick<CallbackContext, "getX509CertificateMetadata">>;
 
 /**
  * Extract the signing JWK from one of the supported signer methods.
@@ -66,13 +68,13 @@ export const partialCallbacks: PartialCallbackContext = {
   generateRandom: generateRandomBytes,
   getX509CertificateMetadata: (certificate) => {
     const x509 = new X509();
-    x509.readCertPEM(certificate);
-    const sanExt = x509.getExtSubjectAltName(certificate);
+    x509.readCertPEM(convertBase64DerToPem(certificate));
+    const sanExt = x509.getExtSubjectAltName();
 
     const sanDnsNames: string[] = [];
     const sanUriNames: string[] = [];
 
-    for (const item of sanExt.array) {
+    for (const item of sanExt?.array ?? []) {
       if (!item) continue;
       if ("dns" in item) sanDnsNames.push(item.dns);
       if ("uri" in item) sanUriNames.push(item.uri);

@@ -2,6 +2,8 @@ import type { CertificateValidationStatus } from "@pagopa/io-react-native-crypto
 
 import { IoWalletError, serializeAttrs } from "../../utils/errors";
 
+type EudiTrustErrorDetails = Record<string, string | string[] | undefined>;
+
 /**
  * Base class for all federation-specific errors.
  */
@@ -29,6 +31,21 @@ export class BuildTrustChainError extends FederationError {
     },
   ) {
     super(message, details);
+  }
+}
+
+/**
+ * Error thrown when the EUDI Wallet trust evaluation of an entity fails,
+ * for instance when its access or registration certificate is not valid
+ * against the Lists of Trusted Entities.
+ */
+export class EudiTrustError extends IoWalletError {
+  override code = "ERR_EUDI_TRUST_FAILED";
+  public readonly details: EudiTrustErrorDetails | undefined;
+  constructor(message: string, details?: EudiTrustErrorDetails) {
+    super(details ? serializeAttrs({ message, ...details }) : message);
+    this.name = this.constructor.name;
+    this.details = details;
   }
 }
 

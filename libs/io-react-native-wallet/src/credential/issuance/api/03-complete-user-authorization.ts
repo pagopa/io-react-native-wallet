@@ -1,5 +1,6 @@
 import type { RequestObject } from "../../../credential/presentation/api";
 import type { EvaluateDcqlQueryApi } from "../../../credential/presentation/api/06-evaluate-dcql-query";
+import type { LoTEs } from "../../../trust/eudi";
 import type {
   AuthorizationChallengeResult,
   AuthorizationResult,
@@ -115,6 +116,7 @@ export interface CompleteUserAuthorizationApi {
    * @param clientId Identifies the current client across all the requests of the issuing flow returned by {@link startUserAuthorization}
    * @param issuerConf The issuer configuration returned by {@link evaluateIssuerTrust}
    * @param appFetch (optional) fetch api implementation. Default: built-in fetch
+   * @param lotes Required for x509_hash PID presentations. Check the returned verifierTrust and obtain consent before completing authorization.
    * @returns the request object which contains the credential to be presented in order to obtain the requested credential
    * @throws {ValidationFailed} if an error while validating the response
    */
@@ -123,6 +125,7 @@ export interface CompleteUserAuthorizationApi {
     clientId: string,
     issuerConf: IssuerConfig,
     appFetch?: typeof fetch,
+    lotes?: LoTEs,
   ): Promise<RequestObject>;
 }
 

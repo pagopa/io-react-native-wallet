@@ -9,15 +9,19 @@ import {
 } from "@pagopa/io-wallet-oid4vp";
 
 import type { PresentationStateKeys } from "../store/reducers/presentation";
+import type { CredentialResult } from "../store/types";
 
 import { selectCredentials } from "../store/reducers/credential";
-import { selectItwVersion } from "../store/reducers/environment";
+import { selectEnv, selectItwVersion } from "../store/reducers/environment";
 import { selectPid } from "../store/selectors/pid";
 import {
   createLocalSignerFor,
   localMdocDeviceResponseGenerator,
 } from "../utils/crypto";
+import { getLoTEs } from "../utils/eudiTrust";
+import appFetch from "../utils/fetch";
 import { isDefined } from "../utils/misc";
+import { confirmDisclosure } from "../utils/presentationConsent";
 import { createAppAsyncThunk } from "./utils";
 
 export interface RemoteCrossDevicePresentationThunkInput {
@@ -29,6 +33,11 @@ export interface RemoteCrossDevicePresentationThunkOutput {
   authResponse: RemotePresentation.AuthorizationResponse;
   requestedClaims: string[];
   requestObject: RequestObject;
+  /**
+   * The outcome of the Relying Party trust evaluation with the EUDIW trust model,
+   * only for `x509_hash` Client Identifiers from IT-Wallet 1.5.0.
+   */
+  verifierTrust?: RemotePresentation.VerifierTrust;
 }
 
 export type RequestObject = RemotePresentation.RequestObject;
@@ -73,29 +82,53 @@ export const remoteCrossDevicePresentationThunk = createAppAsyncThunk<
       state: qrParams.state,
     },
   );
+  let verifierTrust: RemotePresentation.VerifierTrust | undefined;
+  if (prefix === ClientIdPrefix.X509_HASH && itwVersion === "1.5.0") {
+    const lotes = await getLoTEs(itwVersion, selectEnv(getState()));
+    if (!lotes || !wallet.RemotePresentation.evaluateVerifierTrust) {
+      throw new Error("EUDI verifier trust is unavailable");
+    }
+    verifierTrust = await wallet.RemotePresentation.evaluateVerifierTrust(
+      requestObjectEncodedJwt,
+      { appFetch, lotes },
+    );
+  }
 
   const pid = selectPid(getState());
   if (!pid) {
     throw new Error("PID not found");
   }
 
-  const credentials = selectCredentials(getState());
+  const credentials = Object.values(selectCredentials(getState())).filter(
+    isDefined,
+  );
 
   const credentialsSdJwt = [
     pid,
-    ...Object.values(credentials)
-      .filter(isDefined)
-      .filter((c) => c.format === "dc+sd-jwt"),
+    ...credentials.filter((c) => c.format === "dc+sd-jwt"),
   ].map((c): [Signer, string] => [
     createLocalSignerFor(c.keyTag),
     c.credential,
   ]);
 
   if (requestObject.dcql_query && args.allowed === "refusalState") {
-    return processRefusedPresentation(wallet, requestObject);
+    return {
+      ...(await processRefusedPresentation(wallet, requestObject)),
+      verifierTrust,
+    };
   }
 
-  return processPresentation(wallet, requestObject, rpConf, credentialsSdJwt);
+  return {
+    ...(await processPresentation(
+      wallet,
+      requestObject,
+      rpConf,
+      credentialsSdJwt,
+      credentials,
+      verifierTrust,
+    )),
+    verifierTrust,
+  };
 });
 
 // DCQL flow
@@ -104,11 +137,33 @@ const processPresentation = async (
   requestObject: RequestObject,
   rpConf: RemotePresentation.RelyingPartyConfig | undefined,
   credentialsSdJwt: [Signer, string][],
+  credentials: CredentialResult[],
+  verifierTrust?: RemotePresentation.VerifierTrust,
 ) => {
+  const mdocs = credentials
+    .filter((c) => c.format === "mso_mdoc")
+    .map((c): [Signer, string] => [
+      createLocalSignerFor(c.keyTag),
+      c.credential,
+    ]);
   const evaluatedDcqlQuery = await wallet.RemotePresentation.evaluateDcqlQuery(
     requestObject.dcql_query as RemotePresentation.DcqlQuery,
     credentialsSdJwt,
+    mdocs,
   );
+  if (
+    !(await confirmDisclosure(verifierTrust, evaluatedDcqlQuery, credentials))
+  ) {
+    const authResponse =
+      await wallet.RemotePresentation.sendAuthorizationErrorResponse(
+        requestObject,
+        {
+          error: "access_denied",
+          errorDescription: "User declined disclosure",
+        },
+      );
+    return { authResponse, requestedClaims: [], requestObject };
+  }
 
   const remotePresentations =
     await wallet.RemotePresentation.prepareRemotePresentations(

@@ -119,7 +119,7 @@ The Credential Offer flow ends once `extractGrantDetails` returns. The Issuance 
 Credential Offer is not available in every IT-Wallet version (e.g. it is not supported in `1.0.0`). Before invoking `CredentialsOffer`'s functions, check whether the feature is supported by the current `IoWallet` instance, instead of comparing the specifications version:
 
 ```ts
-const wallet = new IoWallet({ version: "1.4.6" });
+const wallet = new IoWallet({ version: "1.5.0" });
 
 if (wallet.CredentialsOffer.isSupported) {
   // Resolve the credential offer
@@ -134,7 +134,7 @@ if (wallet.CredentialsOffer.isSupported) {
 ```ts
 import { ioWallet } from "@pagopa/io-react-native-wallet";
 
-const wallet = new IoWallet({ version: "1.4.6" });
+const wallet = new IoWallet({ version: "1.5.0" });
 
 if (!wallet.CredentialsOffer.isSupported) {
   throw new Error("Credential offer is not supported");
@@ -163,7 +163,7 @@ const grant = wallet.CredentialsOffer.extractGrantDetails(offer);
 ```ts
 import { ioWallet } from "@pagopa/io-react-native-wallet";
 
-const wallet = new IoWallet({ version: "1.4.6" });
+const wallet = new IoWallet({ version: "1.5.0" });
 
 if (!wallet.CredentialsOffer.isSupported) {
   throw new Error("Credential offer is not supported");

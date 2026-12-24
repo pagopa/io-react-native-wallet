@@ -142,6 +142,62 @@ const result = await wallet.Trust.verifyTrustChain(trustAnchorEntityConfiguratio
 ]
 ```
 
+## EUDI Wallet trust model (v1.5.0)
+
+From IT-Wallet specifications 1.5.0 the trust of Issuers and Relying Parties is evaluated with the EUDI Wallet trust model, based on the **Lists of Trusted Entities (LoTE)** defined in ETSI TS 119 602 and published by the European Commission. Each LoTE profile lists the Trust Anchors of a category of entities. The library uses the following ones:
+
+| `LoTEProfile`           | Trust Anchors of                           | Used for                                   |
+| ----------------------- | ------------------------------------------ | ------------------------------------------ |
+| `EUPIDProvidersList`    | PID Providers                              | Verifying the signer of a PID              |
+| `EUPubEAAProvidersList` | Public EAA Providers                       | Verifying a PuB-EAA signer in addition to Member State qualification |
+| `EUWRPACProvidersList`  | Access certificate (WRPAC) Providers       | Authenticating Issuers and Relying Parties |
+| `EUWRPRCProvidersList`  | Registration certificate (WRPRC) Providers | Authorizing Issuers and Relying Parties    |
+
+### Load the LoTEs
+
+The LoTEs are fetched and validated against the certificates of their signers, which are published in the Official Journal of the European Union. A LoTE that cannot be loaded does not prevent the others from being loaded: it is returned in `failures`.
+
+```ts
+import { Trust } from "@pagopa/io-react-native-wallet";
+
+const { lotes, failures } = await Trust.bootstrapLoTEs({
+  appFetch,
+  loteUrls: {
+    [Trust.LoTEProfile.EUPIDProvidersList]: "https://.../pid/lote.jades",
+    [Trust.LoTEProfile.EUWRPACProvidersList]: "https://.../wrpac/lote.jades",
+    [Trust.LoTEProfile.EUWRPRCProvidersList]: "https://.../wrprc/lote.jades",
+  },
+  trustedCertificates: ["MIIC..."], // base64 DER certificates of the LoTE signers
+});
+```
+
+The resulting `lotes` must be passed to the v1.5.0 steps that evaluate trust:
+
+- `CredentialIssuance.evaluateIssuerTrust` and `CredentialIssuance.verifyAndParseCredential`, see [Credential Issuance](../credential/issuance/README.md).
+- `RemotePresentation.evaluateVerifierTrust`, see [Credential Presentation](../credential/presentation/README.md).
+
+The LoTEs should be cached by the consumer and refreshed according to their `NextUpdate`.
+
+### Wallet-Relying Party trust evaluation
+
+Issuers and Relying Parties are both Wallet-Relying Parties (WRP). Their trust is evaluated as follows:
+
+1. The WRPAC, carried in the `x5c` header of the signed Issuer metadata or of the Request Object, is validated against the Providers of WRPAC LoTE and authenticates the WRP.
+2. The WRPRC, carried as `registration_cert` in `issuer_info` or `verifier_info`, is validated against the Providers of WRPRC LoTE.
+3. The WRPRC must be bound to the WRPAC (directly or through an intermediary) and to the `registrar_dataset`, whose `identifier` must match the WRPRC `sub`.
+4. The WRPRC must grant the expected entitlement (`PID_Provider` or `PUB_EAA_Provider` for supported Issuers, `Service_Provider` for Relying Parties).
+5. The wallet fetches the WRPRC's one-bit status list and verifies the token against that provider's `WRPRC/Revocation` service. Revoked registrations and unavailable or invalid status evidence fail validation.
+
+The example app uses Credimi test lists only in PRE. It retries missing lists and refreshes expired lists. Production requires separately provisioned trust lists and signer certificates.
+
+The validation is strict: a non-compliant artifact makes the entity untrusted and an `EudiTrustError` is thrown.
+
+### Errors
+
+| Error            | Code                     | Description                                                                                                                                      |
+| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `EudiTrustError` | `ERR_EUDI_TRUST_FAILED`  | The trust evaluation with the EUDI Wallet trust model failed, e.g. a missing LoTE, an invalid WRPAC or WRPRC, or a failed binding. See `details`. |
+
 ## Mocking in Tests
 
 If you're testing in Node (not in React Native), you need to mock X.509 and crypto-native dependencies:
